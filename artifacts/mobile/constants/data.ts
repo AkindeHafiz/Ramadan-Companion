@@ -32,6 +32,7 @@ export const LINKS = {
   },
   hadith: { label: 'Sunnah.com', url: 'https://sunnah.com' },
   hisnulMuslim: { label: 'Hisnul Muslim', url: 'https://sunnah.com/hisn' },
+  muslimPro: { label: 'Muslim Pro', url: 'https://www.muslimpro.com/' },
 } satisfies Record<string, LinkRef>;
 
 export interface ReadinessItem {
@@ -282,8 +283,12 @@ export interface Deed {
 }
 
 export const DAILY_DEEDS: Deed[] = [
-  { id: 'fajr', text: 'Got up for Fajr on time' },
-  { id: 'morning-adhkaar', text: 'Performed the morning Adhkaar' },
+  { id: 'fajr', text: 'Got up for Fajr on time', link: LINKS.muslimPro },
+  {
+    id: 'morning-adhkaar',
+    text: 'Performed the morning Adhkaar',
+    link: LINKS.hisnulMuslim,
+  },
   {
     id: 'salat',
     text: 'Performed all prayers (Salat) on time, in the Masjid, and at the earliest time possible',
@@ -340,7 +345,11 @@ export const DAILY_DEEDS: Deed[] = [
   },
   { id: 'taraweeh', text: "Prayed Taraweeh in Jama'ah" },
   { id: 'wudu', text: 'Made Wudu before going to sleep' },
-  { id: 'sleep-dua', text: "Recited sleep Adhkaar/Du'a" },
+  {
+    id: 'sleep-dua',
+    text: "Recited sleep Adhkaar/Du'a",
+    link: LINKS.hisnulMuslim,
+  },
   {
     id: 'mulk',
     text: 'Read Surah Mulk before going to sleep',
