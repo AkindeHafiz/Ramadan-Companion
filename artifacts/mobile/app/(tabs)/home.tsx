@@ -43,6 +43,7 @@ import {
   CHAPTERS,
   MAKEUP_ITEM_IDS,
   QUICK_RESOURCES,
+  YEAR_ROUND_TIPS,
   itemsForGender,
   type Category,
   type Gender,
@@ -137,21 +138,25 @@ export default function ReadinessScreen() {
   const countdown =
     ramadan.phase === "during"
       ? { big: `Day ${ramadan.day}`, small: "of Ramadan", pace: null }
-      : {
-          big: `${ramadan.daysUntil} day${ramadan.daysUntil === 1 ? "" : "s"}`,
-          small: `until Ramadan, around ${shortDate(ramadan.next.start)}`,
-          pace:
-            mode === "everyday"
-              ? "No rush. Work through these steps whenever suits you."
-              : remaining > 0
-              ? `${Math.ceil(remaining / Math.max(1, ramadan.daysUntil / 7))} step${
-                  Math.ceil(remaining / Math.max(1, ramadan.daysUntil / 7)) ===
-                  1
-                    ? ""
-                    : "s"
-                } a week keeps you on track.`
-              : null,
-        };
+      : mode === "everyday"
+        ? {
+            big: "Everyday practice",
+            small: "Build steady habits at your own pace.",
+            pace: null,
+          }
+        : {
+            big: `${ramadan.daysUntil} day${ramadan.daysUntil === 1 ? "" : "s"}`,
+            small: `until Ramadan, around ${shortDate(ramadan.next.start)}`,
+            pace:
+              remaining > 0
+                ? `${Math.ceil(remaining / Math.max(1, ramadan.daysUntil / 7))} step${
+                    Math.ceil(remaining / Math.max(1, ramadan.daysUntil / 7)) ===
+                    1
+                      ? ""
+                      : "s"
+                  } a week keeps you on track.`
+                : null,
+          };
 
   /** Toggle a step and celebrate when it completes its chapter */
   const toggleStep = (id: string) => {
@@ -165,13 +170,19 @@ export default function ReadinessScreen() {
   };
 
   const randomTip = useMemo(() => {
+    if (mode === "everyday") {
+      const tip =
+        YEAR_ROUND_TIPS[Math.floor(tipSeed * YEAR_ROUND_TIPS.length)] ??
+        YEAR_ROUND_TIPS[0]!;
+      return { cat: tip.category, tip: tip.text };
+    }
     const cats = Object.keys(CATEGORY_TIPS) as Category[];
     const pool = cats.filter((k) => k !== "women" || gender === "female");
     const cat = pool[Math.floor(tipSeed * pool.length)] ?? "spiritual";
     const tips = CATEGORY_TIPS[cat];
     const tip = tips[Math.floor(((tipSeed * 97) % 1) * tips.length)] ?? tips[0];
     return { cat, tip };
-  }, [tipSeed, gender]);
+  }, [tipSeed, gender, mode]);
 
   if (!loaded) {
     return (
@@ -250,9 +261,15 @@ export default function ReadinessScreen() {
                     ]}
                   >
                     {percent === 100
-                      ? "Fully prepared. May Allah accept it from you."
+                    ? mode === "everyday"
+                      ? "Your preparation list is complete. Keep your daily practice going on Today."
+                      : "Fully prepared. May Allah accept it from you."
                       : pass
-                        ? "You're well on your way. Keep going, you're nearly ready."
+                      ? mode === "everyday"
+                        ? "A helpful start. Take these preparation steps at your own pace."
+                        : "You're well on your way. Keep going, you're nearly ready."
+                      : mode === "everyday"
+                        ? "Start whenever you like. Your daily practice is on Today."
                         : "A good start. Every step you take now makes Ramadan easier."}
                   </Text>
                 </View>
@@ -267,7 +284,11 @@ export default function ReadinessScreen() {
                 stroke={c.border}
                 strokeWidth={1}
               >
-                <CrescentIcon size={18} color={c.primary} />
+                {mode === "everyday" ? (
+                  <Feather name="sun" size={17} color={c.primary} />
+                ) : (
+                  <CrescentIcon size={18} color={c.primary} />
+                )}
               </StarShape>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.countBig, { color: c.foreground }]}>
@@ -380,8 +401,12 @@ export default function ReadinessScreen() {
                   </Text>
                   <Text style={[styles.itemDesc, { color: c.mutedForeground }]}>
                     {nextChapterIdx === -1 || showAll
-                      ? "Take a breath. You have prepared well for the month ahead."
-                      : `${chapter?.doneText ?? ""} When you're ready, carry on with the next chapter.`}
+                      ? mode === "everyday"
+                        ? "Your preparation checklist is complete. Your daily practice remains on Today."
+                        : "Take a breath. You have prepared well for the month ahead."
+                      : mode === "everyday"
+                        ? "This preparation chapter is complete. Your daily practice remains on Today."
+                        : `${chapter?.doneText ?? ""} When you're ready, carry on with the next chapter.`}
                   </Text>
                   {nextChapterIdx !== -1 && !showAll ? (
                     <Pressable
@@ -421,8 +446,12 @@ export default function ReadinessScreen() {
 
             {/* Path of chapters */}
             <SectionTitle
-              title="Your path to Ramadan"
-              subtitle="Three chapters. Tap one to see its steps, or view every step in priority order."
+              title={mode === "everyday" ? "Preparation checklist" : "Your path to Ramadan"}
+              subtitle={
+                mode === "everyday"
+                  ? "Use these steps whenever you want to prepare. Daily worship is on Today."
+                  : "Three chapters. Tap one to see its steps, or view every step in priority order."
+              }
             />
             <View style={{ gap: 10 }}>
               {chapters.map((ch, i) => {

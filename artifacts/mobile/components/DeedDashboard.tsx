@@ -39,9 +39,14 @@ function statFor(
   customIds: string[],
 ): DayStat {
   const date = parseKey(key);
-  const daily = [...(isRamadanDay(key) ? RAMADAN_IDS : EVERYDAY_IDS), ...customIds];
+  const duringRamadan = isRamadanDay(key);
+  const daily = [...(duringRamadan ? RAMADAN_IDS : EVERYDAY_IDS), ...customIds];
   const ids = date.getDay() === 5 ? [...daily, ...FRIDAY_IDS] : daily;
-  const done = ids.filter((id) => record?.[id]).length;
+  const done = ids.filter(
+    (id) =>
+      record?.[id] ||
+      (!duringRamadan && id === 'qiyam' && record?.taraweeh),
+  ).length;
   return {
     key,
     date,

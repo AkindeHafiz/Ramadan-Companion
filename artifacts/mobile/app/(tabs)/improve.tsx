@@ -57,9 +57,15 @@ export default function ImproveScreen() {
   const DAILY = useMemo(() => dailyDeedsFor(mode === 'ramadan'), [mode]);
   const isFriday = new Date().getDay() === 5;
   const ALL_DEEDS = [...DAILY, ...customDeeds, ...(isFriday ? FRIDAY_DEEDS : [])];
+  // Before year-round mode, Taraweeh was tracked on every date. Keep an
+  // existing check visible as the everyday Qiyam item without rewriting data.
+  const visibleDeeds =
+    mode !== 'ramadan' && deeds.taraweeh && !deeds.qiyam
+      ? { ...deeds, qiyam: true }
+      : deeds;
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
 
-  const done = ALL_DEEDS.filter((d) => deeds[d.id]).length;
+  const done = ALL_DEEDS.filter((d) => visibleDeeds[d.id]).length;
   const total = ALL_DEEDS.length;
   const percent = Math.round((done / total) * 100);
 
@@ -151,9 +157,9 @@ export default function ImproveScreen() {
 
         <SectionTitle
           title="Daily Worship Habits"
-          subtitle={`${DAILY.filter((d) => deeds[d.id]).length} of ${DAILY.length} today`}
+          subtitle={`${DAILY.filter((d) => visibleDeeds[d.id]).length} of ${DAILY.length} today`}
         />
-        <DeedList list={DAILY} deeds={deeds} onToggle={toggleDeed} />
+        <DeedList list={DAILY} deeds={visibleDeeds} onToggle={toggleDeed} />
 
         <SectionTitle
           title="My Own Deeds"
@@ -161,7 +167,7 @@ export default function ImproveScreen() {
         />
         <CustomDeeds
           list={customDeeds}
-          deeds={deeds}
+          deeds={visibleDeeds}
           onToggle={toggleDeed}
           onAdd={addCustomDeed}
           onRemove={removeCustomDeed}
@@ -171,7 +177,7 @@ export default function ImproveScreen() {
           title="Friday-Specific Tasks"
           subtitle={isFriday ? "It's Jumu'ah today" : 'For Fridays'}
         />
-        <DeedList list={FRIDAY_DEEDS} deeds={deeds} onToggle={toggleDeed} />
+        <DeedList list={FRIDAY_DEEDS} deeds={visibleDeeds} onToggle={toggleDeed} />
 
         <SectionTitle
           title="Fasting"

@@ -11,10 +11,6 @@ import { AppProvider } from '@/context/AppContext';
 import { ThemeProvider, useTheme } from '@/context/ThemeContext';
 import { Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
 import {
-  ElMessiri_600SemiBold,
-  ElMessiri_700Bold,
-} from '@expo-google-fonts/el-messiri';
-import {
   Manrope_400Regular,
   Manrope_500Medium,
   Manrope_600SemiBold,
@@ -55,8 +51,6 @@ export default function RootLayout() {
     Manrope_500Medium,
     Manrope_600SemiBold,
     Manrope_700Bold,
-    ElMessiri_600SemiBold,
-    ElMessiri_700Bold,
     Amiri_400Regular,
     Amiri_700Bold,
   });

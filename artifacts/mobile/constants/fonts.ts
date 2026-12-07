@@ -1,13 +1,11 @@
 /**
  * Typography for Ramadan Companion.
- * - display: El Messiri, a Latin face drawn alongside Arabic letterforms,
- *   gives headings a contemporary Islamic character.
- * - body: Manrope, a calm modern sans for readable copy.
+ * - display and body: Manrope, for a crisp, compact, modern interface.
  * - arabic: Amiri, classical naskh for short Arabic phrases.
  */
 export const fonts = {
-  display: 'ElMessiri_600SemiBold',
-  displayBold: 'ElMessiri_700Bold',
+  display: 'Manrope_600SemiBold',
+  displayBold: 'Manrope_700Bold',
   body: 'Manrope_400Regular',
   bodyMedium: 'Manrope_500Medium',
   bodySemi: 'Manrope_600SemiBold',

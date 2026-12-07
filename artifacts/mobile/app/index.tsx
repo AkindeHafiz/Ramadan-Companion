@@ -6,6 +6,7 @@ import { useAuth } from '@clerk/expo';
 import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PaletteSwitch, ThemeToggle } from '@/components/ui';
 
 export default function WelcomeScreen() {
   const { isSignedIn } = useAuth();
@@ -23,12 +24,20 @@ export default function WelcomeScreen() {
   return (
     <View style={[styles.screen, { paddingTop: topInset + 16, paddingBottom: bottomInset + 18 }]}>
       <View style={styles.topBar}>
-        <View style={styles.brandMark}>
-          <Feather name="moon" size={17} color={colors.primaryForeground} />
+        <View style={styles.brandLockup}>
+          <View style={styles.brandMark}>
+            <Feather name="moon" size={17} color={colors.primaryForeground} />
+          </View>
+          <View style={styles.brandCopy}>
+            <Text numberOfLines={1} style={[styles.brandName, compact && styles.brandNameCompact]}>
+              RAMADAN COMPANION
+            </Text>
+            <Text numberOfLines={1} style={styles.editionText}>A little more present</Text>
+          </View>
         </View>
-        <Text style={styles.brandName}>RAMADAN COMPANION</Text>
-        <View style={styles.editionPill}>
-          <Text style={styles.editionText}>A little more present</Text>
+        <View style={styles.appearanceControls}>
+          <PaletteSwitch />
+          <ThemeToggle />
         </View>
       </View>
 
@@ -86,7 +95,7 @@ export default function WelcomeScreen() {
           <Text style={styles.secondaryButtonText}>I already have an account</Text>
         </Pressable>
         <Text style={styles.footnote}>
-          Your sign-in is secure. Progress stays on this device for now.
+          Your sign-in is secure. Progress syncs to your account.
         </Text>
       </View>
     </View>
@@ -123,17 +132,17 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
       justifyContent: 'space-between',
       overflow: 'hidden',
     },
-    topBar: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+    brandLockup: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
+    brandCopy: { flexShrink: 1 },
+    appearanceControls: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
     brandMark: {
       width: 32, height: 32, borderRadius: 12, alignItems: 'center', justifyContent: 'center',
       backgroundColor: c.primary,
     },
-    brandName: { color: c.foreground, fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 1.7 },
-    editionPill: {
-      marginLeft: 'auto', borderWidth: 1, borderColor: c.border, borderRadius: 999,
-      paddingHorizontal: 10, paddingVertical: 6, backgroundColor: c.card,
-    },
-    editionText: { color: c.mutedForeground, fontFamily: fonts.bodyMedium, fontSize: 10 },
+    brandName: { color: c.foreground, fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 1.4 },
+    brandNameCompact: { fontSize: 9, letterSpacing: 0.8 },
+    editionText: { color: c.mutedForeground, fontFamily: fonts.bodyMedium, fontSize: 10, marginTop: 2 },
     hero: { flexGrow: 1, justifyContent: 'center', paddingTop: 4, paddingBottom: 12 },
     moonScene: {
       height: compact ? 228 : 250, borderRadius: 28, overflow: 'hidden',

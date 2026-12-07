@@ -243,6 +243,38 @@ export const CATEGORY_TIPS: Record<Category, string[]> = {
   ],
 };
 
+/** Encouragement for everyday practice outside the Ramadan season */
+export const YEAR_ROUND_TIPS: { category: Category; text: string }[] = [
+  {
+    category: 'spiritual',
+    text: 'Choose one small act of worship you can keep up consistently, even on busy days.',
+  },
+  {
+    category: 'health',
+    text: 'A steady sleep routine can make it easier to protect time for prayer and reflection.',
+  },
+  {
+    category: 'finance',
+    text: 'Set aside a regular amount for sadaqah that feels sustainable for you.',
+  },
+  {
+    category: 'planning',
+    text: 'Choose a regular time for Qur’an reading and make it easy to return to tomorrow.',
+  },
+  {
+    category: 'family',
+    text: 'Share one act of kindness or a short reminder with someone close to you.',
+  },
+  {
+    category: 'learning',
+    text: 'Read a short passage with its meaning, then write down one thing you learned.',
+  },
+  {
+    category: 'home',
+    text: 'Keep your prayer space simple and ready, so it is easy to pause and pray.',
+  },
+];
+
 const CATEGORY_SUGGESTIONS: Record<Category, string> = {
   spiritual:
     'Anchor this goal to an existing routine, such as right after Fajr or before sleep, so it happens without negotiation.',
