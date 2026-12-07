@@ -1,135 +1,137 @@
 /**
  * Semantic design tokens for Ramadan Companion.
  *
- * "Dusk at Maghrib": warm ivory light, muted lavender sky, sand-gold glow,
- * sage and dusty rose. Every tone is low-saturation so the palette blends
- * and nothing competes for attention.
+ * Charcoal surfaces with four soft pastel accents: sage green, butter
+ * yellow, blush pink and periwinkle purple. Pastel cards carry dark ink
+ * text; plain surfaces carry the accents as highlights.
  */
+
+// Shared pastel accents
+const sage = '#8cc68b';
+const butter = '#f9d27c';
+const blush = '#f5a9c6';
+const periwinkle = '#7b6ae0';
+const ink = '#1c1c22';
 
 const colors = {
   light: {
-    text: '#3e3650',
-    tint: '#7d6f97',
+    text: '#1e1e24',
+    tint: periwinkle,
 
-    // Surfaces
-    background: '#f7f3ee',
-    foreground: '#3e3650',
-    card: '#fffdfa',
-    cardForeground: '#3e3650',
+    background: '#f4f3f0',
+    foreground: '#1e1e24',
+    card: '#ffffff',
+    cardForeground: '#1e1e24',
 
-    // Primary: dusty lavender
-    primary: '#7d6f97',
-    primaryForeground: '#fffdfa',
+    primary: periwinkle,
+    primaryForeground: '#ffffff',
 
-    secondary: '#efebf3',
-    secondaryForeground: '#5d5274',
+    secondary: '#ecebf8',
+    secondaryForeground: '#4c3fb0',
 
-    muted: '#f4f0ea',
-    mutedForeground: '#8d8598',
+    muted: '#f2f1ee',
+    mutedForeground: '#6f6f7a',
 
-    // Accent: soft sand gold
-    accent: '#d6b98a',
-    accentSoft: '#f4ecdd',
-    accentForeground: '#7a6040',
+    accent: '#e7b752',
+    accentSoft: '#fcf0d2',
+    accentForeground: '#7d5a10',
 
-    // Success: sage
-    success: '#88a893',
-    successSoft: '#e8f0ea',
-    successForeground: '#466352',
-    checkedSurface: '#f6f9f5',
-    checkedBorder: '#dbe7de',
+    success: '#6fb46e',
+    successSoft: '#e3f2e2',
+    successForeground: '#2f6a2f',
+    checkedSurface: '#f3f9f2',
+    checkedBorder: '#d3eacf',
 
-    // Warm "in progress" tone used below 50%
-    warm: '#c9a774',
-    warmSoft: '#f3eadb',
-    warmSurface: '#faf5ec',
+    warm: '#e7b752',
+    warmSoft: '#fbeccb',
+    warmSurface: '#fdf6e4',
 
-    // Dusty rose
-    pink: '#c79aa8',
-    pinkSoft: '#f5e8ec',
-    pinkForeground: '#8a5a69',
+    pink: blush,
+    pinkSoft: '#fde8f0',
+    pinkForeground: '#9a3d63',
 
-    destructive: '#b97a7a',
-    destructiveForeground: '#fffdfa',
+    destructive: '#d25f6f',
+    destructiveForeground: '#ffffff',
 
-    border: '#ece5dc',
-    input: '#e4dcd2',
+    border: '#e7e5e0',
+    input: '#dcdad4',
 
-    // Background wash
-    gradientStart: '#f8f4ee',
-    gradientMid: '#f2eef4',
-    gradientEnd: '#f7f1ea',
+    gradientStart: '#f4f3f0',
+    gradientMid: '#f4f3f0',
+    gradientEnd: '#f4f3f0',
 
-    // Soft hero gradients (lavender dusk -> rose, slate -> lavender)
-    heroStart: '#9a8cb4',
-    heroEnd: '#c39cad',
-    heroCoolStart: '#8a9bb4',
-    heroCoolEnd: '#a093bb',
-    onHero: '#fffdfa',
-    onHeroMuted: '#f6f0f4',
+    // Solid pastel cards with dark ink text
+    heroStart: blush,
+    heroEnd: '#f7b9d1',
+    heroCoolStart: sage,
+    heroCoolEnd: '#9dd09b',
+    heroCompleteStart: butter,
+    heroCompleteEnd: '#fbdc96',
+    onHero: ink,
+    onHeroMuted: '#3a3a42',
 
-    shadow: '#5d5274',
+    shadow: '#1c1c22',
   },
 
-  // Night palette: deep plum-indigo sky after Isha, soft moonlit text,
-  // the same sand-gold, sage and rose glowing gently.
   dark: {
-    text: '#ece6f0',
-    tint: '#b3a5cf',
+    text: '#f5f5f7',
+    tint: '#9a8cf0',
 
-    background: '#1c1a26',
-    foreground: '#ece6f0',
-    card: '#25222f',
-    cardForeground: '#ece6f0',
+    background: '#1e1e24',
+    foreground: '#f5f5f7',
+    card: '#2a2a31',
+    cardForeground: '#f5f5f7',
 
-    primary: '#b3a5cf',
-    primaryForeground: '#1c1a26',
+    primary: '#9a8cf0',
+    primaryForeground: '#ffffff',
 
-    secondary: '#2f2b3c',
-    secondaryForeground: '#d4cbe3',
+    secondary: '#33333c',
+    secondaryForeground: '#c9c2ff',
 
-    muted: '#2a2735',
-    mutedForeground: '#9e97ac',
+    muted: '#26262d',
+    mutedForeground: '#8e8e99',
 
-    accent: '#d6b98a',
-    accentSoft: '#3a3227',
-    accentForeground: '#e8d2aa',
+    accent: butter,
+    accentSoft: '#3a3427',
+    accentForeground: butter,
 
-    success: '#8fb39b',
-    successSoft: '#26332c',
-    successForeground: '#b9d5c1',
-    checkedSurface: '#212925',
-    checkedBorder: '#30423a',
+    success: sage,
+    successSoft: '#2a3a2b',
+    successForeground: '#a9d8a8',
+    checkedSurface: '#262e28',
+    checkedBorder: '#344636',
 
-    warm: '#d1b07c',
-    warmSoft: '#3a3227',
-    warmSurface: '#2a2520',
+    warm: butter,
+    warmSoft: '#3a3427',
+    warmSurface: '#2e2b24',
 
-    pink: '#c79aa8',
-    pinkSoft: '#3a2a31',
-    pinkForeground: '#e4bcc8',
+    pink: blush,
+    pinkSoft: '#3d2c34',
+    pinkForeground: '#f8c1d6',
 
-    destructive: '#d69a9a',
-    destructiveForeground: '#1c1a26',
+    destructive: '#ef8a98',
+    destructiveForeground: ink,
 
-    border: '#34303f',
-    input: '#3b3648',
+    border: '#35353d',
+    input: '#3d3d46',
 
-    gradientStart: '#1c1a26',
-    gradientMid: '#221f2e',
-    gradientEnd: '#1e1b25',
+    gradientStart: '#1e1e24',
+    gradientMid: '#1e1e24',
+    gradientEnd: '#1e1e24',
 
-    heroStart: '#6f6490',
-    heroEnd: '#8d6b7d',
-    heroCoolStart: '#5f6f8a',
-    heroCoolEnd: '#71668f',
-    onHero: '#f4eef6',
-    onHeroMuted: '#e2d8e6',
+    heroStart: blush,
+    heroEnd: '#f7b9d1',
+    heroCoolStart: sage,
+    heroCoolEnd: '#9dd09b',
+    heroCompleteStart: butter,
+    heroCompleteEnd: '#fbdc96',
+    onHero: ink,
+    onHeroMuted: '#3a3a42',
 
     shadow: '#000000',
   },
 
-  radius: 18,
+  radius: 22,
 };
 
 export default colors;

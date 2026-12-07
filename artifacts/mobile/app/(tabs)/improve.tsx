@@ -74,22 +74,22 @@ export default function ImproveScreen() {
       label: 'Improvements Tracked',
       value: String(done),
       icon: 'check-circle',
-      bg: c.successSoft,
-      fg: c.successForeground,
+      bg: c.heroCoolStart,
+      fg: c.onHero,
     },
     {
       label: 'Progress',
       value: `${percent}%`,
       icon: 'trending-up',
-      bg: c.secondary,
-      fg: c.secondaryForeground,
+      bg: c.heroCompleteStart,
+      fg: c.onHero,
     },
     {
       label: 'Still Working On',
       value: String(total - done),
       icon: 'target',
-      bg: c.accentSoft,
-      fg: c.accentForeground,
+      bg: c.heroStart,
+      fg: c.onHero,
     },
   ];
 
@@ -112,14 +112,14 @@ export default function ImproveScreen() {
 
         <View style={styles.stats}>
           {stats.map((s) => (
-            <Card key={s.label} style={styles.stat}>
-              <View style={[styles.statIcon, { backgroundColor: s.bg }]}>
-                <Feather name={s.icon} size={16} color={s.fg} />
+            <Card key={s.label} style={[styles.stat, { backgroundColor: s.bg, borderColor: s.bg }]}>
+              <View style={[styles.statIcon, { backgroundColor: c.onHero }]}>
+                <Feather name={s.icon} size={15} color={s.bg} />
               </View>
-              <Text style={[styles.statValue, { color: c.foreground }]}>
+              <Text style={[styles.statValue, { color: s.fg }]}>
                 {s.value}
               </Text>
-              <Text style={[styles.statLabel, { color: c.mutedForeground }]}>
+              <Text style={[styles.statLabel, { color: c.onHeroMuted }]}>
                 {s.label}
               </Text>
             </Card>

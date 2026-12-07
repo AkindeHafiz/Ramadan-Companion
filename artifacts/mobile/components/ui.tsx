@@ -17,6 +17,7 @@ import Svg, { Circle } from 'react-native-svg';
 
 import type { LinkRef } from '@/constants/data';
 import { Rosette, StarCheck, StarShape } from '@/components/Ornaments';
+import { useTheme } from '@/context/ThemeContext';
 import { useColors } from '@/hooks/useColors';
 
 export function haptic(kind: 'light' | 'success' = 'light') {
@@ -337,7 +338,6 @@ const styles = StyleSheet.create({
   ringLabel: {
     fontFamily: fonts.bodyMedium,
     fontSize: 12,
-    color: '#8d8598',
     marginTop: -2,
   },
   barTrack: { height: 8, borderRadius: 999, overflow: 'hidden' },
@@ -389,7 +389,10 @@ export function ScreenHeader({
   return (
     <View style={headerStyles.wrap}>
       <Rosette size={230} color={c.accent} opacity={0.22} style={headerStyles.rosette} />
-      <Text style={[headerStyles.arabic, { color: c.accent }]}>{arabic}</Text>
+      <View style={headerStyles.topRow}>
+        <Text style={[headerStyles.arabic, { color: c.accent }]}>{arabic}</Text>
+        <ThemeToggle />
+      </View>
       <Text style={[headerStyles.eyebrow, { color: c.accentForeground }]}>
         {eyebrow}
       </Text>
@@ -401,6 +404,7 @@ export function ScreenHeader({
 
 const headerStyles = StyleSheet.create({
   wrap: { position: 'relative' },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rosette: { position: 'absolute', top: -70, right: -80 },
   arabic: { fontFamily: fonts.arabic, fontSize: 26, lineHeight: 44, textAlign: 'left' },
   eyebrow: {
@@ -411,4 +415,66 @@ const headerStyles = StyleSheet.create({
   },
   title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 42 },
   lead: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 22, marginTop: 4, maxWidth: 340 },
+});
+
+/** Round sun/moon button that switches between light and dark mode */
+export function ThemeToggle() {
+  const c = useColors();
+  const { mode, toggle } = useTheme();
+  const dark = mode === 'dark';
+  return (
+    <Pressable
+      testID="theme-toggle"
+      accessibilityRole="switch"
+      accessibilityState={{ checked: dark }}
+      accessibilityLabel={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      onPress={() => {
+        haptic();
+        toggle();
+      }}
+      hitSlop={8}
+      style={({ pressed }) => [
+        toggleStyles.track,
+        {
+          backgroundColor: c.card,
+          borderColor: c.border,
+          transform: [{ scale: pressed ? 0.95 : 1 }],
+        },
+      ]}
+    >
+      <View
+        style={[
+          toggleStyles.knob,
+          { backgroundColor: dark ? 'transparent' : c.accent },
+        ]}
+      >
+        <Feather name="sun" size={15} color={dark ? c.mutedForeground : c.onHero} />
+      </View>
+      <View
+        style={[
+          toggleStyles.knob,
+          { backgroundColor: dark ? c.primary : 'transparent' },
+        ]}
+      >
+        <Feather name="moon" size={15} color={dark ? c.primaryForeground : c.mutedForeground} />
+      </View>
+    </Pressable>
+  );
+}
+
+const toggleStyles = StyleSheet.create({
+  track: {
+    flexDirection: 'row',
+    padding: 4,
+    gap: 2,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  knob: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

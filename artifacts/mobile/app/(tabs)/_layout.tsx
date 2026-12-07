@@ -1,6 +1,6 @@
 import { fonts } from '@/constants/fonts';
 import React from 'react';
-import { Platform, StyleSheet, useColorScheme, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 import { ArchIcon, LanternIcon } from '@/components/Ornaments';
 import { BlurView } from 'expo-blur';
@@ -30,8 +30,7 @@ function NativeTabLayout() {
 
 function ClassicTabLayout() {
   const colors = useColors();
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const isDark = colors.isDark;
   const isIOS = Platform.OS === 'ios';
   const isWeb = Platform.OS === 'web';
 

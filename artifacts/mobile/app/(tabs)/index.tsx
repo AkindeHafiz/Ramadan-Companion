@@ -235,15 +235,15 @@ export default function ReadinessScreen() {
             />
             {top3.length === 0 ? (
               <LinearGradient
-                colors={[c.heroStart, c.heroEnd]}
+                colors={[c.heroCompleteStart, c.heroCompleteEnd]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={[styles.complete, { borderRadius: c.radius }]}
               >
                 <CrescentIcon size={30} color={c.onHero} />
-                <Text style={styles.completeArabic}>الْحَمْدُ لِلَّه</Text>
-                <Text style={styles.completeTitle}>Alhamdulillah</Text>
-                <Text style={styles.completeText}>
+                <Text style={[styles.completeArabic, { color: c.onHero }]}>الْحَمْدُ لِلَّه</Text>
+                <Text style={[styles.completeTitle, { color: c.onHero }]}>Alhamdulillah</Text>
+                <Text style={[styles.completeText, { color: c.onHeroMuted }]}>
                   Every item is complete. You're ready to welcome Ramadan. May
                   Allah grant you a month of mercy, forgiveness and growth.
                 </Text>
@@ -349,8 +349,8 @@ function GenderSelect({ onSelect }: { onSelect: (g: Gender) => void }) {
               style={[styles.genderBtn, { borderRadius: c.radius }]}
             >
               <Feather name="user" size={24} color={c.onHero} />
-              <Text style={styles.genderLabel}>{o.label}</Text>
-              <Text style={styles.genderCaption}>{o.caption}</Text>
+              <Text style={[styles.genderLabel, { color: c.onHero }]}>{o.label}</Text>
+              <Text style={[styles.genderCaption, { color: c.onHeroMuted }]}>{o.caption}</Text>
             </LinearGradient>
           </Pressable>
         ))}
@@ -395,14 +395,13 @@ const styles = StyleSheet.create({
   itemDesc: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
   complete: { padding: 22, alignItems: 'center', gap: 8 },
-  completeTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 30, color: '#fffdfa' },
-  completeArabic: { fontFamily: fonts.arabicBold, fontSize: 30, lineHeight: 50, color: '#fffdfa' },
+  completeTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 30 },
+  completeArabic: { fontFamily: fonts.arabicBold, fontSize: 30, lineHeight: 50 },
   bismillah: { fontFamily: fonts.arabic, fontSize: 20, lineHeight: 34 },
   completeText: {
     fontFamily: fonts.body,
     fontSize: 14,
     lineHeight: 20,
-    color: '#f6f0f4',
     textAlign: 'center',
   },
   tip: { flexDirection: 'row', gap: 12, marginTop: 4, alignItems: 'flex-start' },
@@ -427,11 +426,10 @@ const styles = StyleSheet.create({
   selectTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 30 },
   selectSub: { fontFamily: fonts.body, fontSize: 13.5 },
   genderBtn: { flex: 1, paddingVertical: 26, paddingHorizontal: 12, alignItems: 'center', gap: 6 },
-  genderLabel: { fontFamily: fonts.display, fontSize: 20, lineHeight: 28, color: '#fffdfa' },
+  genderLabel: { fontFamily: fonts.display, fontSize: 20, lineHeight: 28 },
   genderCaption: {
     fontFamily: fonts.body,
     fontSize: 11.5,
-    color: '#f6f0f4',
     textAlign: 'center',
   },
 });
