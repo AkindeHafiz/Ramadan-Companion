@@ -185,3 +185,49 @@ const styles = StyleSheet.create({
   divider: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rule: { flex: 1, height: StyleSheet.hairlineWidth, opacity: 0.8 },
 });
+
+/** Muslim man with a kufi cap (outline, 24px grid) */
+export function MaleMuslimIcon({ size = 24, color }: { size?: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M8.3 9.4a3.7 3.7 0 1 0 7.4 0"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+      />
+      <Path d="M7.9 8.6c0-2.8 1.8-4.7 4.1-4.7s4.1 1.9 4.1 4.7z" fill={color} />
+      <Line x1={7.4} y1={8.9} x2={16.6} y2={8.9} stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+      <Path
+        d="M4.8 21c0-3.7 3.2-6.2 7.2-6.2s7.2 2.5 7.2 6.2"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+/** Muslim woman wearing a hijab (outline, 24px grid) */
+export function FemaleMuslimIcon({ size = 24, color }: { size?: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M12 2.8c-3.7 0-6.2 2.9-6.2 6.6 0 2.1.7 3.8 1.9 5C5.6 15.3 4.4 17.6 4.4 21h15.2c0-3.4-1.2-5.7-3.3-6.6 1.2-1.2 1.9-2.9 1.9-5 0-3.7-2.5-6.6-6.2-6.6z"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M12 6.4c-1.7 0-2.9 1.5-2.9 3.5s1.2 3.6 2.9 3.6 2.9-1.6 2.9-3.6-1.2-3.5-2.9-3.5z"
+        fill={color}
+        fillOpacity={0.22}
+        stroke={color}
+        strokeWidth={1.5}
+      />
+    </Svg>
+  );
+}

@@ -14,7 +14,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
-import { CrescentIcon, StarShape } from '@/components/Ornaments';
+import {
+  CrescentIcon,
+  FemaleMuslimIcon,
+  MaleMuslimIcon,
+  StarShape,
+} from '@/components/Ornaments';
 import { ProgressNoteCard } from '@/components/ProgressNoteCard';
 import {
   Backdrop,
@@ -345,7 +350,11 @@ function GenderSelect({ onSelect }: { onSelect: (g: Gender) => void }) {
               end={{ x: 1, y: 1 }}
               style={[styles.genderBtn, { borderRadius: c.radius }]}
             >
-              <Feather name="user" size={24} color={c.onHero} />
+              {o.value === 'male' ? (
+                <MaleMuslimIcon size={42} color={c.onHero} />
+              ) : (
+                <FemaleMuslimIcon size={42} color={c.onHero} />
+              )}
               <Text style={[styles.genderLabel, { color: c.onHero }]}>{o.label}</Text>
               <Text style={[styles.genderCaption, { color: c.onHeroMuted }]}>{o.caption}</Text>
             </LinearGradient>
