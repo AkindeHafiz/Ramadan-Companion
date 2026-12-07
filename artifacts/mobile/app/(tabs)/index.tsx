@@ -69,6 +69,7 @@ export default function ReadinessScreen() {
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
 
   const [chapterIdx, setChapterIdx] = useState(0);
+  const [showAll, setShowAll] = useState(false);
 
   // Random category tip, chosen once per visit
   const [tipSeed] = useState<number>(() => Math.random());
@@ -95,7 +96,15 @@ export default function ReadinessScreen() {
     [items, readiness],
   );
   const chapter = chapters[Math.min(chapterIdx, chapters.length - 1)];
-  const nextStep = chapter?.items.find((i) => !readiness[i.id]);
+  const nextStep = showAll
+    ? unchecked[0]
+    : chapter?.items.find((i) => !readiness[i.id]);
+  const nextStepChapter = nextStep
+    ? chapters.find((ch) => ch.categories.includes(nextStep.category))
+    : undefined;
+  const listItems = showAll
+    ? [...items].sort((a, b) => a.priority - b.priority)
+    : (chapter?.items ?? []);
   const nextChapterIdx = chapters.findIndex((ch) => ch.done < ch.items.length);
 
   const randomTip = useMemo(() => {
@@ -188,7 +197,9 @@ export default function ReadinessScreen() {
               {nextStep ? (
                 <>
                   <View style={styles.badges}>
-                    <Badge label={chapter.title} tone="purple" />
+                    {nextStepChapter ? (
+                      <Badge label={nextStepChapter.title} tone="purple" />
+                    ) : null}
                     <Badge label={`Priority ${nextStep.priority}`} tone="gold" />
                   </View>
                   <Text style={[styles.nextTitle, { color: c.foreground }]}>
@@ -228,20 +239,21 @@ export default function ReadinessScreen() {
               ) : (
                 <>
                   <Text style={[styles.nextTitle, { color: c.foreground }]}>
-                    {nextChapterIdx === -1
+                    {nextChapterIdx === -1 || showAll
                       ? 'Every step is complete.'
                       : 'This chapter is complete.'}
                   </Text>
                   <Text style={[styles.itemDesc, { color: c.mutedForeground }]}>
-                    {nextChapterIdx === -1
+                    {nextChapterIdx === -1 || showAll
                       ? 'Take a breath. You have prepared well for the month ahead.'
                       : 'Take a breath, then carry on with the next chapter.'}
                   </Text>
-                  {nextChapterIdx !== -1 ? (
+                  {nextChapterIdx !== -1 && !showAll ? (
                     <Pressable
                       testID="next-chapter"
                       onPress={() => {
                         haptic();
+                        setShowAll(false);
                         setChapterIdx(nextChapterIdx);
                       }}
                       style={({ pressed }) => [
@@ -266,11 +278,11 @@ export default function ReadinessScreen() {
             {/* Path of chapters */}
             <SectionTitle
               title="Your path to Ramadan"
-              subtitle="Three chapters. Tap one to see its steps."
+              subtitle="Three chapters. Tap one to see its steps, or view every step in priority order."
             />
             <View style={{ gap: 10 }}>
               {chapters.map((ch, i) => {
-                const active = ch.id === chapter?.id;
+                const active = !showAll && ch.id === chapter?.id;
                 const complete = ch.done === ch.items.length;
                 return (
                   <Pressable
@@ -278,6 +290,7 @@ export default function ReadinessScreen() {
                     testID={`chapter-${ch.id}`}
                     onPress={() => {
                       haptic();
+                      setShowAll(false);
                       setChapterIdx(i);
                     }}
                     style={({ pressed }) => [
@@ -316,15 +329,51 @@ export default function ReadinessScreen() {
                   </Pressable>
                 );
               })}
+              <Pressable
+                testID="chapter-all"
+                onPress={() => {
+                  haptic();
+                  setShowAll(true);
+                }}
+                style={({ pressed }) => [
+                  styles.chapter,
+                  {
+                    backgroundColor: showAll ? c.secondary : c.card,
+                    borderColor: showAll ? c.primary : c.border,
+                    borderRadius: c.radius,
+                    transform: [{ scale: pressed ? 0.985 : 1 }],
+                  },
+                ]}
+              >
+                <StarShape size={34} fill={c.accentSoft} stroke={c.accent} strokeWidth={1}>
+                  <Feather name="list" size={14} color={c.accentForeground} />
+                </StarShape>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[styles.itemTitle, { color: c.foreground }]}>
+                    All steps
+                  </Text>
+                  <Text style={[styles.chapterCaption, { color: c.mutedForeground }]}>
+                    Priority 1 to {items.length}
+                  </Text>
+                </View>
+                <Text style={[styles.chapterCount, { color: c.mutedForeground }]}>
+                  {checkedCount}/{items.length}
+                </Text>
+                <Feather
+                  name={showAll ? 'chevron-down' : 'chevron-right'}
+                  size={16}
+                  color={c.mutedForeground}
+                />
+              </Pressable>
             </View>
 
             {/* Checklist for the selected chapter */}
             <SectionTitle
-              title={chapter ? chapter.title : 'Your checklist'}
+              title={showAll ? 'All steps' : chapter ? chapter.title : 'Your checklist'}
               subtitle="Ordered by priority. Tap to mark complete."
             />
             <View style={{ gap: 10 }}>
-              {chapter?.items.map((item) => {
+              {listItems.map((item) => {
                 const checked = !!readiness[item.id];
                 return (
                   <Pressable
