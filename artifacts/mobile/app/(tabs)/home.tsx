@@ -220,14 +220,16 @@ export default function ReadinessScreen() {
 
         <FastingVerse />
 
-        {!gender ? (
-          <GenderSelect
-            onSelect={(g) => {
-              haptic();
-              setGender(g);
-            }}
-          />
-        ) : (
+        <GenderSelect
+          selected={gender}
+          onSelect={(g) => {
+            if (g === gender) return;
+            haptic();
+            setGender(g);
+          }}
+        />
+
+        {!gender ? null : (
           <>
             {/* Score */}
             <Card style={styles.scoreCard}>
@@ -755,12 +757,6 @@ export default function ReadinessScreen() {
 
             <View style={styles.actions}>
               <GhostButton
-                testID="change-gender"
-                icon="user"
-                label="Change Gender"
-                onPress={() => setGender(null)}
-              />
-              <GhostButton
                 testID="reset-readiness"
                 icon="rotate-ccw"
                 label="Reset All"
@@ -784,7 +780,13 @@ export default function ReadinessScreen() {
   );
 }
 
-function GenderSelect({ onSelect }: { onSelect: (g: Gender) => void }) {
+function GenderSelect({
+  selected,
+  onSelect,
+}: {
+  selected: Gender | null;
+  onSelect: (g: Gender) => void;
+}) {
   const c = useColors();
   const options: { value: Gender; label: string; caption: string }[] = [
     { value: "male", label: "Male", caption: "16 preparation steps" },
@@ -806,20 +808,32 @@ function GenderSelect({ onSelect }: { onSelect: (g: Gender) => void }) {
           <CrescentIcon size={24} color={c.primary} />
         </StarShape>
         <Text style={[styles.selectTitle, { color: c.foreground }]}>
-          Select Your Gender
+          {selected ? "Your Pathway" : "Choose Your Pathway"}
         </Text>
-        <Text style={[styles.selectSub, { color: c.mutedForeground }]}>
-          We'll tailor your checklist to you.
+        <Text style={[styles.selectSub, { color: c.mutedForeground, textAlign: "center" }]}>
+          {selected
+            ? "Tap the other pathway to switch your checklist."
+            : "We'll tailor your checklist to you."}
         </Text>
       </View>
       <View style={{ flexDirection: "row", gap: 12 }}>
-        {options.map((o) => (
+        {options.map((o) => {
+          const active = selected === o.value;
+          const dimmed = selected !== null && !active;
+          return (
           <Pressable
             key={o.value}
             testID={`gender-${o.value}`}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: active }}
+            accessibilityLabel={`${o.label} pathway`}
             onPress={() => onSelect(o.value)}
             style={({ pressed }) => [
-              { flex: 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
+              {
+                flex: 1,
+                opacity: dimmed ? 0.45 : 1,
+                transform: [{ scale: pressed ? 0.97 : 1 }],
+              },
             ]}
           >
             <LinearGradient
@@ -843,9 +857,16 @@ function GenderSelect({ onSelect }: { onSelect: (g: Gender) => void }) {
               <Text style={[styles.genderCaption, { color: c.onHeroMuted }]}>
                 {o.caption}
               </Text>
+              {active ? (
+                <View style={[styles.activeBadge, { backgroundColor: c.onHero }]}>
+                  <Feather name="check" size={12} color={c.foreground} />
+                  <Text style={[styles.activeText, { color: c.foreground }]}>Selected</Text>
+                </View>
+              ) : null}
             </LinearGradient>
           </Pressable>
-        ))}
+          );
+        })}
       </View>
     </Card>
   );
@@ -982,6 +1003,16 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   genderLabel: { fontFamily: fonts.display, fontSize: 20, lineHeight: 28 },
+  activeBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  activeText: { fontFamily: fonts.bodySemi, fontSize: 11 },
   genderCaption: {
     fontFamily: fonts.body,
     fontSize: 11.5,
