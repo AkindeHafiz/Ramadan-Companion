@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DeedDashboard } from '@/components/DeedDashboard';
 import {
   Backdrop,
   Card,
@@ -53,11 +54,11 @@ export default function ImproveScreen() {
       resetDeeds();
     };
     if (Platform.OS === 'web') {
-      if (typeof window !== 'undefined' && window.confirm('Reset all activities?'))
+      if (typeof window !== 'undefined' && window.confirm("Reset today's activities?"))
         run();
       return;
     }
-    Alert.alert('Reset all activities?', 'All ticks will be cleared.', [
+    Alert.alert("Reset today's activities?", 'Ticks for previous days are kept.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Reset', style: 'destructive', onPress: run },
     ]);
@@ -128,6 +129,12 @@ export default function ImproveScreen() {
         <View style={{ marginTop: 14 }}>
           <ProgressBar percent={percent} color={c.primary} track={c.secondary} />
         </View>
+
+        <SectionTitle
+          title="Daily Dashboard"
+          subtitle="Compare today with yesterday and every other day."
+        />
+        <DeedDashboard />
 
         <SectionTitle
           title="Daily Required Activities"

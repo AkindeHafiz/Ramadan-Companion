@@ -8,7 +8,16 @@ import React, {
   useState,
 } from 'react';
 
+import { AppState } from 'react-native';
+
 import type { Gender } from '@/constants/data';
+
+/** Local calendar day key, e.g. 2026-12-07 */
+export function dayKey(d: Date = new Date()): string {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
 
 export interface ProgressNote {
   goal: string;
@@ -21,11 +30,15 @@ interface PersistedState {
   gender: Gender | null;
   readiness: Record<string, boolean>;
   notes: Record<string, ProgressNote>;
-  deeds: Record<string, boolean>;
+  /** Completed deeds per calendar day (dayKey -> deed id -> done) */
+  deedHistory: Record<string, Record<string, boolean>>;
 }
 
 interface AppContextValue extends PersistedState {
   loaded: boolean;
+  /** Today's deeds (a fresh list each day) */
+  deeds: Record<string, boolean>;
+  todayKey: string;
   setGender: (g: Gender | null) => void;
   toggleReadiness: (id: string) => void;
   resetReadiness: () => void;
@@ -41,7 +54,7 @@ const EMPTY: PersistedState = {
   gender: null,
   readiness: {},
   notes: {},
-  deeds: {},
+  deedHistory: {},
 };
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -55,14 +68,36 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((raw) => {
         if (raw) {
-          const parsed = JSON.parse(raw) as Partial<PersistedState>;
-          setState({ ...EMPTY, ...parsed });
+          const parsed = JSON.parse(raw) as Partial<PersistedState> & {
+            deeds?: Record<string, boolean>;
+          };
+          const { deeds: legacy, ...rest } = parsed;
+          const history = { ...(rest.deedHistory ?? {}) };
+          // Older versions stored a single undated list: treat it as today's
+          if (legacy && Object.keys(legacy).length && !history[dayKey()]) {
+            history[dayKey()] = legacy;
+          }
+          setState({ ...EMPTY, ...rest, deedHistory: history });
         }
       })
       .catch(() => {
         // Corrupt or unavailable storage: start fresh
       })
       .finally(() => setLoaded(true));
+  }, []);
+
+  // Track the current day so the deed list rolls over at midnight
+  const [todayKey, setTodayKey] = useState<string>(() => dayKey());
+  useEffect(() => {
+    const refresh = () => setTodayKey(dayKey());
+    const timer = setInterval(refresh, 60_000);
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') refresh();
+    });
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
   }, []);
 
   const update = useCallback(
@@ -82,6 +117,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     () => ({
       ...state,
       loaded,
+      todayKey,
+      deeds: state.deedHistory[todayKey] ?? {},
       setGender: (gender) => update((p) => ({ ...p, gender })),
       toggleReadiness: (id) =>
         update((p) => ({
@@ -102,10 +139,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           return { ...p, notes };
         }),
       toggleDeed: (id) =>
-        update((p) => ({ ...p, deeds: { ...p.deeds, [id]: !p.deeds[id] } })),
-      resetDeeds: () => update((p) => ({ ...p, deeds: {} })),
+        update((p) => {
+          const day = p.deedHistory[todayKey] ?? {};
+          return {
+            ...p,
+            deedHistory: {
+              ...p.deedHistory,
+              [todayKey]: { ...day, [id]: !day[id] },
+            },
+          };
+        }),
+      resetDeeds: () =>
+        update((p) => ({
+          ...p,
+          deedHistory: { ...p.deedHistory, [todayKey]: {} },
+        })),
     }),
-    [state, loaded, update],
+    [state, loaded, todayKey, update],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
