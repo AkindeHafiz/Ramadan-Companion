@@ -18,3 +18,11 @@ export interface ProgressRequest {
 export interface ProgressResponse {
   data: ProgressData | null;
 }
+
+export interface ReferralSummary {
+  referralCode: string;
+  /** @minimum 0 */
+  referralCount: number;
+  badgeEarned: boolean;
+}
+

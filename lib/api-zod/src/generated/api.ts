@@ -35,3 +35,20 @@ export const SaveProgressBody = zod.object({
 export const SaveProgressResponse = zod.object({
   "data": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()])
 })
+
+
+/**
+ * Returns the stable referral code and counts only verified referrals. Also records the current user's own referral attribution, if any, after verifying their email.
+ * @summary Get or create the signed-in user's referral link
+ */
+export const getReferralSummaryResponseReferralCountMin = 0;
+
+
+
+export const GetReferralSummaryResponse = zod.object({
+  "referralCode": zod.string(),
+  "referralCount": zod.int().min(getReferralSummaryResponseReferralCountMin),
+  "badgeEarned": zod.boolean()
+})
+
+

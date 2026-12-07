@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: progress
     description: Account-scoped tracker progress
+  - name: referrals
+    description: Verified account referrals and the goodness badge
 paths:
   /healthz:
     get:
@@ -61,6 +63,23 @@ paths:
           description: Invalid progress payload
         "401":
           description: Authentication is required
+  /referrals:
+    get:
+      operationId: getReferralSummary
+      tags: [referrals]
+      summary: Get or create the signed-in user's referral link
+      description: Returns the stable referral code and counts only verified referrals. Also records the current user's own referral attribution, if any, after verifying their email.
+      responses:
+        "200":
+          description: Referral link and badge progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferralSummary"
+        "401":
+          description: Authentication is required
+        "503":
+          description: Referral verification is unavailable
 components:
   schemas:
     HealthStatus:
@@ -89,4 +108,18 @@ components:
             - type: "null"
       required:
         - data
+    ReferralSummary:
+      type: object
+      properties:
+        referralCode:
+          type: string
+        referralCount:
+          type: integer
+          minimum: 0
+        badgeEarned:
+          type: boolean
+      required:
+        - referralCode
+        - referralCount
+        - badgeEarned
 

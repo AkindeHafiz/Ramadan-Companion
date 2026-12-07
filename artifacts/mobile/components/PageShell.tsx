@@ -41,23 +41,41 @@ export function PageShell({
         }}
         showsVerticalScrollIndicator={false}
       >
-        <Pressable
-          testID="page-back"
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          hitSlop={8}
-          onPress={() => {
-            haptic();
-            if (router.canGoBack()) router.back();
-            else router.replace('/(tabs)/improve');
-          }}
-          style={({ pressed }) => [
-            styles.back,
-            { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.75 : 1 },
-          ]}
-        >
-          <Feather name="arrow-left" size={18} color={c.foreground} />
-        </Pressable>
+        <View style={styles.topBar}>
+          <Pressable
+            testID="page-back"
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            hitSlop={8}
+            onPress={() => {
+              haptic();
+              if (router.canGoBack()) router.back();
+              else router.replace('/(tabs)/overview');
+            }}
+            style={({ pressed }) => [
+              styles.navBtn,
+              { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.75 : 1 },
+            ]}
+          >
+            <Feather name="arrow-left" size={18} color={c.foreground} />
+          </Pressable>
+          <Pressable
+            testID="page-home"
+            accessibilityRole="button"
+            accessibilityLabel="Go to Home"
+            hitSlop={8}
+            onPress={() => {
+              haptic();
+              router.replace('/(tabs)/overview');
+            }}
+            style={({ pressed }) => [
+              styles.navBtn,
+              { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.75 : 1 },
+            ]}
+          >
+            <Feather name="home" size={18} color={c.foreground} />
+          </Pressable>
+        </View>
         <Text style={[styles.eyebrow, { color: c.accentForeground }]}>{eyebrow}</Text>
         <Text style={[styles.title, { color: c.foreground }]}>{title}</Text>
         {lead ? <Text style={[styles.lead, { color: c.mutedForeground }]}>{lead}</Text> : null}
@@ -68,14 +86,19 @@ export function PageShell({
 }
 
 const styles = StyleSheet.create({
-  back: {
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 18,
+  },
+  navBtn: {
     width: 42,
     height: 42,
     borderRadius: 14,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 18,
   },
   eyebrow: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 2.2, marginBottom: 2 },
   title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 42 },

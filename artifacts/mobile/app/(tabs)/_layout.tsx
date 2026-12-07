@@ -1,4 +1,5 @@
 import { fonts } from '@/constants/fonts';
+import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
@@ -23,6 +24,12 @@ function ReminderSync() {
 function NativeTabLayout() {
   return (
     <NativeTabs>
+      <NativeTabs.Trigger name="overview">
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'house', selected: 'house.fill' }}
+        />
+        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="improve">
         <NativeTabs.Trigger.Icon
           sf={{ default: 'moon.stars', selected: 'moon.stars.fill' }}
@@ -77,6 +84,14 @@ function ClassicTabLayout() {
           ) : null,
       }}
     >
+      <Tabs.Screen
+        name="overview"
+        options={{
+          title: 'Home',
+          tabBarIcon: ({ color }) =>
+            <Feather name="home" size={21} color={color as string} />,
+        }}
+      />
       <Tabs.Screen
         name="improve"
         options={{

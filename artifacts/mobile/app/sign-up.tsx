@@ -4,13 +4,13 @@ import { fonts } from '@/constants/fonts';
 import { useColors } from '@/hooks/useColors';
 import { useSignUp } from '@clerk/expo';
 import { Feather } from '@expo/vector-icons';
-import { Redirect, type Href, Link, useRouter } from 'expo-router';
+import { Redirect, type Href, Link, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function SignUpScreen() {
-  if (!AUTH_ENABLED) return <Redirect href="/(tabs)/improve" />;
+  if (!AUTH_ENABLED) return <Redirect href="/(tabs)/overview" />;
   return <SignUpForm />;
 }
 
@@ -20,6 +20,7 @@ function SignUpForm() {
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
   const bottomInset = Platform.OS === 'web' ? 34 : insets.bottom;
   const router = useRouter();
+  const { ref } = useLocalSearchParams<{ ref?: string | string[] }>();
   const { signUp, errors, fetchStatus } = useSignUp();
   const [emailAddress, setEmailAddress] = useState('');
   const [password, setPassword] = useState('');
@@ -31,6 +32,11 @@ function SignUpForm() {
   const needsCode = signUp.status === 'missing_requirements'
     && signUp.unverifiedFields.includes('email_address')
     && signUp.missingFields.length === 0;
+  const referralCode = (Array.isArray(ref) ? ref[0] : ref)?.trim();
+  const validReferralCode =
+    referralCode && /^[A-Za-z0-9_-]{8,32}$/.test(referralCode)
+      ? referralCode
+      : undefined;
 
   const finalize = async () => {
     await signUp.finalize({
@@ -39,7 +45,7 @@ function SignUpForm() {
           setMessage('Your account needs one more step. Please continue in the app.');
           return;
         }
-        router.replace(decorateUrl('/(tabs)/improve') as Href);
+        router.replace(decorateUrl('/(tabs)/overview') as Href);
       },
     });
   };
@@ -49,7 +55,13 @@ function SignUpForm() {
     setMessage('');
     setBusy(true);
     try {
-      const result = await signUp.password({ emailAddress: emailAddress.trim(), password });
+      const result = await signUp.password({
+        emailAddress: emailAddress.trim(),
+        password,
+        ...(validReferralCode
+          ? { unsafeMetadata: { referralCode: validReferralCode } }
+          : {}),
+      });
       if (result.error) {
         setMessage(readableError(result.error));
         return;

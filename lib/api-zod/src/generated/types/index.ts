@@ -10,3 +10,4 @@ export * from './healthStatus';
 export * from './progressData';
 export * from './progressRequest';
 export * from './progressResponse';
+export * from './referralSummary';

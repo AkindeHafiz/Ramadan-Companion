@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { AppProvider } from '@/context/AppContext';
 import { ThemeProvider, useTheme } from '@/context/ThemeContext';
+import { AUTH_ENABLED } from '@/constants/features';
 import { Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
 import {
   Manrope_400Regular,
@@ -18,6 +19,8 @@ import {
   useFonts,
 } from '@expo-google-fonts/manrope';
 import { Stack } from 'expo-router';
+import { useAuth } from '@clerk/expo';
+import { useGetReferralSummary } from '@workspace/api-client-react';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 
@@ -30,6 +33,20 @@ const publicDomain = process.env.EXPO_PUBLIC_DOMAIN;
 if (publicDomain) setBaseUrl(`https://${publicDomain}`);
 if (!clerkPublishableKey) {
   throw new Error('Missing EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY for sign-in.');
+}
+
+/** Records a verified invite after sign-up, without requiring the user to open the invite page. */
+function ReferralSync() {
+  const { isSignedIn, userId } = useAuth();
+  useGetReferralSummary({
+    query: {
+      enabled: AUTH_ENABLED && isSignedIn === true,
+      queryKey: ['getReferralSummary', userId],
+      retry: false,
+      staleTime: 5 * 60 * 1000,
+    },
+  });
+  return null;
 }
 
 function ThemedStatusBar() {
@@ -78,6 +95,7 @@ export default function RootLayout() {
                 <KeyboardProvider>
                   <ThemeProvider>
                     <AppProvider>
+                      <ReferralSync />
                       <ThemedStatusBar />
                       <RootLayoutNav />
                     </AppProvider>

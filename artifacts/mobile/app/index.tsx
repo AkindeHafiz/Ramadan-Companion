@@ -20,7 +20,7 @@ export default function WelcomeScreen() {
   const compact = width < 380;
   const styles = createStyles(colors, compact);
 
-  if (isSignedIn) return <Redirect href="/(tabs)/improve" />;
+  if (isSignedIn) return <Redirect href="/(tabs)/overview" />;
 
   return (
     <View style={[styles.screen, { paddingTop: topInset + 16, paddingBottom: bottomInset + 18 }]}>
@@ -104,7 +104,7 @@ export default function WelcomeScreen() {
             <Pressable
               testID="welcome-continue-as-guest"
               accessibilityRole="button"
-              onPress={() => router.replace('/(tabs)/improve')}
+              onPress={() => router.replace('/(tabs)/overview')}
               style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
             >
               <Text style={styles.primaryButtonText}>Continue without an account</Text>

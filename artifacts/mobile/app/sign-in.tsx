@@ -10,7 +10,7 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, Vi
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function SignInScreen() {
-  if (!AUTH_ENABLED) return <Redirect href="/(tabs)/improve" />;
+  if (!AUTH_ENABLED) return <Redirect href="/(tabs)/overview" />;
   return <SignInForm />;
 }
 
@@ -44,7 +44,7 @@ function SignInForm() {
           setMessage('Your account needs one more step. Please continue in the app.');
           return;
         }
-        router.replace(decorateUrl('/(tabs)/improve') as Href);
+        router.replace(decorateUrl('/(tabs)/overview') as Href);
       },
     });
   };

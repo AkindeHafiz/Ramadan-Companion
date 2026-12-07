@@ -1,35 +1,59 @@
 import { Feather } from '@expo/vector-icons';
-import React, { useState } from 'react';
-import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { useAuth } from '@clerk/expo';
+import * as Linking from 'expo-linking';
+import React, { useMemo, useState } from 'react';
+import { ActivityIndicator, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { useGetReferralSummary } from '@workspace/api-client-react';
 
 import { PageShell } from '@/components/PageShell';
 import { StarShape } from '@/components/Ornaments';
 import { Card, SectionTitle, haptic } from '@/components/ui';
+import { AUTH_ENABLED } from '@/constants/features';
 import { fonts } from '@/constants/fonts';
 import { useColors } from '@/hooks/useColors';
 
 const INVITE_MESSAGE =
   'I have been using Ramadan Companion to keep up my prayers, Qur’an reading and fasting all year round. ' +
-  'Join me. The Prophet ﷺ said: “Whoever guides someone to goodness will have a reward like the one who does it.” (Muslim)';
+  'Join me in spreading goodness. The Prophet ﷺ said: “Whoever guides someone to goodness will have a reward like the one who does it.” (Muslim)';
 
 export default function InviteScreen() {
   const c = useColors();
+  const { isSignedIn, userId } = useAuth();
   const [status, setStatus] = useState<string | null>(null);
+  const referralsEnabled = AUTH_ENABLED && isSignedIn === true;
+  const referrals = useGetReferralSummary({
+    query: {
+      enabled: referralsEnabled,
+      queryKey: ['getReferralSummary', userId],
+      retry: false,
+    },
+  });
+  const referralUrl = useMemo(
+    () =>
+      referrals.data
+        ? Linking.createURL('sign-up', {
+            queryParams: { ref: referrals.data.referralCode },
+          })
+        : null,
+    [referrals.data],
+  );
 
   const share = async () => {
     haptic();
     setStatus(null);
+    if (!referralUrl) return;
+    const message = `${INVITE_MESSAGE}\n\n${referralUrl}`;
     try {
       if (Platform.OS === 'web') {
         if (typeof navigator !== 'undefined' && navigator.share) {
-          await navigator.share({ title: 'Ramadan Companion', text: INVITE_MESSAGE });
+          await navigator.share({ title: 'Ramadan Companion', text: message });
         } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
-          await navigator.clipboard.writeText(INVITE_MESSAGE);
+          await navigator.clipboard.writeText(message);
           setStatus('Invitation copied. Paste it into a message to a friend.');
         }
         return;
       }
-      await Share.share({ message: INVITE_MESSAGE, title: 'Ramadan Companion' });
+      await Share.share({ message, title: 'Ramadan Companion' });
     } catch {
       setStatus('Sharing was not completed. Please try again.');
     }
@@ -51,18 +75,59 @@ export default function InviteScreen() {
         <Text style={[styles.source, { color: c.mutedForeground }]}>Sahih Muslim 1893</Text>
       </Card>
 
-      <Pressable
-        testID="invite-share"
-        accessibilityRole="button"
-        onPress={() => void share()}
-        style={({ pressed }) => [
-          styles.shareBtn,
-          { backgroundColor: c.primary, opacity: pressed ? 0.85 : 1 },
-        ]}
-      >
-        <Feather name="share-2" size={17} color={c.primaryForeground} />
-        <Text style={[styles.shareText, { color: c.primaryForeground }]}>Share an invitation</Text>
-      </Pressable>
+      {!referralsEnabled ? (
+        <Card style={styles.comingSoon}>
+          <Feather name="info" size={16} color={c.accentForeground} />
+          <Text style={[styles.caption, { color: c.accentForeground, flex: 1 }]}>
+            Referral links and rewards will be available when accounts launch.
+          </Text>
+        </Card>
+      ) : referrals.isPending ? (
+        <Card style={styles.comingSoon}>
+          <ActivityIndicator size="small" color={c.primary} />
+          <Text style={[styles.caption, { color: c.mutedForeground, flex: 1 }]}>
+            Loading your referral link…
+          </Text>
+        </Card>
+      ) : referrals.isError || !referralUrl ? (
+        <Card style={styles.retryCard}>
+          <Text accessibilityLiveRegion="polite" style={[styles.caption, { color: c.destructive }]}>
+            Your referral link could not load. Please try again.
+          </Text>
+          <Pressable
+            testID="invite-retry"
+            accessibilityRole="button"
+            onPress={() => void referrals.refetch()}
+            style={({ pressed }) => [
+              styles.retryBtn,
+              { borderColor: c.border, backgroundColor: c.secondary, opacity: pressed ? 0.8 : 1 },
+            ]}
+          >
+            <Feather name="refresh-cw" size={15} color={c.secondaryForeground} />
+            <Text style={[styles.retryText, { color: c.secondaryForeground }]}>Try again</Text>
+          </Pressable>
+        </Card>
+      ) : (
+        <>
+          <Pressable
+            testID="invite-share"
+            accessibilityRole="button"
+            onPress={() => void share()}
+            style={({ pressed }) => [
+              styles.shareBtn,
+              { backgroundColor: c.primary, opacity: pressed ? 0.85 : 1 },
+            ]}
+          >
+            <Feather name="share-2" size={17} color={c.primaryForeground} />
+            <Text style={[styles.shareText, { color: c.primaryForeground }]}>Share an invitation</Text>
+          </Pressable>
+          {referrals.data ? (
+            <Text style={[styles.count, { color: c.mutedForeground }]}>
+              {referrals.data.referralCount} verified {referrals.data.referralCount === 1 ? 'friend' : 'friends'} invited
+            </Text>
+          ) : null}
+        </>
+      )}
       {status ? (
         <Text accessibilityLiveRegion="polite" style={[styles.status, { color: c.mutedForeground }]}>
           {status}
@@ -71,14 +136,24 @@ export default function InviteScreen() {
 
       <SectionTitle title="Your badge" />
       <Card style={styles.badgeCard}>
-        <StarShape size={58} fill={c.secondary} stroke={c.border} strokeWidth={1}>
-          <Feather name="lock" size={18} color={c.mutedForeground} />
+        <StarShape
+          size={58}
+          fill={referrals.data?.badgeEarned ? c.accentSoft : c.secondary}
+          stroke={referrals.data?.badgeEarned ? c.accent : c.border}
+          strokeWidth={1}
+        >
+          <Feather
+            name={referrals.data?.badgeEarned ? 'award' : 'lock'}
+            size={18}
+            color={referrals.data?.badgeEarned ? c.accentForeground : c.mutedForeground}
+          />
         </StarShape>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={[styles.badgeTitle, { color: c.foreground }]}>Spreading Goodness</Text>
           <Text style={[styles.caption, { color: c.mutedForeground }]}>
-            Earned when someone you invite creates and verifies an account. Invitation tracking
-            begins when accounts launch.
+            {referrals.data?.badgeEarned
+              ? 'Earned for guiding a friend to goodness.'
+              : 'Earned when someone you invite creates and verifies an account.'}
           </Text>
         </View>
       </Card>
@@ -102,6 +177,20 @@ const styles = StyleSheet.create({
   },
   shareText: { fontFamily: fonts.bodyBold, fontSize: 15 },
   status: { fontFamily: fonts.body, fontSize: 12.5, marginTop: 10, textAlign: 'center' },
+  count: { fontFamily: fonts.bodySemi, fontSize: 13, textAlign: 'center', marginTop: 10 },
+  comingSoon: { flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 16 },
+  retryCard: { gap: 10, marginTop: 16 },
+  retryBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  retryText: { fontFamily: fonts.bodySemi, fontSize: 13.5 },
   badgeCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   badgeTitle: { fontFamily: fonts.bodySemi, fontSize: 16 },
   caption: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18 },

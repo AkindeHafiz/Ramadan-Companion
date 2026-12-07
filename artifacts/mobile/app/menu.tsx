@@ -19,6 +19,7 @@ type Item = {
 };
 
 const ITEMS: Item[] = [
+  { href: '/(tabs)/overview', icon: 'home', label: 'Home', caption: 'Return to the main overview', testID: 'menu-home' },
   { href: '/profile', icon: 'user', label: 'Profile', caption: 'Your details and milestones', testID: 'menu-profile' },
   { href: '/dashboard', icon: 'bar-chart-2', label: 'Dashboard', caption: 'Daily progress and your Ramadan summary', testID: 'menu-dashboard' },
   { href: '/invite', icon: 'gift', label: 'Invite a friend', caption: 'Spread goodness and earn a badge', testID: 'menu-invite' },
@@ -35,7 +36,7 @@ export default function MenuScreen() {
 
   const close = () => {
     if (router.canGoBack()) router.back();
-    else router.replace('/(tabs)/improve');
+    else router.replace('/(tabs)/overview');
   };
 
   const go = (href: Href) => {
