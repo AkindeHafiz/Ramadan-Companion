@@ -1,14 +1,16 @@
 /**
  * Semantic design tokens for Ramadan Companion.
  *
- * Charcoal surfaces with four soft pastel accents: sage green, butter
- * yellow, blush pink and periwinkle purple. Pastel cards carry dark ink
+ * Charcoal surfaces with four soft pastel accents: sage green, terracotta
+ * clay, blush pink and periwinkle purple. Pastel cards carry dark ink
  * text; plain surfaces carry the accents as highlights.
  */
 
 // Shared pastel accents
 const sage = '#8cc68b';
-const butter = '#f9d27c';
+const clay = '#e9b19c';
+const terracotta = '#c0705a';
+const terracottaBright = '#e0907a';
 const blush = '#f5a9c6';
 const periwinkle = '#7b6ae0';
 const ink = '#1c1c22';
@@ -32,9 +34,9 @@ const colors = {
     muted: '#f2f1ee',
     mutedForeground: '#6f6f7a',
 
-    accent: '#e7b752',
-    accentSoft: '#fcf0d2',
-    accentForeground: '#7d5a10',
+    accent: terracotta,
+    accentSoft: '#f6e4dd',
+    accentForeground: '#7a3a28',
 
     success: '#6fb46e',
     successSoft: '#e3f2e2',
@@ -42,9 +44,9 @@ const colors = {
     checkedSurface: '#f3f9f2',
     checkedBorder: '#d3eacf',
 
-    warm: '#e7b752',
-    warmSoft: '#fbeccb',
-    warmSurface: '#fdf6e4',
+    warm: terracotta,
+    warmSoft: '#f3dcd3',
+    warmSurface: '#fbf1ec',
 
     pink: blush,
     pinkSoft: '#fde8f0',
@@ -65,8 +67,8 @@ const colors = {
     heroEnd: '#f7b9d1',
     heroCoolStart: sage,
     heroCoolEnd: '#9dd09b',
-    heroCompleteStart: butter,
-    heroCompleteEnd: '#fbdc96',
+    heroCompleteStart: clay,
+    heroCompleteEnd: '#f0c4b4',
     onHero: ink,
     onHeroMuted: '#3a3a42',
 
@@ -91,9 +93,9 @@ const colors = {
     muted: '#26262d',
     mutedForeground: '#8e8e99',
 
-    accent: butter,
-    accentSoft: '#3a3427',
-    accentForeground: butter,
+    accent: terracottaBright,
+    accentSoft: '#3d2c27',
+    accentForeground: '#f0b19f',
 
     success: sage,
     successSoft: '#2a3a2b',
@@ -101,9 +103,9 @@ const colors = {
     checkedSurface: '#262e28',
     checkedBorder: '#344636',
 
-    warm: butter,
-    warmSoft: '#3a3427',
-    warmSurface: '#2e2b24',
+    warm: terracottaBright,
+    warmSoft: '#3d2c27',
+    warmSurface: '#2f2724',
 
     pink: blush,
     pinkSoft: '#3d2c34',
@@ -123,8 +125,8 @@ const colors = {
     heroEnd: '#f7b9d1',
     heroCoolStart: sage,
     heroCoolEnd: '#9dd09b',
-    heroCompleteStart: butter,
-    heroCompleteEnd: '#fbdc96',
+    heroCompleteStart: clay,
+    heroCompleteEnd: '#f0c4b4',
     onHero: ink,
     onHeroMuted: '#3a3a42',
 
