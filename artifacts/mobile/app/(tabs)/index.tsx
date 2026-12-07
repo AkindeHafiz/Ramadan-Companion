@@ -106,7 +106,7 @@ export default function ReadinessScreen() {
         bottomOffset={tabBarHeight + 16}
       >
         <ScreenHeader
-          arabic="رَمَضَان كَرِيم"
+          arabic="رَفِيقُ رَمَضَان"
           eyebrow="RAMADAN COMPANION"
           title="Readiness Checker"
           lead="Prepare your heart, home and schedule before the blessed month arrives."
@@ -318,9 +318,6 @@ function GenderSelect({ onSelect }: { onSelect: (g: Gender) => void }) {
         <StarShape size={56} fill={c.secondary} stroke={c.border} strokeWidth={1}>
           <CrescentIcon size={24} color={c.primary} />
         </StarShape>
-        <Text style={[styles.bismillah, { color: c.accent }]}>
-          بِسْمِ اللَّهِ
-        </Text>
         <Text style={[styles.selectTitle, { color: c.foreground }]}>
           Select Your Gender
         </Text>
@@ -397,7 +394,6 @@ const styles = StyleSheet.create({
   complete: { padding: 22, alignItems: 'center', gap: 8 },
   completeTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 30 },
   completeArabic: { fontFamily: fonts.arabicBold, fontSize: 30, lineHeight: 50 },
-  bismillah: { fontFamily: fonts.arabic, fontSize: 20, lineHeight: 34 },
   completeText: {
     fontFamily: fonts.body,
     fontSize: 14,
