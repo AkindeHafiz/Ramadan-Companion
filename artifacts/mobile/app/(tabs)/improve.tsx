@@ -131,12 +131,6 @@ export default function ImproveScreen() {
         </View>
 
         <SectionTitle
-          title="Daily Dashboard"
-          subtitle="Compare today with yesterday and every other day."
-        />
-        <DeedDashboard />
-
-        <SectionTitle
           title="Daily Required Activities"
           subtitle={`${DAILY_DEEDS.filter((d) => deeds[d.id]).length} of ${DAILY_DEEDS.length} today`}
         />
@@ -147,6 +141,12 @@ export default function ImproveScreen() {
           subtitle={isFriday ? "It's Jumu'ah today" : 'For Fridays'}
         />
         <DeedList list={FRIDAY_DEEDS} deeds={deeds} onToggle={toggleDeed} />
+
+        <SectionTitle
+          title="Daily Dashboard"
+          subtitle="Compare today with yesterday and every other day."
+        />
+        <DeedDashboard />
 
         <SectionTitle title="Quick Resources" />
         <QuickResources items={QUICK_RESOURCES} />

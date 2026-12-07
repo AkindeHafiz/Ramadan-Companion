@@ -370,12 +370,29 @@ export const FRIDAY_DEEDS: Deed[] = [
 ];
 
 export const QUICK_RESOURCES: (LinkRef & {
-  icon: 'book-open' | 'clock' | 'heart' | 'play-circle' | 'bookmark';
+  icon:
+    | 'book-open'
+    | 'clock'
+    | 'heart'
+    | 'play-circle'
+    | 'bookmark'
+    | 'shield'
+    | 'smartphone';
   caption: string;
 })[] = [
   { ...LINKS.quran, icon: 'book-open', caption: "Read & listen to the Qur'an" },
   { ...LINKS.prayer, icon: 'clock', caption: 'Local prayer timetable' },
   { ...LINKS.charity, icon: 'heart', caption: 'Give zakat & sadaqah' },
   { ...LINKS.hadith, icon: 'bookmark', caption: 'Hadith collections' },
+  {
+    ...LINKS.hisnulMuslim,
+    icon: 'shield',
+    caption: 'Daily adhkaar & du\'as',
+  },
+  {
+    ...LINKS.muslimPro,
+    icon: 'smartphone',
+    caption: 'Prayer times by location',
+  },
   { ...LINKS.lectures, icon: 'play-circle', caption: 'Islamic lectures' },
 ];
