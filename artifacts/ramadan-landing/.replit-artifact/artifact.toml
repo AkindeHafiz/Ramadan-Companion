@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/ramadan-landing/"
+title = "Ramadan Companion Website"
+description = "A public landing page that introduces Ramadan Companion, explains its year-round worship and Ramadan preparation tools, and guides visitors to try the mobile app."
+version = "1.0.0"
+id = "artifacts/ramadan-landing"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/ramadan-landing/" ]
+localPort = 24224
+
+[services.development]
+run = "pnpm --filter @workspace/ramadan-landing run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ramadan-landing", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/ramadan-landing/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24224"
+BASE_PATH = "/ramadan-landing/"

@@ -7,6 +7,7 @@ import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PaletteSwitch, ThemeToggle } from '@/components/ui';
+import { BrandMark } from '@/components/BrandMark';
 import { AUTH_ENABLED } from '@/constants/features';
 
 export default function WelcomeScreen() {
@@ -26,9 +27,7 @@ export default function WelcomeScreen() {
     <View style={[styles.screen, { paddingTop: topInset + 16, paddingBottom: bottomInset + 18 }]}>
       <View style={styles.topBar}>
         <View style={styles.brandLockup}>
-          <View style={styles.brandMark}>
-            <Feather name="moon" size={17} color={colors.primaryForeground} />
-          </View>
+          <BrandMark size={34} />
           <View style={styles.brandCopy}>
             <Text numberOfLines={1} style={[styles.brandName, compact && styles.brandNameCompact]}>
               RAMADAN COMPANION
@@ -154,10 +153,6 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
     brandLockup: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
     brandCopy: { flexShrink: 1 },
     appearanceControls: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
-    brandMark: {
-      width: 32, height: 32, borderRadius: 12, alignItems: 'center', justifyContent: 'center',
-      backgroundColor: c.primary,
-    },
     brandName: { color: c.foreground, fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 1.4 },
     brandNameCompact: { fontSize: 9, letterSpacing: 0.8 },
     editionText: { color: c.mutedForeground, fontFamily: fonts.bodyMedium, fontSize: 10, marginTop: 2 },
