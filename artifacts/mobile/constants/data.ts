@@ -1,0 +1,367 @@
+/**
+ * Static content for Ramadan Companion: checklists, deeds, links and tips.
+ */
+
+export type Gender = 'male' | 'female';
+
+export type Category =
+  | 'spiritual'
+  | 'health'
+  | 'finance'
+  | 'planning'
+  | 'family'
+  | 'learning'
+  | 'home'
+  | 'women';
+
+export interface LinkRef {
+  label: string;
+  url: string;
+}
+
+export const LINKS = {
+  charity: { label: 'LaunchGood', url: 'https://www.launchgood.com' },
+  quran: { label: 'Quran.com', url: 'https://quran.com' },
+  prayer: {
+    label: 'Prayer Times',
+    url: 'https://www.islamicfinder.org/prayer-times/',
+  },
+  lectures: {
+    label: 'Lectures',
+    url: 'https://www.youtube.com/results?search_query=islamic+lecture',
+  },
+  hadith: { label: 'Sunnah.com', url: 'https://sunnah.com' },
+} satisfies Record<string, LinkRef>;
+
+export interface ReadinessItem {
+  id: string;
+  priority: number;
+  title: string;
+  description: string;
+  category: Category;
+  femaleOnly?: boolean;
+  links?: LinkRef[];
+}
+
+export const BASELINE_ITEMS: ReadinessItem[] = [
+  {
+    id: 'intention',
+    priority: 1,
+    title: 'Set Your Intention & Goals',
+    description:
+      "Decide spiritual and personal goals (Qur'an completion, extra prayers, charity)",
+    category: 'spiritual',
+    links: [LINKS.quran],
+  },
+  {
+    id: 'health',
+    priority: 2,
+    title: 'Health Consultation',
+    description:
+      'Consult doctor if you have any health conditions or take daily medications',
+    category: 'health',
+  },
+  {
+    id: 'exemptions',
+    priority: 3,
+    title: 'Fasting Exemptions & Make-ups',
+    description:
+      'Know your fasting circumstances (travel, illness, etc.) and plan make-up days',
+    category: 'planning',
+  },
+  {
+    id: 'zakat',
+    priority: 4,
+    title: 'Calculate & Schedule Zakat/Zakatul Fitr',
+    description:
+      'Work out amounts, set payment dates, and choose beneficiaries',
+    category: 'finance',
+    links: [LINKS.charity],
+  },
+  {
+    id: 'schedule',
+    priority: 5,
+    title: "Prayer & Qur'an Schedule",
+    description:
+      "Plan daily prayers, taraweeh routine, and realistic Qur'an reading goals",
+    category: 'spiritual',
+    links: [LINKS.quran, LINKS.prayer],
+  },
+  {
+    id: 'prayer-times',
+    priority: 6,
+    title: 'Get Prayer Times & Alarms',
+    description:
+      'Download prayer app, get mosque timetable, and set suhoor/iftar alarms',
+    category: 'planning',
+    links: [LINKS.prayer],
+  },
+  {
+    id: 'employer',
+    priority: 7,
+    title: 'Notify Your Employer',
+    description:
+      'Request shifts/leave and set clear availability expectations',
+    category: 'planning',
+  },
+  {
+    id: 'meals',
+    priority: 8,
+    title: 'Plan Meals & Shopping',
+    description:
+      'Plan balanced suhoor/iftar menus and complete grocery shopping early',
+    category: 'health',
+  },
+  {
+    id: 'sleep',
+    priority: 9,
+    title: 'Sleep & Energy Management',
+    description:
+      'Plan sleep windows and nap schedule to manage energy throughout the month',
+    category: 'health',
+  },
+  {
+    id: 'family',
+    priority: 10,
+    title: 'Family Arrangements',
+    description:
+      'Plan family outings, iftar hosting and family get-togethers',
+    category: 'family',
+  },
+  {
+    id: 'finances',
+    priority: 11,
+    title: 'Automate Finances & Donations',
+    description:
+      'Set up bill payments and automate charitable spending to reduce stress',
+    category: 'finance',
+    links: [LINKS.charity],
+  },
+  {
+    id: 'worship-space',
+    priority: 12,
+    title: 'Prepare Home Worship Space',
+    description: "Clean, arrange prayer mat, Qur'an, and comfortable seating",
+    category: 'home',
+  },
+  {
+    id: 'learning',
+    priority: 13,
+    title: 'Learning Resources & Study',
+    description: 'Schedule dedicated learning time including lectures',
+    category: 'learning',
+    links: [LINKS.lectures, LINKS.hadith],
+  },
+  {
+    id: 'personal',
+    priority: 14,
+    title: 'Personal Preparations',
+    description:
+      'Gather comfortable prayer clothes, Eid clothes and shoes, prayer mat, water bottles, and personal items',
+    category: 'home',
+  },
+  {
+    id: 'post-ramadan',
+    priority: 15,
+    title: 'Post-Ramadan Plan',
+    description:
+      "Decide which habits to maintain (daily Qur'an, charity) beyond Ramadan",
+    category: 'spiritual',
+  },
+  {
+    id: 'itikaf',
+    priority: 16,
+    title: "I'tikaf Plans",
+    description:
+      "Decide where to perform your I'tikaf and book your annual leave in good time",
+    category: 'planning',
+  },
+];
+
+export const FEMALE_ITEMS: ReadinessItem[] = [
+  {
+    id: 'cycle',
+    priority: 17,
+    title: 'Track Menstrual Cycle',
+    description:
+      'Plan ahead for anticipated fasting breaks and schedule make-up days',
+    category: 'women',
+    femaleOnly: true,
+  },
+  {
+    id: 'repay-fasts',
+    priority: 18,
+    title: 'Repay Missed Fasts',
+    description:
+      'Plan make-up fasts if applicable from pregnancy, breastfeeding, or menstruation',
+    category: 'women',
+    femaleOnly: true,
+  },
+];
+
+export function itemsForGender(gender: Gender): ReadinessItem[] {
+  return gender === 'female'
+    ? [...BASELINE_ITEMS, ...FEMALE_ITEMS]
+    : BASELINE_ITEMS;
+}
+
+/** One general tip per category, shown as the "random tip". */
+export const CATEGORY_TIPS: Record<Category, string[]> = {
+  spiritual: [
+    'Small deeds done consistently are most beloved to Allah. Pick one daily habit and protect it.',
+    "Write your Ramadan intentions on a card and keep it where you pray.",
+  ],
+  health: [
+    'Hydrate gradually between iftar and suhoor rather than all at once.',
+    'Slow-release foods like oats and dates at suhoor help steady your energy.',
+  ],
+  finance: [
+    'Set up a small automatic daily donation so you never miss the last ten nights.',
+    'Calculate your zakat early so the last days of Ramadan stay calm.',
+  ],
+  planning: [
+    'Block your calendar now for taraweeh and the last ten nights.',
+    'Set suhoor alarms ten minutes earlier than you think you need.',
+  ],
+  family: [
+    'Plan one shared family iftar a week with a short reminder afterwards.',
+    'Give children a small Ramadan goal of their own to track with you.',
+  ],
+  learning: [
+    'Pair one short lecture with your commute or evening walk.',
+    'Choose one book of hadith or tafsir and read a little each day.',
+  ],
+  home: [
+    'A tidy, quiet prayer corner makes it easier to linger after salah.',
+    'Prepare Eid clothes before the last ten nights so your focus stays on worship.',
+  ],
+  women: [
+    'On days you cannot fast, keep dhikr, du\'a and charity going to stay connected.',
+    'Note your expected cycle dates so make-up days are planned in advance.',
+  ],
+};
+
+const CATEGORY_SUGGESTIONS: Record<Category, string> = {
+  spiritual:
+    'Anchor this goal to an existing routine, such as right after Fajr or before sleep, so it happens without negotiation.',
+  health:
+    'Make one change this week, track how you feel, and build from there rather than overhauling everything.',
+  finance:
+    'Put the amounts and dates in writing today, then automate whatever you can so it happens on time.',
+  planning:
+    'Turn this into one concrete action with a date. A plan in the calendar beats a plan in your head.',
+  family:
+    'Share your plan with the family early so everyone can help and feel included.',
+  learning:
+    'Pick a fixed, short time slot each day. Fifteen focused minutes is better than an hour you keep postponing.',
+  home: 'Set aside one short session this week to get it done, then keep it simple and ready.',
+  women:
+    'Track dates in advance and keep a simple log so make-up days are clear and manageable.',
+};
+
+/** Build a short tailored suggestion from the user's own notes. */
+export function tailoredSuggestion(
+  category: Category,
+  challenges: string,
+): string {
+  const base = CATEGORY_SUGGESTIONS[category];
+  const trimmed = challenges.trim();
+  if (!trimmed) {
+    return `Start with small, consistent steps. ${base}`;
+  }
+  const short =
+    trimmed.length > 60 ? `${trimmed.slice(0, 60).trim()}...` : trimmed;
+  return `Start with small consistent steps around your stated challenge ("${short}"). ${base}`;
+}
+
+export interface Deed {
+  id: string;
+  text: string;
+  link?: LinkRef;
+}
+
+export const DAILY_DEEDS: Deed[] = [
+  { id: 'fajr', text: 'Got up for Fajr on time' },
+  { id: 'morning-adhkaar', text: 'Performed the morning Adhkaar' },
+  {
+    id: 'salat',
+    text: 'Performed all prayers (Salat) on time, in the Masjid, and at the earliest time possible',
+  },
+  { id: 'sunnah-12', text: 'Prayed all the 12 of Sunnah prayers' },
+  { id: 'juz', text: "Read at least 1 Juz of the Qur'an", link: LINKS.quran },
+  {
+    id: 'memorize',
+    text: "Memorized a new Qur'anic verse",
+    link: LINKS.quran,
+  },
+  {
+    id: 'tafsir',
+    text: "Read the Tafsir of one verse of the Qur'an",
+    link: LINKS.quran,
+  },
+  {
+    id: 'hadith',
+    text: 'Read or memorized a new Hadith',
+    link: LINKS.hadith,
+  },
+  {
+    id: 'lecture',
+    text: 'Listened to an Islamic lecture or joined a learning circle (Halqah)',
+    link: LINKS.lectures,
+  },
+  { id: 'rare-sunnah', text: 'Practised one rare Sunnah' },
+  { id: 'dua-parents', text: "Made Du'a for parents" },
+  { id: 'good-deed', text: 'Commanded one good deed and/or forbade evil' },
+  { id: 'kinship', text: 'Strengthened ties of kinship' },
+  { id: 'no-argue', text: 'Did not argue, nor backbite with anyone' },
+  {
+    id: 'charity',
+    text: 'Gave charity (monetary or food)',
+    link: LINKS.charity,
+  },
+  {
+    id: 'environment',
+    text: 'Preserved or removed a harm from the environment',
+  },
+  {
+    id: 'salawaat',
+    text: 'Made Salawaat upon Prophet Muhammad (PBUH)',
+  },
+  { id: 'tawbah', text: 'Made Tawbah & Ishtighfar (100 times)' },
+  {
+    id: 'dua-muslims',
+    text: "Made a special Du'a for Muslims (known or unknown)",
+  },
+  { id: 'evening-adhkaar', text: 'Recited the evening Adhkaar' },
+  { id: 'taraweeh', text: "Prayed Taraweeh in Jama'ah" },
+  { id: 'wudu', text: 'Made Wudu before going to sleep' },
+  { id: 'sleep-dua', text: "Recited sleep Adhkaar/Du'a" },
+  {
+    id: 'mulk',
+    text: 'Read Surah Mulk before going to sleep',
+    link: LINKS.quran,
+  },
+  { id: 'jannah', text: 'Asked Allah for Jannah and refuge from Jahannam' },
+  { id: 'no-ill', text: 'Slept without ill feelings towards anyone' },
+];
+
+export const FRIDAY_DEEDS: Deed[] = [
+  { id: 'kahf', text: 'Read Surah Kahf', link: LINKS.quran },
+  { id: 'jumuah', text: "Arrived at Jum'ah before the start of Khutbah" },
+  { id: 'fri-salawaat', text: 'Performed Salawaat upon the Prophet' },
+  {
+    id: 'fri-sunan',
+    text: "Observed the Friday Sunan - cut nails, trimmed pubic hair, performed Ghusl al-Jum'ah",
+  },
+];
+
+export const QUICK_RESOURCES: (LinkRef & {
+  icon: 'book-open' | 'clock' | 'heart' | 'play-circle' | 'bookmark';
+  caption: string;
+})[] = [
+  { ...LINKS.quran, icon: 'book-open', caption: "Read & listen to the Qur'an" },
+  { ...LINKS.prayer, icon: 'clock', caption: 'Local prayer timetable' },
+  { ...LINKS.charity, icon: 'heart', caption: 'Give zakat & sadaqah' },
+  { ...LINKS.hadith, icon: 'bookmark', caption: 'Hadith collections' },
+  { ...LINKS.lectures, icon: 'play-circle', caption: 'Islamic lectures' },
+];
