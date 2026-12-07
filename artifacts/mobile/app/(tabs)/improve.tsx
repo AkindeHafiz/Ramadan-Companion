@@ -1,3 +1,4 @@
+import { fonts } from '@/constants/fonts';
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import {
@@ -16,6 +17,7 @@ import {
   Card,
   CheckBox,
   GhostButton,
+  ScreenHeader,
   LinkChip,
   ProgressBar,
   QuickResources,
@@ -101,15 +103,12 @@ export default function ImproveScreen() {
         }}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={[styles.eyebrow, { color: c.primary }]}>
-          DAILY MUHASABAH
-        </Text>
-        <Text style={[styles.h1, { color: c.foreground }]}>
-          Self-Improvement
-        </Text>
-        <Text style={[styles.lead, { color: c.mutedForeground }]}>
-          Reflect on your day and tick off each deed you completed.
-        </Text>
+        <ScreenHeader
+          arabic="مُحَاسَبَةُ النَّفْس"
+          eyebrow="DAILY MUHASABAH"
+          title="Self-Improvement"
+          lead="Reflect on your day and tick off each deed you completed."
+        />
 
         <View style={styles.stats}>
           {stats.map((s) => (
@@ -222,14 +221,14 @@ function DeedList({
 
 const styles = StyleSheet.create({
   eyebrow: {
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fonts.bodyBold,
     fontSize: 11.5,
     letterSpacing: 1.6,
     marginBottom: 6,
   },
-  h1: { fontFamily: 'Inter_700Bold', fontSize: 28 },
+  h1: { fontFamily: fonts.bodyBold, fontSize: 28 },
   lead: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: fonts.body,
     fontSize: 14.5,
     lineHeight: 21,
     marginTop: 6,
@@ -244,8 +243,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  statValue: { fontFamily: 'Inter_700Bold', fontSize: 22 },
-  statLabel: { fontFamily: 'Inter_500Medium', fontSize: 11.5, lineHeight: 15 },
+  statValue: { fontFamily: fonts.display, fontSize: 24, lineHeight: 32 },
+  statLabel: { fontFamily: fonts.bodyMedium, fontSize: 11.5, lineHeight: 15 },
   deed: {
     flexDirection: 'row',
     gap: 12,
@@ -253,5 +252,5 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     alignItems: 'flex-start',
   },
-  deedText: { fontFamily: 'Inter_500Medium', fontSize: 14.5, lineHeight: 20 },
+  deedText: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 20 },
 });

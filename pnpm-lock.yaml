@@ -231,9 +231,18 @@ importers:
       '@babel/core':
         specifier: ^7.25.2
         version: 7.29.7
+      '@expo-google-fonts/amiri':
+        specifier: ^0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/el-messiri':
+        specifier: ^0.4.2
+        version: 0.4.2
       '@expo-google-fonts/inter':
         specifier: ^0.4.0
         version: 0.4.2
+      '@expo-google-fonts/manrope':
+        specifier: ^0.4.3
+        version: 0.4.3
       '@expo/vector-icons':
         specifier: ^15.0.2
         version: 15.1.1(expo-font@58.0.12)(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
@@ -1063,8 +1072,17 @@ packages:
     cpu: [x64]
     os: [linux]
 
+  '@expo-google-fonts/amiri@0.4.1':
+    resolution: {integrity: sha512-JTZUZ4olyqGeXu5UBWVEerrbym/MD9U3wU8qzSg8z4qEtHFKAI3uPg2DuytfeRmJ6EppaHLYsYqpGerMOrpJeA==}
+
+  '@expo-google-fonts/el-messiri@0.4.2':
+    resolution: {integrity: sha512-T6Vd8G8GfqxRq1Anth7KWOXAAzJ4Aq47JhAm4i62OhfSK9LZr49WzSHbA/jtjHPyyTp2EFmJ75Yovz9FVASXiw==}
+
   '@expo-google-fonts/inter@0.4.2':
     resolution: {integrity: sha512-syfiImMaDmq7cFi0of+waE2M4uSCyd16zgyWxdPOY7fN2VBmSLKEzkfbZgeOjJq61kSqPBNNtXjggiQiSD6gMQ==}
+
+  '@expo-google-fonts/manrope@0.4.3':
+    resolution: {integrity: sha512-Jvu9AYoSfjum1maq5JT01OLj1xlr90/tmb+6beHRhL1bC/lYzXMrieH6PzACP7YcE03PT9/Ks9l0WphoLEV/wg==}
 
   '@expo-google-fonts/material-symbols@0.4.56':
     resolution: {integrity: sha512-XZjIkqFQ7Gg8Xwoqnes2Qc+IIiv3F21LZK88863aO0oYct2qizRB/31O37cZrzd0H9NVoR8qn4gLHGpvi3vO/g==}
@@ -5849,7 +5867,13 @@ snapshots:
   '@esbuild/linux-x64@0.28.2':
     optional: true
 
+  '@expo-google-fonts/amiri@0.4.1': {}
+
+  '@expo-google-fonts/el-messiri@0.4.2': {}
+
   '@expo-google-fonts/inter@0.4.2': {}
+
+  '@expo-google-fonts/manrope@0.4.3': {}
 
   '@expo-google-fonts/material-symbols@0.4.56': {}
 

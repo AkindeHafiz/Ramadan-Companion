@@ -1,7 +1,9 @@
+import { fonts } from '@/constants/fonts';
 import { Feather } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { StarNumber } from '@/components/Ornaments';
 import { Badge, Card, haptic } from '@/components/ui';
 import { tailoredSuggestion, type ReadinessItem } from '@/constants/data';
 import { useApp } from '@/context/AppContext';
@@ -64,11 +66,7 @@ export function ProgressNoteCard({ item }: { item: ReadinessItem }) {
   return (
     <Card style={styles.card}>
       <View style={styles.head}>
-        <View style={[styles.rank, { backgroundColor: c.accent }]}>
-          <Text style={[styles.rankText, { color: c.accentForeground }]}>
-            {item.priority}
-          </Text>
-        </View>
+        <StarNumber value={item.priority} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={[styles.title, { color: c.foreground }]}>
             {item.title}
@@ -220,21 +218,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rankText: { fontFamily: 'Inter_700Bold', fontSize: 13 },
-  title: { fontFamily: 'Inter_600SemiBold', fontSize: 15.5 },
-  desc: { fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 18 },
-  label: { fontFamily: 'Inter_600SemiBold', fontSize: 12.5 },
+  rankText: { fontFamily: fonts.bodyBold, fontSize: 13 },
+  title: { fontFamily: fonts.display, fontSize: 17, lineHeight: 24 },
+  desc: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
+  label: { fontFamily: fonts.bodySemi, fontSize: 12.5 },
   input: {
     borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontFamily: 'Inter_400Regular',
+    fontFamily: fonts.body,
     fontSize: 14,
     minHeight: 44,
     textAlignVertical: 'top',
   },
-  error: { fontFamily: 'Inter_500Medium', fontSize: 12.5 },
+  error: { fontFamily: fonts.bodyMedium, fontSize: 12.5 },
   row: { flexDirection: 'row', gap: 10, justifyContent: 'flex-end' },
   primaryBtn: {
     flexDirection: 'row',
@@ -250,10 +248,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
   },
-  btnText: { fontFamily: 'Inter_600SemiBold', fontSize: 14 },
+  btnText: { fontFamily: fonts.bodySemi, fontSize: 14 },
   noteValue: {
     flex: 1,
-    fontFamily: 'Inter_400Regular',
+    fontFamily: fonts.body,
     fontSize: 14,
     lineHeight: 20,
   },
@@ -267,10 +265,10 @@ const styles = StyleSheet.create({
   },
   suggestionText: {
     flex: 1,
-    fontFamily: 'Inter_500Medium',
+    fontFamily: fonts.bodyMedium,
     fontSize: 13.5,
     lineHeight: 19,
   },
   inlineAction: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  inlineText: { fontFamily: 'Inter_600SemiBold', fontSize: 13 },
+  inlineText: { fontFamily: fonts.bodySemi, fontSize: 13 },
 });

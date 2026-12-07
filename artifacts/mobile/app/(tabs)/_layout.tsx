@@ -1,12 +1,12 @@
+import { fonts } from '@/constants/fonts';
 import React from 'react';
 import { Platform, StyleSheet, useColorScheme, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
-import { Feather } from '@expo/vector-icons';
+import { ArchIcon, LanternIcon } from '@/components/Ornaments';
 import { BlurView } from 'expo-blur';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Tabs } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
-import { SymbolView } from 'expo-symbols';
 
 // iOS 26: native tabs with liquid glass.
 function NativeTabLayout() {
@@ -14,7 +14,7 @@ function NativeTabLayout() {
     <NativeTabs>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Icon
-          sf={{ default: 'checklist', selected: 'checklist' }}
+          sf={{ default: 'building.columns', selected: 'building.columns.fill' }}
         />
         <NativeTabs.Trigger.Label>Readiness</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
@@ -41,7 +41,7 @@ function ClassicTabLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.mutedForeground,
         headerShown: false,
-        tabBarLabelStyle: { fontFamily: 'Inter_600SemiBold', fontSize: 11 },
+        tabBarLabelStyle: { fontFamily: fonts.bodySemi, fontSize: 11 },
         tabBarStyle: {
           position: 'absolute',
           backgroundColor: isIOS ? 'transparent' : colors.card,
@@ -71,12 +71,8 @@ function ClassicTabLayout() {
         name="index"
         options={{
           title: 'Readiness',
-          tabBarIcon: ({ color }) =>
-            isIOS ? (
-              <SymbolView name="checklist" tintColor={color as string} size={24} />
-            ) : (
-              <Feather name="check-square" size={22} color={color as string} />
-            ),
+          tabBarIcon: ({ color, focused }) =>
+            <ArchIcon size={24} color={color as string} filled={focused} />,
         }}
       />
       <Tabs.Screen
@@ -84,11 +80,7 @@ function ClassicTabLayout() {
         options={{
           title: 'Self-Improvement',
           tabBarIcon: ({ color }) =>
-            isIOS ? (
-              <SymbolView name="moon.stars" tintColor={color as string} size={24} />
-            ) : (
-              <Feather name="moon" size={22} color={color as string} />
-            ),
+            <LanternIcon size={24} color={color as string} />,
         }}
       />
     </Tabs>

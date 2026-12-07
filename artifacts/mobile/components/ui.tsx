@@ -1,3 +1,4 @@
+import { fonts } from '@/constants/fonts';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -15,6 +16,7 @@ import {
 import Svg, { Circle } from 'react-native-svg';
 
 import type { LinkRef } from '@/constants/data';
+import { Rosette, StarCheck, StarShape } from '@/components/Ornaments';
 import { useColors } from '@/hooks/useColors';
 
 export function haptic(kind: 'light' | 'success' = 'light') {
@@ -81,9 +83,12 @@ export function SectionTitle({
   const c = useColors();
   return (
     <View style={styles.sectionTitle}>
-      <Text style={[styles.sectionTitleText, { color: c.foreground }]}>
-        {title}
-      </Text>
+      <View style={styles.sectionRow}>
+        <StarShape size={12} fill={c.accent} />
+        <Text style={[styles.sectionTitleText, { color: c.foreground }]}>
+          {title}
+        </Text>
+      </View>
       {subtitle ? (
         <Text style={[styles.sectionSubtitle, { color: c.mutedForeground }]}>
           {subtitle}
@@ -139,21 +144,9 @@ export function LinkChip({ link }: { link: LinkRef }) {
 }
 
 export function CheckBox({ checked }: { checked: boolean }) {
-  const c = useColors();
-  return (
-    <View
-      style={[
-        styles.checkbox,
-        {
-          borderColor: checked ? c.success : c.input,
-          backgroundColor: checked ? c.success : c.card,
-        },
-      ]}
-    >
-      {checked ? <Feather name="check" size={14} color={c.primaryForeground} /> : null}
-    </View>
-  );
+  return <StarCheck checked={checked} />;
 }
+
 
 /** Circular progress ring with percentage label */
 export function ScoreRing({
@@ -286,9 +279,9 @@ export function QuickResources({
             },
           ]}
         >
-          <View style={[styles.resIcon, { backgroundColor: c.accentSoft }]}>
-            <Feather name={r.icon} size={18} color={c.accentForeground} />
-          </View>
+          <StarShape size={42} fill={c.accentSoft} stroke={c.accent} strokeWidth={1}>
+            <Feather name={r.icon} size={16} color={c.accentForeground} />
+          </StarShape>
           <Text style={[styles.resTitle, { color: c.foreground }]}>
             {r.label}
           </Text>
@@ -311,15 +304,16 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   sectionTitle: { marginTop: 28, marginBottom: 12, gap: 3 },
-  sectionTitleText: { fontFamily: 'Inter_700Bold', fontSize: 19 },
-  sectionSubtitle: { fontFamily: 'Inter_400Regular', fontSize: 13.5 },
+  sectionTitleText: { fontFamily: fonts.display, fontSize: 21, lineHeight: 28 },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  sectionSubtitle: { fontFamily: fonts.body, fontSize: 13.5, marginLeft: 20 },
   badge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
     alignSelf: 'flex-start',
   },
-  badgeText: { fontFamily: 'Inter_600SemiBold', fontSize: 11 },
+  badgeText: { fontFamily: fonts.bodySemi, fontSize: 11 },
   linkChip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -329,7 +323,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
-  linkChipText: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
+  linkChipText: { fontFamily: fonts.bodySemi, fontSize: 12 },
   checkbox: {
     width: 24,
     height: 24,
@@ -339,9 +333,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   ringCenter: { alignItems: 'center', justifyContent: 'center' },
-  ringValue: { fontFamily: 'Inter_600SemiBold', fontSize: 30 },
+  ringValue: { fontFamily: fonts.display, fontSize: 30, lineHeight: 38 },
   ringLabel: {
-    fontFamily: 'Inter_500Medium',
+    fontFamily: fonts.bodyMedium,
     fontSize: 12,
     color: '#8d8598',
     marginTop: -2,
@@ -358,7 +352,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
   },
-  ghostText: { fontFamily: 'Inter_600SemiBold', fontSize: 14 },
+  ghostText: { fontFamily: fonts.bodySemi, fontSize: 14 },
   resGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   resCard: {
     width: '48%',
@@ -375,6 +369,46 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  resTitle: { fontFamily: 'Inter_600SemiBold', fontSize: 14.5 },
-  resCaption: { fontFamily: 'Inter_400Regular', fontSize: 12.5 },
+  resTitle: { fontFamily: fonts.bodySemi, fontSize: 14.5 },
+  resCaption: { fontFamily: fonts.body, fontSize: 12.5 },
+});
+
+/** Screen header: Arabic calligraphic line, eyebrow, title, lead, rosette motif */
+export function ScreenHeader({
+  arabic,
+  eyebrow,
+  title,
+  lead,
+}: {
+  arabic: string;
+  eyebrow: string;
+  title: string;
+  lead: string;
+}) {
+  const c = useColors();
+  return (
+    <View style={headerStyles.wrap}>
+      <Rosette size={230} color={c.accent} opacity={0.22} style={headerStyles.rosette} />
+      <Text style={[headerStyles.arabic, { color: c.accent }]}>{arabic}</Text>
+      <Text style={[headerStyles.eyebrow, { color: c.accentForeground }]}>
+        {eyebrow}
+      </Text>
+      <Text style={[headerStyles.title, { color: c.foreground }]}>{title}</Text>
+      <Text style={[headerStyles.lead, { color: c.mutedForeground }]}>{lead}</Text>
+    </View>
+  );
+}
+
+const headerStyles = StyleSheet.create({
+  wrap: { position: 'relative' },
+  rosette: { position: 'absolute', top: -70, right: -80 },
+  arabic: { fontFamily: fonts.arabic, fontSize: 26, lineHeight: 44, textAlign: 'left' },
+  eyebrow: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 11,
+    letterSpacing: 2.2,
+    marginBottom: 2,
+  },
+  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 42 },
+  lead: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 22, marginTop: 4, maxWidth: 340 },
 });

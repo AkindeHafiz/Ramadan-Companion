@@ -1,3 +1,4 @@
+import { fonts } from '@/constants/fonts';
 import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useMemo, useState } from 'react';
@@ -13,6 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
+import { CrescentIcon, StarShape } from '@/components/Ornaments';
 import { ProgressNoteCard } from '@/components/ProgressNoteCard';
 import {
   Backdrop,
@@ -20,6 +22,7 @@ import {
   Card,
   CheckBox,
   GhostButton,
+  ScreenHeader,
   LinkChip,
   ProgressBar,
   QuickResources,
@@ -102,16 +105,12 @@ export default function ReadinessScreen() {
         showsVerticalScrollIndicator={false}
         bottomOffset={tabBarHeight + 16}
       >
-        <Text style={[styles.eyebrow, { color: c.primary }]}>
-          RAMADAN COMPANION
-        </Text>
-        <Text style={[styles.h1, { color: c.foreground }]}>
-          Readiness Checker
-        </Text>
-        <Text style={[styles.lead, { color: c.mutedForeground }]}>
-          Prepare your heart, home and schedule before the blessed month
-          arrives.
-        </Text>
+        <ScreenHeader
+          arabic="رَمَضَان كَرِيم"
+          eyebrow="RAMADAN COMPANION"
+          title="Readiness Checker"
+          lead="Prepare your heart, home and schedule before the blessed month arrives."
+        />
 
         {!gender ? (
           <GenderSelect onSelect={(g) => {
@@ -241,7 +240,8 @@ export default function ReadinessScreen() {
                 end={{ x: 1, y: 1 }}
                 style={[styles.complete, { borderRadius: c.radius }]}
               >
-                <Feather name="moon" size={28} color={c.onHero} />
+                <CrescentIcon size={30} color={c.onHero} />
+                <Text style={styles.completeArabic}>الْحَمْدُ لِلَّه</Text>
                 <Text style={styles.completeTitle}>Alhamdulillah</Text>
                 <Text style={styles.completeText}>
                   Every item is complete. You're ready to welcome Ramadan. May
@@ -253,9 +253,9 @@ export default function ReadinessScreen() {
             )}
 
             <Card style={[styles.tip, { backgroundColor: c.warmSurface, borderColor: c.accentSoft }]}>
-              <View style={[styles.tipIcon, { backgroundColor: c.accent }]}>
-                <Feather name="star" size={16} color={c.accentForeground} />
-              </View>
+              <StarShape size={34} fill={c.accentSoft} stroke={c.accent} strokeWidth={1}>
+                <Feather name="sun" size={14} color={c.accentForeground} />
+              </StarShape>
               <View style={{ flex: 1, gap: 3 }}>
                 <Text style={[styles.tipLabel, { color: c.accentForeground }]}>
                   {randomTip.cat === 'women'
@@ -315,9 +315,12 @@ function GenderSelect({ onSelect }: { onSelect: (g: Gender) => void }) {
   return (
     <Card style={{ marginTop: 22, gap: 16, paddingVertical: 22 }}>
       <View style={{ alignItems: 'center', gap: 6 }}>
-        <View style={[styles.moonBadge, { backgroundColor: c.secondary }]}>
-          <Feather name="moon" size={22} color={c.primary} />
-        </View>
+        <StarShape size={56} fill={c.secondary} stroke={c.border} strokeWidth={1}>
+          <CrescentIcon size={24} color={c.primary} />
+        </StarShape>
+        <Text style={[styles.bismillah, { color: c.accent }]}>
+          بِسْمِ اللَّهِ
+        </Text>
         <Text style={[styles.selectTitle, { color: c.foreground }]}>
           Select Your Gender
         </Text>
@@ -359,14 +362,14 @@ function GenderSelect({ onSelect }: { onSelect: (g: Gender) => void }) {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   eyebrow: {
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fonts.bodyBold,
     fontSize: 11.5,
     letterSpacing: 1.6,
     marginBottom: 6,
   },
-  h1: { fontFamily: 'Inter_700Bold', fontSize: 28 },
+  h1: { fontFamily: fonts.bodyBold, fontSize: 28 },
   lead: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: fonts.body,
     fontSize: 14.5,
     lineHeight: 21,
     marginTop: 6,
@@ -377,9 +380,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 16,
   },
-  scoreHead: { fontFamily: 'Inter_600SemiBold', fontSize: 15 },
+  scoreHead: { fontFamily: fonts.display, fontSize: 17, lineHeight: 24 },
   verdict: { padding: 10, borderRadius: 10 },
-  verdictText: { fontFamily: 'Inter_500Medium', fontSize: 12.5, lineHeight: 17 },
+  verdictText: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 17 },
   item: {
     flexDirection: 'row',
     gap: 12,
@@ -388,13 +391,15 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   badges: { flexDirection: 'row', gap: 6 },
-  itemTitle: { fontFamily: 'Inter_600SemiBold', fontSize: 15.5 },
-  itemDesc: { fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 18 },
+  itemTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5 },
+  itemDesc: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
   complete: { padding: 22, alignItems: 'center', gap: 8 },
-  completeTitle: { fontFamily: 'Inter_700Bold', fontSize: 22, color: '#fffdfa' },
+  completeTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 30, color: '#fffdfa' },
+  completeArabic: { fontFamily: fonts.arabicBold, fontSize: 30, lineHeight: 50, color: '#fffdfa' },
+  bismillah: { fontFamily: fonts.arabic, fontSize: 20, lineHeight: 34 },
   completeText: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: fonts.body,
     fontSize: 14,
     lineHeight: 20,
     color: '#f6f0f4',
@@ -408,8 +413,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tipLabel: { fontFamily: 'Inter_700Bold', fontSize: 11, letterSpacing: 1 },
-  tipText: { fontFamily: 'Inter_500Medium', fontSize: 14, lineHeight: 20 },
+  tipLabel: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 1 },
+  tipText: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20 },
   actions: { flexDirection: 'row', gap: 10, marginTop: 28 },
   moonBadge: {
     width: 48,
@@ -419,12 +424,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  selectTitle: { fontFamily: 'Inter_700Bold', fontSize: 20 },
-  selectSub: { fontFamily: 'Inter_400Regular', fontSize: 13.5 },
+  selectTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 30 },
+  selectSub: { fontFamily: fonts.body, fontSize: 13.5 },
   genderBtn: { flex: 1, paddingVertical: 26, paddingHorizontal: 12, alignItems: 'center', gap: 6 },
-  genderLabel: { fontFamily: 'Inter_700Bold', fontSize: 18, color: '#fffdfa' },
+  genderLabel: { fontFamily: fonts.display, fontSize: 20, lineHeight: 28, color: '#fffdfa' },
   genderCaption: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: fonts.body,
     fontSize: 11.5,
     color: '#f6f0f4',
     textAlign: 'center',
