@@ -4,6 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as WebBrowser from 'expo-web-browser';
 import React from 'react';
+import { useRouter } from 'expo-router';
 import {
   Platform,
   Pressable,
@@ -395,6 +396,7 @@ export function ScreenHeader({
         <View style={headerStyles.controls}>
           <PaletteSwitch />
           <ThemeToggle />
+          <MenuButton />
         </View>
       </View>
       <Text style={[headerStyles.eyebrow, { color: c.accentForeground }]}>
@@ -409,6 +411,14 @@ export function ScreenHeader({
 const headerStyles = StyleSheet.create({
   wrap: { position: 'relative' },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  menu: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rosette: { position: 'absolute', top: -70, right: -80 },
   arabic: { fontFamily: fonts.arabic, fontSize: 26, lineHeight: 44, textAlign: 'left' },
@@ -421,6 +431,34 @@ const headerStyles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 42 },
   lead: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 22, marginTop: 4, maxWidth: 340 },
 });
+
+/** Hamburger button that opens the app menu */
+export function MenuButton() {
+  const c = useColors();
+  const router = useRouter();
+  return (
+    <Pressable
+      testID="open-menu"
+      accessibilityRole="button"
+      accessibilityLabel="Open menu"
+      hitSlop={8}
+      onPress={() => {
+        haptic();
+        router.push('/menu');
+      }}
+      style={({ pressed }) => [
+        headerStyles.menu,
+        {
+          backgroundColor: c.card,
+          borderColor: c.border,
+          transform: [{ scale: pressed ? 0.95 : 1 }],
+        },
+      ]}
+    >
+      <Feather name="menu" size={19} color={c.foreground} />
+    </Pressable>
+  );
+}
 
 /** Round sun/moon button that switches between light and dark mode */
 export function ThemeToggle() {

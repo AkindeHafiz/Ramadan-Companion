@@ -12,16 +12,12 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAuth } from '@clerk/expo';
 import { useRouter } from 'expo-router';
 
-import { DeedDashboard } from '@/components/DeedDashboard';
 import { FastingLog } from '@/components/FastingLog';
 import { FastingVerse } from '@/components/FastingVerse';
 import { CrescentIcon, StarShape } from '@/components/Ornaments';
 import { QuranTracker } from '@/components/QuranTracker';
-import { RamadanSummary } from '@/components/RamadanSummary';
-import { SettingsCard } from '@/components/SettingsCard';
 import {
   Backdrop,
   Card,
@@ -44,12 +40,10 @@ import {
 import { useApp } from '@/context/AppContext';
 import { useColors } from '@/hooks/useColors';
 import { ramadanInfo, seasonMode, shortDate } from '@/lib/ramadan';
-import { AUTH_ENABLED } from '@/constants/features';
 
 export default function ImproveScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
-  const { signOut } = useAuth();
   const router = useRouter();
   const tabBarHeight = Platform.OS === 'web' ? 84 : insets.bottom + 56;
   const { deeds, toggleDeed, resetDeeds, customDeeds, addCustomDeed, removeCustomDeed, todayKey } =
@@ -194,18 +188,6 @@ export default function ImproveScreen() {
         <SectionTitle title="Qur'an Progress" subtitle="Work towards a full reading of the Qur'an." />
         <QuranTracker />
 
-        <SectionTitle
-          title="Daily Dashboard"
-          subtitle="Compare today with yesterday and every other day."
-        />
-        <DeedDashboard />
-
-        <SectionTitle title={mode === 'ramadan' ? 'Ramadan Summary' : 'Last Ramadan'} />
-        <RamadanSummary />
-
-        <SectionTitle title="Reminders & Backup" />
-        <SettingsCard />
-
         <SectionTitle title="Quick Resources" />
         <QuickResources items={QUICK_RESOURCES} />
 
@@ -217,17 +199,12 @@ export default function ImproveScreen() {
             tone="danger"
             onPress={onReset}
           />
-          {AUTH_ENABLED ? (
-            <GhostButton
-              testID="sign-out"
-              icon="log-out"
-              label="Sign out"
-              onPress={async () => {
-                await signOut();
-                router.replace('/');
-              }}
-            />
-          ) : null}
+          <GhostButton
+            testID="open-dashboard"
+            icon="bar-chart-2"
+            label="Dashboard"
+            onPress={() => router.push('/dashboard')}
+          />
         </View>
       </ScrollView>
     </Backdrop>
