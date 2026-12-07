@@ -1,3 +1,4 @@
 - [Ramadan date table](ramadan-dates.md) — start dates are hardcoded through 1451 AH; extend before 2030
 - [Progress ownership migration](account-progress-migration.md) — assign legacy device progress to one account only; never expose it to a later account on that device
 - [Typography style](typography.md) — use Manrope for Latin interface text and Amiri for Arabic, following the user's visual reference
+- [Authentication rollout](authentication-rollout.md) — keep guest access and local progress until the app is ready for deployment

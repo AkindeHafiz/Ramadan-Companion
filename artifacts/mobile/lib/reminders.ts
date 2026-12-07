@@ -17,50 +17,105 @@ if (remindersSupported) {
   });
 }
 
-/** Weekdays use expo's numbering: 1 = Sunday ... 7 = Saturday */
-const DAYS: Record<ReminderSettings['frequency'], number[]> = {
-  off: [],
+/** Weekdays use Expo's numbering: 1 = Sunday ... 7 = Saturday */
+const WEEKDAYS: Record<'weekly' | 'twice', number[]> = {
   weekly: [1],
   twice: [2, 5],
 };
+
+const PRACTICE_COPY: Record<ReminderSettings['practice'], { title: string; body: string }> = {
+  worship: {
+    title: 'A moment for daily worship',
+    body: 'Take a little time for prayer, remembrance or another good deed.',
+  },
+  quran: {
+    title: 'Your Qur’an reading',
+    body: 'A few verses can help keep your Qur’an practice moving.',
+  },
+  fasting: {
+    title: 'Your fasting practice',
+    body: 'Check in with your voluntary or make-up fast goals.',
+  },
+};
+
+export async function reminderPermissionGranted(): Promise<boolean> {
+  if (!remindersSupported) return false;
+  const current = await Notifications.getPermissionsAsync();
+  return current.granted;
+}
 
 export async function requestReminderPermission(): Promise<boolean> {
   if (!remindersSupported) return false;
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
+  if (!current.canAskAgain) return false;
   const asked = await Notifications.requestPermissionsAsync();
   return asked.granted;
 }
 
-/** Keep scheduled reminders in line with the settings and the current next step */
-export function useReminderSync(settings: ReminderSettings, nextStep: string | null, loaded: boolean) {
+async function clearPracticeReminders() {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  const ours = scheduled.filter(
+    (notification) =>
+      notification.content.data?.kind === 'practice-reminder' ||
+      notification.content.title === 'Your next Ramadan step',
+  );
+  await Promise.all(
+    ours.map((notification) =>
+      Notifications.cancelScheduledNotificationAsync(notification.identifier),
+    ),
+  );
+}
+
+async function schedulePracticeReminders(settings: ReminderSettings) {
+  await clearPracticeReminders();
+  if (settings.frequency === 'off') return;
+
+  const permission = await Notifications.getPermissionsAsync();
+  if (!permission.granted) return;
+
+  const copy = PRACTICE_COPY[settings.practice];
+  const content = {
+    title: copy.title,
+    body: copy.body,
+    data: { kind: 'practice-reminder' },
+  };
+
+  if (settings.frequency === 'daily') {
+    await Notifications.scheduleNotificationAsync({
+      content,
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DAILY,
+        hour: settings.hour,
+        minute: 0,
+      },
+    });
+    return;
+  }
+
+  for (const weekday of WEEKDAYS[settings.frequency]) {
+    await Notifications.scheduleNotificationAsync({
+      content,
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+        weekday,
+        hour: settings.hour,
+        minute: 0,
+      },
+    });
+  }
+}
+
+/** Keep local schedules in sync, serially, so quick preference changes don't duplicate reminders. */
+let syncQueue: Promise<void> = Promise.resolve();
+
+export function useReminderSync(settings: ReminderSettings, loaded: boolean) {
   useEffect(() => {
     if (!remindersSupported || !loaded) return;
-    let cancelled = false;
-    (async () => {
-      await Notifications.cancelAllScheduledNotificationsAsync();
-      if (cancelled || settings.frequency === 'off' || !nextStep) return;
-      const perm = await Notifications.getPermissionsAsync();
-      if (!perm.granted || cancelled) return;
-      for (const weekday of DAYS[settings.frequency]) {
-        await Notifications.scheduleNotificationAsync({
-          content: {
-            title: 'Your next Ramadan step',
-            body: nextStep,
-          },
-          trigger: {
-            type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
-            weekday,
-            hour: settings.hour,
-            minute: 0,
-          },
-        });
-      }
-    })().catch(() => {
-      // Scheduling can fail if permission is revoked; the settings card shows the state
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [settings.frequency, settings.hour, nextStep, loaded]);
+    syncQueue = syncQueue
+      .then(() => schedulePracticeReminders(settings))
+      .catch((error: unknown) => {
+        console.warn('Unable to update practice reminders', error);
+      });
+  }, [settings.frequency, settings.hour, settings.practice, loaded]);
 }

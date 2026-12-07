@@ -55,8 +55,9 @@ interface PersistedState {
 }
 
 export interface ReminderSettings {
-  frequency: 'off' | 'weekly' | 'twice';
+  frequency: 'off' | 'daily' | 'weekly' | 'twice';
   hour: number;
+  practice: 'worship' | 'quran' | 'fasting';
 }
 
 interface AppContextValue extends PersistedState {
@@ -100,7 +101,7 @@ const EMPTY: PersistedState = {
   quranJuz: {},
   khatms: 0,
   customDeeds: [],
-  reminders: { frequency: 'off', hour: 19 },
+  reminders: { frequency: 'off', hour: 19, practice: 'worship' },
 };
 
 const BACKUP_APP = 'ramadan-companion';
@@ -108,6 +109,28 @@ const BACKUP_APP = 'ramadan-companion';
 function sanitize(raw: Partial<PersistedState>): PersistedState {
   const obj = <T,>(v: unknown, fallback: T): T =>
     v && typeof v === 'object' && !Array.isArray(v) ? (v as T) : fallback;
+  const storedReminders = raw.reminders as Partial<ReminderSettings> | undefined;
+  const frequency =
+    storedReminders?.frequency === 'off' ||
+    storedReminders?.frequency === 'daily' ||
+    storedReminders?.frequency === 'weekly' ||
+    storedReminders?.frequency === 'twice'
+      ? storedReminders.frequency
+      : EMPTY.reminders.frequency;
+  const storedHour = storedReminders?.hour;
+  const hour =
+    typeof storedHour === 'number' &&
+    Number.isInteger(storedHour) &&
+    storedHour >= 0 &&
+    storedHour <= 23
+      ? storedHour
+      : EMPTY.reminders.hour;
+  const practice =
+    storedReminders?.practice === 'worship' ||
+    storedReminders?.practice === 'quran' ||
+    storedReminders?.practice === 'fasting'
+      ? storedReminders.practice
+      : EMPTY.reminders.practice;
   return {
     gender: raw.gender === 'male' || raw.gender === 'female' ? raw.gender : null,
     readiness: obj(raw.readiness, {}),
@@ -120,7 +143,7 @@ function sanitize(raw: Partial<PersistedState>): PersistedState {
     customDeeds: Array.isArray(raw.customDeeds)
       ? raw.customDeeds.filter((d) => d && typeof d.id === 'string' && typeof d.text === 'string')
       : [],
-    reminders: obj(raw.reminders, EMPTY.reminders),
+    reminders: { frequency, hour, practice },
   };
 }
 

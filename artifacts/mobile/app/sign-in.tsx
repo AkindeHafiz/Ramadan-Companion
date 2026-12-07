@@ -1,14 +1,20 @@
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
+import { AUTH_ENABLED } from '@/constants/features';
 import { fonts } from '@/constants/fonts';
 import { useColors } from '@/hooks/useColors';
 import { useSignIn } from '@clerk/expo';
 import { Feather } from '@expo/vector-icons';
-import { type Href, Link, useRouter } from 'expo-router';
+import { Redirect, type Href, Link, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function SignInScreen() {
+  if (!AUTH_ENABLED) return <Redirect href="/(tabs)/improve" />;
+  return <SignInForm />;
+}
+
+function SignInForm() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const topInset = Platform.OS === 'web' ? 67 : insets.top;

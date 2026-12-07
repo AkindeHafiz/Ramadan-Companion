@@ -8,19 +8,14 @@ import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Redirect, Tabs } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useAuth } from '@clerk/expo';
-import { itemsForGender } from '@/constants/data';
 import { useApp } from '@/context/AppContext';
 import { useReminderSync } from '@/lib/reminders';
+import { AUTH_ENABLED } from '@/constants/features';
 
 /** Keeps scheduled reminders in sync whichever tab opens first */
 function ReminderSync() {
-  const { loaded, gender, readiness, reminders } = useApp();
-  const next = gender
-    ? itemsForGender(gender)
-        .filter((i) => !readiness[i.id])
-        .sort((a, b) => a.priority - b.priority)[0]?.title ?? null
-    : null;
-  useReminderSync(reminders, next, loaded);
+  const { loaded, reminders } = useApp();
+  useReminderSync(reminders, loaded);
   return null;
 }
 
@@ -105,7 +100,7 @@ function ClassicTabLayout() {
 export default function TabLayout() {
   const { isSignedIn } = useAuth();
 
-  if (!isSignedIn) return <Redirect href="/sign-in" />;
+  if (AUTH_ENABLED && !isSignedIn) return <Redirect href="/sign-in" />;
   return (
     <>
       <ReminderSync />

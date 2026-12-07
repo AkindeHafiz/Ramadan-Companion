@@ -7,6 +7,7 @@ import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PaletteSwitch, ThemeToggle } from '@/components/ui';
+import { AUTH_ENABLED } from '@/constants/features';
 
 export default function WelcomeScreen() {
   const { isSignedIn } = useAuth();
@@ -77,26 +78,43 @@ export default function WelcomeScreen() {
       </View>
 
       <View style={styles.actions}>
-        <Pressable
-          testID="welcome-create-account"
-          accessibilityRole="button"
-          onPress={() => router.push('/sign-up')}
-          style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.primaryButtonText}>Create your account</Text>
-          <Feather name="arrow-up-right" size={17} color={colors.primaryForeground} />
-        </Pressable>
-        <Pressable
-          testID="welcome-sign-in"
-          accessibilityRole="button"
-          onPress={() => router.push('/sign-in')}
-          style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.secondaryButtonText}>I already have an account</Text>
-        </Pressable>
-        <Text style={styles.footnote}>
-          Your sign-in is secure. Progress syncs to your account.
-        </Text>
+        {AUTH_ENABLED ? (
+          <>
+            <Pressable
+              testID="welcome-create-account"
+              accessibilityRole="button"
+              onPress={() => router.push('/sign-up')}
+              style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.primaryButtonText}>Create your account</Text>
+              <Feather name="arrow-up-right" size={17} color={colors.primaryForeground} />
+            </Pressable>
+            <Pressable
+              testID="welcome-sign-in"
+              accessibilityRole="button"
+              onPress={() => router.push('/sign-in')}
+              style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.secondaryButtonText}>I already have an account</Text>
+            </Pressable>
+            <Text style={styles.footnote}>Your progress syncs securely to your account.</Text>
+          </>
+        ) : (
+          <>
+            <Pressable
+              testID="welcome-continue-as-guest"
+              accessibilityRole="button"
+              onPress={() => router.replace('/(tabs)/improve')}
+              style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.primaryButtonText}>Continue without an account</Text>
+              <Feather name="arrow-up-right" size={17} color={colors.primaryForeground} />
+            </Pressable>
+            <Text style={styles.footnote}>
+              Your progress stays on this device. Accounts will be introduced later.
+            </Text>
+          </>
+        )}
       </View>
     </View>
   );

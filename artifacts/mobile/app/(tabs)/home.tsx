@@ -23,7 +23,6 @@ import {
 } from "@/components/Ornaments";
 import { useMakeups } from "@/components/FastingLog";
 import { ProgressNoteCard } from "@/components/ProgressNoteCard";
-import { SettingsCard } from "@/components/SettingsCard";
 import {
   Backdrop,
   Badge,
@@ -748,9 +747,6 @@ export default function ReadinessScreen() {
                 </Text>
               </View>
             </Card>
-
-            <SectionTitle title="Reminders & Backup" />
-            <SettingsCard />
 
             <SectionTitle title="Quick Resources" />
             <QuickResources items={QUICK_RESOURCES} />

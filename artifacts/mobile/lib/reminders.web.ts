@@ -7,4 +7,8 @@ export async function requestReminderPermission(): Promise<boolean> {
   return false;
 }
 
-export function useReminderSync(_settings: ReminderSettings, _nextStep: string | null, _loaded: boolean) {}
+export async function reminderPermissionGranted(): Promise<boolean> {
+  return false;
+}
+
+export function useReminderSync(_settings: ReminderSettings, _loaded: boolean) {}

@@ -1,12 +1,28 @@
 import { Feather } from '@expo/vector-icons';
-import React, { useState } from 'react';
-import { Alert, Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useAuth } from '@clerk/expo';
+import React, { useEffect, useState } from 'react';
+import {
+  Alert,
+  AppState,
+  Linking,
+  Platform,
+  Pressable,
+  Share,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
 import { Card, haptic } from '@/components/ui';
 import { fonts } from '@/constants/fonts';
 import { useApp, type ReminderSettings } from '@/context/AppContext';
 import { useColors } from '@/hooks/useColors';
-import { remindersSupported, requestReminderPermission } from '@/lib/reminders';
+import {
+  reminderPermissionGranted,
+  remindersSupported,
+  requestReminderPermission,
+} from '@/lib/reminders';
 
 function confirm(title: string, message: string, onOk: () => void) {
   if (Platform.OS === 'web') {
@@ -55,22 +71,66 @@ function Chip({
 export function SettingsCard() {
   const c = useColors();
   const { reminders, setReminders, exportData, importData, syncStatus } = useApp();
+  const { isSignedIn } = useAuth();
   const [permissionError, setPermissionError] = useState(false);
   const [exported, setExported] = useState<string | null>(null);
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreText, setRestoreText] = useState('');
   const [restoreMsg, setRestoreMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
+  useEffect(() => {
+    if (!remindersSupported || reminders.frequency === 'off') {
+      setPermissionError(false);
+      return;
+    }
+
+    let active = true;
+    const checkPermission = () => {
+      void reminderPermissionGranted()
+        .then((granted) => {
+          if (active) setPermissionError(!granted);
+        })
+        .catch(() => {
+          if (active) setPermissionError(true);
+        });
+    };
+    checkPermission();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') checkPermission();
+    });
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, [reminders.frequency]);
+
   const changeReminders = async (next: ReminderSettings) => {
     haptic();
-    if (next.frequency !== 'off') {
-      const ok = await requestReminderPermission();
-      setPermissionError(!ok);
-      if (!ok) return;
-    } else {
+    if (reminders.frequency === 'off' && next.frequency !== 'off') {
+      try {
+        const ok = await requestReminderPermission();
+        setPermissionError(!ok);
+        if (!ok) return;
+      } catch {
+        setPermissionError(true);
+        return;
+      }
+    }
+    if (next.frequency === 'off') {
       setPermissionError(false);
     }
     setReminders(next);
+  };
+
+  const openNotificationSettings = async () => {
+    try {
+      await Linking.openSettings();
+    } catch {
+      Alert.alert(
+        'Open device settings',
+        'Find Ramadan Companion in your device settings and allow notifications.',
+      );
+    }
   };
 
   const onExport = async () => {
@@ -101,12 +161,20 @@ export function SettingsCard() {
 
   const freq: { value: ReminderSettings['frequency']; label: string }[] = [
     { value: 'off', label: 'Off' },
-    { value: 'weekly', label: 'Sundays' },
+    { value: 'daily', label: 'Daily' },
+    { value: 'weekly', label: 'Weekly' },
     { value: 'twice', label: 'Mon & Thu' },
   ];
   const hours = [
-    { value: 8, label: 'Morning, 8:00' },
-    { value: 19, label: 'Evening, 19:00' },
+    { value: 7, label: '7:00 am' },
+    { value: 12, label: '12:00 pm' },
+    { value: 19, label: '7:00 pm' },
+    { value: 21, label: '9:00 pm' },
+  ];
+  const practices: { value: ReminderSettings['practice']; label: string }[] = [
+    { value: 'worship', label: 'Daily worship' },
+    { value: 'quran', label: 'Qur’an reading' },
+    { value: 'fasting', label: 'Fasting' },
   ];
 
   return (
@@ -117,7 +185,7 @@ export function SettingsCard() {
           <Text style={[styles.title, { color: c.foreground }]}>Reminders</Text>
         </View>
         <Text style={[styles.caption, { color: c.mutedForeground }]}>
-          A notification with your next step, so preparation keeps moving.
+          Choose an everyday practice, how often to be reminded and a time in your local timezone.
         </Text>
         {remindersSupported ? (
           <>
@@ -133,21 +201,57 @@ export function SettingsCard() {
               ))}
             </View>
             {reminders.frequency !== 'off' ? (
-              <View style={styles.chips}>
-                {hours.map((h) => (
-                  <Chip
-                    key={h.value}
-                    label={h.label}
-                    active={reminders.hour === h.value}
-                    onPress={() => changeReminders({ ...reminders, hour: h.value })}
-                  />
-                ))}
-              </View>
+              <>
+                <Text style={[styles.label, { color: c.mutedForeground }]}>Practice</Text>
+                <View style={styles.chips}>
+                  {practices.map((practice) => (
+                    <Chip
+                      key={practice.value}
+                      testID={`reminder-practice-${practice.value}`}
+                      label={practice.label}
+                      active={reminders.practice === practice.value}
+                      onPress={() =>
+                        changeReminders({ ...reminders, practice: practice.value })
+                      }
+                    />
+                  ))}
+                </View>
+                <Text style={[styles.label, { color: c.mutedForeground }]}>Local time</Text>
+                <View style={styles.chips}>
+                  {hours.map((h) => (
+                    <Chip
+                      key={h.value}
+                      testID={`reminder-hour-${h.value}`}
+                      label={h.label}
+                      active={reminders.hour === h.value}
+                      onPress={() => changeReminders({ ...reminders, hour: h.value })}
+                    />
+                  ))}
+                </View>
+              </>
             ) : null}
             {permissionError ? (
-              <Text style={[styles.caption, { color: c.destructive }]}>
-                Notifications are turned off for this app. Allow them in your phone's settings, then try again.
-              </Text>
+              <View style={{ gap: 8 }}>
+                <Text style={[styles.caption, { color: c.destructive }]}>
+                  Notifications are off for this app. Allow them in device settings, then choose a reminder again.
+                </Text>
+                {Platform.OS !== 'web' ? (
+                  <Pressable
+                    testID="open-notification-settings"
+                    accessibilityRole="button"
+                    onPress={() => void openNotificationSettings()}
+                    style={({ pressed }) => [
+                      styles.settingsButton,
+                      { borderColor: c.border, backgroundColor: c.muted, opacity: pressed ? 0.8 : 1 },
+                    ]}
+                  >
+                    <Feather name="settings" size={14} color={c.primary} />
+                    <Text style={[styles.settingsButtonText, { color: c.primary }]}>
+                      Open app settings
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </View>
             ) : null}
           </>
         ) : (
@@ -163,23 +267,27 @@ export function SettingsCard() {
           <Text style={[styles.title, { color: c.foreground }]}>Backup</Text>
         </View>
         <Text style={[styles.caption, { color: c.mutedForeground }]}>
-          Your progress syncs to your account across devices. Export a backup for an extra copy or to move data manually.
+          {isSignedIn
+            ? 'Your progress syncs to your account across devices. Export a backup for an extra copy or to move data manually.'
+            : 'Progress is stored on this device until account sign-in is introduced. Export a backup to keep an extra copy.'}
         </Text>
-        <Text
-          accessibilityLiveRegion="polite"
-          style={[
-            styles.caption,
-            { color: syncStatus === 'offline' ? c.destructive : c.mutedForeground },
-          ]}
-        >
-          {syncStatus === 'syncing'
-            ? 'Syncing your progress…'
-            : syncStatus === 'offline'
-              ? 'Sync is unavailable. Your progress is saved on this device and will sync when the connection returns.'
-              : syncStatus === 'synced'
-                ? 'Your progress is synced to your account.'
-                : 'Connecting your progress to your account…'}
-        </Text>
+        {isSignedIn ? (
+          <Text
+            accessibilityLiveRegion="polite"
+            style={[
+              styles.caption,
+              { color: syncStatus === 'offline' ? c.destructive : c.mutedForeground },
+            ]}
+          >
+            {syncStatus === 'syncing'
+              ? 'Syncing your progress…'
+              : syncStatus === 'offline'
+                ? 'Sync is unavailable. Your progress is saved on this device and will sync when the connection returns.'
+                : syncStatus === 'synced'
+                  ? 'Your progress is synced to your account.'
+                  : 'Connecting your progress to your account…'}
+          </Text>
+        ) : null}
         <View style={styles.chips}>
           <Chip testID="export-backup" label="Export backup" active={false} onPress={onExport} />
           <Chip
@@ -267,4 +375,15 @@ const styles = StyleSheet.create({
   },
   btn: { alignItems: 'center', paddingVertical: 12 },
   btnText: { fontFamily: fonts.bodySemi, fontSize: 14.5 },
+  settingsButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  settingsButtonText: { fontFamily: fonts.bodySemi, fontSize: 12.5 },
 });

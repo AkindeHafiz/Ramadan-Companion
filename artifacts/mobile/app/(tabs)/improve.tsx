@@ -21,6 +21,7 @@ import { FastingVerse } from '@/components/FastingVerse';
 import { CrescentIcon, StarShape } from '@/components/Ornaments';
 import { QuranTracker } from '@/components/QuranTracker';
 import { RamadanSummary } from '@/components/RamadanSummary';
+import { SettingsCard } from '@/components/SettingsCard';
 import {
   Backdrop,
   Card,
@@ -43,6 +44,7 @@ import {
 import { useApp } from '@/context/AppContext';
 import { useColors } from '@/hooks/useColors';
 import { ramadanInfo, seasonMode, shortDate } from '@/lib/ramadan';
+import { AUTH_ENABLED } from '@/constants/features';
 
 export default function ImproveScreen() {
   const c = useColors();
@@ -201,6 +203,9 @@ export default function ImproveScreen() {
         <SectionTitle title={mode === 'ramadan' ? 'Ramadan Summary' : 'Last Ramadan'} />
         <RamadanSummary />
 
+        <SectionTitle title="Reminders & Backup" />
+        <SettingsCard />
+
         <SectionTitle title="Quick Resources" />
         <QuickResources items={QUICK_RESOURCES} />
 
@@ -212,15 +217,17 @@ export default function ImproveScreen() {
             tone="danger"
             onPress={onReset}
           />
-          <GhostButton
-            testID="sign-out"
-            icon="log-out"
-            label="Sign out"
-            onPress={async () => {
-              await signOut();
-              router.replace('/');
-            }}
-          />
+          {AUTH_ENABLED ? (
+            <GhostButton
+              testID="sign-out"
+              icon="log-out"
+              label="Sign out"
+              onPress={async () => {
+                await signOut();
+                router.replace('/');
+              }}
+            />
+          ) : null}
         </View>
       </ScrollView>
     </Backdrop>
