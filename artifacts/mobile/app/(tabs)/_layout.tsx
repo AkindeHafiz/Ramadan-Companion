@@ -5,12 +5,9 @@ import { useColors } from '@/hooks/useColors';
 import { ArchIcon, LanternIcon } from '@/components/Ornaments';
 import { BlurView } from 'expo-blur';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useAuth } from '@clerk/expo';
-import { Redirect } from 'expo-router';
-import { useEffect } from 'react';
-import { setAuthTokenGetter } from '@workspace/api-client-react';
 import { itemsForGender } from '@/constants/data';
 import { useApp } from '@/context/AppContext';
 import { useReminderSync } from '@/lib/reminders';
@@ -106,11 +103,7 @@ function ClassicTabLayout() {
 }
 
 export default function TabLayout() {
-  const { isSignedIn, getToken } = useAuth();
-  useEffect(() => {
-    setAuthTokenGetter(() => getToken());
-    return () => setAuthTokenGetter(null);
-  }, [getToken]);
+  const { isSignedIn } = useAuth();
 
   if (!isSignedIn) return <Redirect href="/sign-in" />;
   return (

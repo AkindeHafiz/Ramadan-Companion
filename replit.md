@@ -1,6 +1,6 @@
 # Ramadan Companion
 
-A mobile app (Expo, `artifacts/mobile`) that helps users prepare for Ramadan with a gender-aware readiness checklist, progress notes with tips, and a daily self-improvement deed tracker. All data is stored on-device (AsyncStorage); no backend is used.
+A mobile app (Expo, `artifacts/mobile`) that helps users prepare for Ramadan with a gender-aware readiness checklist, progress notes with tips, and a daily self-improvement deed tracker. Progress is cached on-device and synced to PostgreSQL per Clerk user through the API server.
 
 ## Run & Operate
 

@@ -54,7 +54,7 @@ function Chip({
 /** Reminder schedule and data backup / restore */
 export function SettingsCard() {
   const c = useColors();
-  const { reminders, setReminders, exportData, importData } = useApp();
+  const { reminders, setReminders, exportData, importData, syncStatus } = useApp();
   const [permissionError, setPermissionError] = useState(false);
   const [exported, setExported] = useState<string | null>(null);
   const [restoreOpen, setRestoreOpen] = useState(false);
@@ -163,7 +163,22 @@ export function SettingsCard() {
           <Text style={[styles.title, { color: c.foreground }]}>Backup</Text>
         </View>
         <Text style={[styles.caption, { color: c.mutedForeground }]}>
-          Your data is only stored on this device. Export a backup to keep it safe, or move it to a new phone.
+          Your progress syncs to your account across devices. Export a backup for an extra copy or to move data manually.
+        </Text>
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[
+            styles.caption,
+            { color: syncStatus === 'offline' ? c.destructive : c.mutedForeground },
+          ]}
+        >
+          {syncStatus === 'syncing'
+            ? 'Syncing your progress…'
+            : syncStatus === 'offline'
+              ? 'Sync is unavailable. Your progress is saved on this device and will sync when the connection returns.'
+              : syncStatus === 'synced'
+                ? 'Your progress is synced to your account.'
+                : 'Connecting your progress to your account…'}
         </Text>
         <View style={styles.chips}>
           <Chip testID="export-backup" label="Export backup" active={false} onPress={onExport} />

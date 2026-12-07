@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: progress
+    description: Account-scoped tracker progress
 paths:
   /healthz:
     get:
@@ -24,6 +26,41 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /progress:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Get the signed-in user's progress
+      responses:
+        "200":
+          description: Saved progress, or null when none has been saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressResponse"
+        "401":
+          description: Authentication is required
+    put:
+      operationId: saveProgress
+      tags: [progress]
+      summary: Save the signed-in user's progress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgressRequest"
+      responses:
+        "200":
+          description: Progress saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressResponse"
+        "400":
+          description: Invalid progress payload
+        "401":
+          description: Authentication is required
 components:
   schemas:
     HealthStatus:
@@ -33,4 +70,23 @@ components:
           type: string
       required:
         - status
+    ProgressData:
+      type: object
+      additionalProperties: true
+    ProgressRequest:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/ProgressData"
+      required:
+        - data
+    ProgressResponse:
+      type: object
+      properties:
+        data:
+          oneOf:
+            - $ref: "#/components/schemas/ProgressData"
+            - type: "null"
+      required:
+        - data
 

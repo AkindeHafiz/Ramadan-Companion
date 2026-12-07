@@ -1,1 +1,2 @@
 - [Ramadan date table](ramadan-dates.md) — start dates are hardcoded through 1451 AH; extend before 2030
+- [Progress ownership migration](account-progress-migration.md) — assign legacy device progress to one account only; never expose it to a later account on that device
