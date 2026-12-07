@@ -189,7 +189,7 @@ function DeedList({
                 backgroundColor: pressed
                   ? c.muted
                   : checked
-                    ? '#f6fdf9'
+                    ? c.checkedSurface
                     : 'transparent',
               },
             ]}

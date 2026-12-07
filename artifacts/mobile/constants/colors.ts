@@ -1,52 +1,77 @@
 /**
  * Semantic design tokens for Ramadan Companion.
- * Soft lavender surfaces, gold/amber accents, gentle green for success.
+ *
+ * "Dusk at Maghrib": warm ivory light, muted lavender sky, sand-gold glow,
+ * sage and dusty rose. Every tone is low-saturation so the palette blends
+ * and nothing competes for attention.
  */
 
 const colors = {
   light: {
-    text: '#2e1065',
-    tint: '#7c3aed',
+    text: '#3e3650',
+    tint: '#7d6f97',
 
-    background: '#f5f3ff',
-    foreground: '#2e1065',
+    // Surfaces
+    background: '#f7f3ee',
+    foreground: '#3e3650',
+    card: '#fffdfa',
+    cardForeground: '#3e3650',
 
-    card: '#ffffff',
-    cardForeground: '#2e1065',
+    // Primary: dusty lavender
+    primary: '#7d6f97',
+    primaryForeground: '#fffdfa',
 
-    primary: '#7c3aed',
-    primaryForeground: '#ffffff',
+    secondary: '#efebf3',
+    secondaryForeground: '#5d5274',
 
-    secondary: '#ede9fe',
-    secondaryForeground: '#4c1d95',
+    muted: '#f4f0ea',
+    mutedForeground: '#8d8598',
 
-    muted: '#f3effc',
-    mutedForeground: '#7a6f99',
+    // Accent: soft sand gold
+    accent: '#d6b98a',
+    accentSoft: '#f4ecdd',
+    accentForeground: '#7a6040',
 
-    accent: '#fbbf24',
-    accentSoft: '#fed7aa',
-    accentForeground: '#78350f',
+    // Success: sage
+    success: '#88a893',
+    successSoft: '#e8f0ea',
+    successForeground: '#466352',
+    checkedSurface: '#f6f9f5',
+    checkedBorder: '#dbe7de',
 
-    success: '#22a06b',
-    successSoft: '#dcfce7',
-    successForeground: '#14532d',
+    // Warm "in progress" tone used below 50%
+    warm: '#c9a774',
+    warmSoft: '#f3eadb',
+    warmSurface: '#faf5ec',
 
-    pink: '#ec4899',
+    // Dusty rose
+    pink: '#c79aa8',
+    pinkSoft: '#f5e8ec',
+    pinkForeground: '#8a5a69',
 
-    destructive: '#e11d48',
-    destructiveForeground: '#ffffff',
+    destructive: '#b97a7a',
+    destructiveForeground: '#fffdfa',
 
-    border: '#e4dcfb',
-    input: '#ddd3fa',
+    border: '#ece5dc',
+    input: '#e4dcd2',
 
-    gradientStart: '#f5f3ff',
-    gradientMid: '#ede9fe',
-    gradientEnd: '#faf5ff',
-    heroStart: '#7c3aed',
-    heroEnd: '#c026d3',
+    // Background wash
+    gradientStart: '#f8f4ee',
+    gradientMid: '#f2eef4',
+    gradientEnd: '#f7f1ea',
+
+    // Soft hero gradients (lavender dusk -> rose, slate -> lavender)
+    heroStart: '#9a8cb4',
+    heroEnd: '#c39cad',
+    heroCoolStart: '#8a9bb4',
+    heroCoolEnd: '#a093bb',
+    onHero: '#fffdfa',
+    onHeroMuted: '#f6f0f4',
+
+    shadow: '#5d5274',
   },
 
-  radius: 14,
+  radius: 18,
 };
 
 export default colors;

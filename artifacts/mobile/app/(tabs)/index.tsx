@@ -124,8 +124,8 @@ export default function ReadinessScreen() {
             <Card style={styles.scoreCard}>
               <ScoreRing
                 percent={percent}
-                color={pass ? c.success : '#d97706'}
-                track={pass ? c.successSoft : '#fef3c7'}
+                color={pass ? c.success : c.warm}
+                track={pass ? c.successSoft : c.warmSoft}
               />
               <View style={{ flex: 1, gap: 8 }}>
                 <Text style={[styles.scoreHead, { color: c.foreground }]}>
@@ -133,14 +133,14 @@ export default function ReadinessScreen() {
                 </Text>
                 <ProgressBar
                   percent={percent}
-                  color={pass ? c.success : c.accent}
-                  track={pass ? c.successSoft : '#fef3c7'}
+                  color={pass ? c.success : c.warm}
+                  track={pass ? c.successSoft : c.warmSoft}
                 />
                 <View
                   style={[
                     styles.verdict,
                     {
-                      backgroundColor: pass ? c.successSoft : '#fffbeb',
+                      backgroundColor: pass ? c.successSoft : c.warmSurface,
                     },
                   ]}
                 >
@@ -179,8 +179,8 @@ export default function ReadinessScreen() {
                     style={({ pressed }) => [
                       styles.item,
                       {
-                        backgroundColor: checked ? '#f6fdf9' : c.card,
-                        borderColor: checked ? '#bbf7d0' : c.border,
+                        backgroundColor: checked ? c.checkedSurface : c.card,
+                        borderColor: checked ? c.checkedBorder : c.border,
                         borderRadius: c.radius,
                         transform: [{ scale: pressed ? 0.985 : 1 }],
                       },
@@ -241,7 +241,7 @@ export default function ReadinessScreen() {
                 end={{ x: 1, y: 1 }}
                 style={[styles.complete, { borderRadius: c.radius }]}
               >
-                <Feather name="moon" size={28} color={c.accent} />
+                <Feather name="moon" size={28} color={c.onHero} />
                 <Text style={styles.completeTitle}>Alhamdulillah</Text>
                 <Text style={styles.completeText}>
                   Every item is complete. You're ready to welcome Ramadan. May
@@ -252,12 +252,12 @@ export default function ReadinessScreen() {
               top3.map((item) => <ProgressNoteCard key={item.id} item={item} />)
             )}
 
-            <Card style={[styles.tip, { backgroundColor: '#fffbeb', borderColor: c.accentSoft }]}>
+            <Card style={[styles.tip, { backgroundColor: c.warmSurface, borderColor: c.accentSoft }]}>
               <View style={[styles.tipIcon, { backgroundColor: c.accent }]}>
                 <Feather name="star" size={16} color={c.accentForeground} />
               </View>
               <View style={{ flex: 1, gap: 3 }}>
-                <Text style={[styles.tipLabel, { color: '#b45309' }]}>
+                <Text style={[styles.tipLabel, { color: c.accentForeground }]}>
                   {randomTip.cat === 'women'
                     ? 'FOR SISTERS'
                     : `${randomTip.cat.toUpperCase()} TIP`}
@@ -338,14 +338,14 @@ function GenderSelect({ onSelect }: { onSelect: (g: Gender) => void }) {
             <LinearGradient
               colors={
                 o.value === 'male'
-                  ? [c.heroStart, '#6366f1']
-                  : [c.heroEnd, c.pink]
+                  ? [c.heroCoolStart, c.heroCoolEnd]
+                  : [c.heroStart, c.heroEnd]
               }
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={[styles.genderBtn, { borderRadius: c.radius }]}
             >
-              <Feather name="user" size={26} color="#fff" />
+              <Feather name="user" size={24} color={c.onHero} />
               <Text style={styles.genderLabel}>{o.label}</Text>
               <Text style={styles.genderCaption}>{o.caption}</Text>
             </LinearGradient>
@@ -392,12 +392,12 @@ const styles = StyleSheet.create({
   itemDesc: { fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 18 },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
   complete: { padding: 22, alignItems: 'center', gap: 8 },
-  completeTitle: { fontFamily: 'Inter_700Bold', fontSize: 22, color: '#fff' },
+  completeTitle: { fontFamily: 'Inter_700Bold', fontSize: 22, color: '#fffdfa' },
   completeText: {
     fontFamily: 'Inter_400Regular',
     fontSize: 14,
     lineHeight: 20,
-    color: '#f5f3ff',
+    color: '#f6f0f4',
     textAlign: 'center',
   },
   tip: { flexDirection: 'row', gap: 12, marginTop: 4, alignItems: 'flex-start' },
@@ -422,11 +422,11 @@ const styles = StyleSheet.create({
   selectTitle: { fontFamily: 'Inter_700Bold', fontSize: 20 },
   selectSub: { fontFamily: 'Inter_400Regular', fontSize: 13.5 },
   genderBtn: { flex: 1, paddingVertical: 26, paddingHorizontal: 12, alignItems: 'center', gap: 6 },
-  genderLabel: { fontFamily: 'Inter_700Bold', fontSize: 18, color: '#fff' },
+  genderLabel: { fontFamily: 'Inter_700Bold', fontSize: 18, color: '#fffdfa' },
   genderCaption: {
     fontFamily: 'Inter_400Regular',
     fontSize: 11.5,
-    color: '#f5f3ff',
+    color: '#f6f0f4',
     textAlign: 'center',
   },
 });

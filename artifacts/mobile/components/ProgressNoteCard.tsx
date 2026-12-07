@@ -158,10 +158,10 @@ export function ProgressNoteCard({ item }: { item: ReadinessItem }) {
           <View
             style={[
               styles.suggestion,
-              { backgroundColor: '#fffbeb', borderColor: c.accentSoft },
+              { backgroundColor: c.warmSurface, borderColor: c.accentSoft },
             ]}
           >
-            <Feather name="sun" size={16} color="#b45309" />
+            <Feather name="sun" size={16} color={c.accentForeground} />
             <Text style={[styles.suggestionText, { color: c.accentForeground }]}>
               {tailoredSuggestion(item.category, saved.challenges)}
             </Text>

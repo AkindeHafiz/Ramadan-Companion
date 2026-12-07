@@ -61,7 +61,7 @@ export function Card({
           backgroundColor: c.card,
           borderColor: c.border,
           borderRadius: c.radius,
-          shadowColor: c.primary,
+          shadowColor: c.shadow,
         },
         style,
       ]}
@@ -102,12 +102,12 @@ export function Badge({
 }) {
   const c = useColors();
   const bg =
-    tone === 'gold' ? c.accentSoft : tone === 'pink' ? '#fce7f3' : c.secondary;
+    tone === 'gold' ? c.accentSoft : tone === 'pink' ? c.pinkSoft : c.secondary;
   const fg =
     tone === 'gold'
       ? c.accentForeground
       : tone === 'pink'
-        ? '#9d174d'
+        ? c.pinkForeground
         : c.secondaryForeground;
   return (
     <View style={[styles.badge, { backgroundColor: bg }]}>
@@ -150,7 +150,7 @@ export function CheckBox({ checked }: { checked: boolean }) {
         },
       ]}
     >
-      {checked ? <Feather name="check" size={15} color="#fff" /> : null}
+      {checked ? <Feather name="check" size={14} color={c.primaryForeground} /> : null}
     </View>
   );
 }
@@ -167,7 +167,8 @@ export function ScoreRing({
   track: string;
   size?: number;
 }) {
-  const stroke = 11;
+  const c = useColors();
+  const stroke = 9;
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
   const offset = circ * (1 - Math.min(Math.max(percent, 0), 100) / 100);
@@ -196,8 +197,8 @@ export function ScoreRing({
         />
       </Svg>
       <View style={[StyleSheet.absoluteFill, styles.ringCenter]}>
-        <Text style={[styles.ringValue, { color }]}>{percent}%</Text>
-        <Text style={styles.ringLabel}>ready</Text>
+        <Text style={[styles.ringValue, { color: c.foreground }]}>{percent}%</Text>
+        <Text style={[styles.ringLabel, { color: c.mutedForeground }]}>ready</Text>
       </View>
     </View>
   );
@@ -304,10 +305,10 @@ const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
     padding: 16,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.05,
+    shadowRadius: 24,
+    elevation: 1,
   },
   sectionTitle: { marginTop: 28, marginBottom: 12, gap: 3 },
   sectionTitleText: { fontFamily: 'Inter_700Bold', fontSize: 19 },
@@ -332,17 +333,17 @@ const styles = StyleSheet.create({
   checkbox: {
     width: 24,
     height: 24,
-    borderRadius: 8,
-    borderWidth: 2,
+    borderRadius: 12,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   ringCenter: { alignItems: 'center', justifyContent: 'center' },
-  ringValue: { fontFamily: 'Inter_700Bold', fontSize: 32 },
+  ringValue: { fontFamily: 'Inter_600SemiBold', fontSize: 30 },
   ringLabel: {
     fontFamily: 'Inter_500Medium',
     fontSize: 12,
-    color: '#7a6f99',
+    color: '#8d8598',
     marginTop: -2,
   },
   barTrack: { height: 8, borderRadius: 999, overflow: 'hidden' },
