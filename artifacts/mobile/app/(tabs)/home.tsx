@@ -213,7 +213,7 @@ export default function ReadinessScreen() {
               ? "The month is here. Revisit your plan and keep the steps that still help."
               : mode === "preparing"
                 ? "Ramadan is close. Prepare your heart, home and schedule before it arrives."
-                : "Plan ahead at your own pace. Your daily practice lives in the Today tab."
+                : "Plan ahead at your own pace. Your daily practice lives in the Self-improvement tab."
           }
         />
 
@@ -261,14 +261,14 @@ export default function ReadinessScreen() {
                   >
                     {percent === 100
                     ? mode === "everyday"
-                      ? "Your preparation list is complete. Keep your daily practice going on Today."
+                      ? "Your preparation list is complete. Keep your daily practice going on Self-improvement."
                       : "Fully prepared. May Allah accept it from you."
                       : pass
                       ? mode === "everyday"
                         ? "A helpful start. Take these preparation steps at your own pace."
                         : "You're well on your way. Keep going, you're nearly ready."
                       : mode === "everyday"
-                        ? "Start whenever you like. Your daily practice is on Today."
+                        ? "Start whenever you like. Your daily practice is on Self-improvement."
                         : "A good start. Every step you take now makes Ramadan easier."}
                   </Text>
                 </View>
@@ -401,10 +401,10 @@ export default function ReadinessScreen() {
                   <Text style={[styles.itemDesc, { color: c.mutedForeground }]}>
                     {nextChapterIdx === -1 || showAll
                       ? mode === "everyday"
-                        ? "Your preparation checklist is complete. Your daily practice remains on Today."
+                        ? "Your preparation checklist is complete. Your daily practice remains on Self-improvement."
                         : "Take a breath. You have prepared well for the month ahead."
                       : mode === "everyday"
-                        ? "This preparation chapter is complete. Your daily practice remains on Today."
+                        ? "This preparation chapter is complete. Your daily practice remains on Self-improvement."
                         : `${chapter?.doneText ?? ""} When you're ready, carry on with the next chapter.`}
                   </Text>
                   {nextChapterIdx !== -1 && !showAll ? (
@@ -448,7 +448,7 @@ export default function ReadinessScreen() {
               title={mode === "everyday" ? "Preparation checklist" : "Your path to Ramadan"}
               subtitle={
                 mode === "everyday"
-                  ? "Use these steps whenever you want to prepare. Daily worship is on Today."
+                  ? "Use these steps whenever you want to prepare. Daily worship is on Self-improvement."
                   : "Three chapters. Tap one to see its steps, or view every step in priority order."
               }
             />

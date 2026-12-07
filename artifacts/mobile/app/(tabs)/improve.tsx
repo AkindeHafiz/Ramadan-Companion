@@ -124,7 +124,7 @@ export default function ImproveScreen() {
         <ScreenHeader
           arabic="مُحَاسَبَةُ النَّفْس"
           eyebrow={mode === 'ramadan' ? `RAMADAN · DAY ${ramadan.phase === 'during' ? ramadan.day : ''}` : 'DAILY PRACTICE'}
-          title="Today"
+          title="Self-improvement"
           lead="Worship, Qur'an, prayer and fasting, one day at a time, all year round."
         />
 

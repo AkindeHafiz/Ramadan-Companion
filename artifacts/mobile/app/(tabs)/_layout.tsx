@@ -27,7 +27,7 @@ function NativeTabLayout() {
         <NativeTabs.Trigger.Icon
           sf={{ default: 'moon.stars', selected: 'moon.stars.fill' }}
         />
-        <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Self-improvement</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="home">
         <NativeTabs.Trigger.Icon
@@ -80,7 +80,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="improve"
         options={{
-          title: 'Today',
+          title: 'Self-improvement',
           tabBarIcon: ({ color }) =>
             <LanternIcon size={24} color={color as string} />,
         }}
