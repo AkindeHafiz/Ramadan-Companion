@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 
 type ChecklistMode = 'male' | 'female';
-const brandMarkSrc = `${import.meta.env.BASE_URL}assets/brand-mark.svg`;
+const brandMarkSrc = `${import.meta.env.BASE_URL}assets/companion-logo.png`;
 
 const checklistItems: Record<ChecklistMode, string[]> = {
   male: ['Refresh my intention', 'Plan a daily Qur’an moment', 'Set a realistic sleep rhythm', 'Choose one act of service'],
@@ -38,7 +38,7 @@ const faqItems = [
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
     <a href="/" className={footer ? 'footer-brand' : 'brand'} aria-label="Ramadan Companion home" data-testid="link-brand-home">
-      <img src={brandMarkSrc} width="38" height="38" alt="" />
+      <img src={brandMarkSrc} width="44" height="44" alt="" />
       <span>Ramadan Companion</span>
     </a>
   );
