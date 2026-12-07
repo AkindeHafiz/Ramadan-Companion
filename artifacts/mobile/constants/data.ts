@@ -31,6 +31,7 @@ export const LINKS = {
     url: 'https://www.youtube.com/results?search_query=islamic+lecture',
   },
   hadith: { label: 'Sunnah.com', url: 'https://sunnah.com' },
+  hisnulMuslim: { label: 'Hisnul Muslim', url: 'https://sunnah.com/hisn' },
 } satisfies Record<string, LinkRef>;
 
 export interface ReadinessItem {
@@ -332,7 +333,11 @@ export const DAILY_DEEDS: Deed[] = [
     id: 'dua-muslims',
     text: "Made a special Du'a for Muslims (known or unknown)",
   },
-  { id: 'evening-adhkaar', text: 'Recited the evening Adhkaar' },
+  {
+    id: 'evening-adhkaar',
+    text: 'Recited the evening Adhkaar',
+    link: LINKS.hisnulMuslim,
+  },
   { id: 'taraweeh', text: "Prayed Taraweeh in Jama'ah" },
   { id: 'wudu', text: 'Made Wudu before going to sleep' },
   { id: 'sleep-dua', text: "Recited sleep Adhkaar/Du'a" },
