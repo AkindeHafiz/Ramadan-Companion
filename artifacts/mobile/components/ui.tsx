@@ -17,6 +17,7 @@ import Svg, { Circle } from 'react-native-svg';
 
 import type { LinkRef } from '@/constants/data';
 import { Rosette, StarCheck, StarShape } from '@/components/Ornaments';
+import { palettes, type PaletteName } from '@/constants/colors';
 import { useTheme } from '@/context/ThemeContext';
 import { useColors } from '@/hooks/useColors';
 
@@ -391,7 +392,10 @@ export function ScreenHeader({
       <Rosette size={230} color={c.accent} opacity={0.22} style={headerStyles.rosette} />
       <View style={headerStyles.topRow}>
         <Text style={[headerStyles.arabic, { color: c.accent }]}>{arabic}</Text>
-        <ThemeToggle />
+        <View style={headerStyles.controls}>
+          <PaletteSwitch />
+          <ThemeToggle />
+        </View>
       </View>
       <Text style={[headerStyles.eyebrow, { color: c.accentForeground }]}>
         {eyebrow}
@@ -404,6 +408,7 @@ export function ScreenHeader({
 
 const headerStyles = StyleSheet.create({
   wrap: { position: 'relative' },
+  controls: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rosette: { position: 'absolute', top: -70, right: -80 },
   arabic: { fontFamily: fonts.arabic, fontSize: 26, lineHeight: 44, textAlign: 'left' },
@@ -463,6 +468,23 @@ export function ThemeToggle() {
 }
 
 const toggleStyles = StyleSheet.create({
+  swatchBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  swatch: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    overflow: 'hidden',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    transform: [{ rotate: '45deg' }],
+  },
   track: {
     flexDirection: 'row',
     padding: 4,
@@ -478,3 +500,39 @@ const toggleStyles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
+
+/** Round swatch button that switches between colour schemes */
+export function PaletteSwitch() {
+  const c = useColors();
+  const { palette, setPalette, mode } = useTheme();
+  const names = Object.keys(palettes) as PaletteName[];
+  const next = names[(names.indexOf(palette) + 1) % names.length] ?? 'pastel';
+  const current = palettes[palette][mode];
+  return (
+    <Pressable
+      testID="palette-switch"
+      accessibilityRole="button"
+      accessibilityLabel={`Colour scheme: ${palettes[palette].label}. Switch to ${palettes[next].label}`}
+      onPress={() => {
+        haptic();
+        setPalette(next);
+      }}
+      hitSlop={8}
+      style={({ pressed }) => [
+        toggleStyles.swatchBtn,
+        {
+          backgroundColor: c.card,
+          borderColor: c.border,
+          transform: [{ scale: pressed ? 0.95 : 1 }],
+        },
+      ]}
+    >
+      <View style={toggleStyles.swatch}>
+        <View style={{ width: '50%', height: '50%', backgroundColor: current.heroStart }} />
+        <View style={{ width: '50%', height: '50%', backgroundColor: current.heroCoolStart }} />
+        <View style={{ width: '50%', height: '50%', backgroundColor: current.heroCompleteStart }} />
+        <View style={{ width: '50%', height: '50%', backgroundColor: current.primary }} />
+      </View>
+    </Pressable>
+  );
+}

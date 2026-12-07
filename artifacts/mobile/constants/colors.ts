@@ -134,4 +134,138 @@ const colors = {
   radius: 22,
 };
 
+// "Monochrome": ink black and paper white with soft lavender, mint and
+// oat-beige cards, inspired by minimal finance apps.
+const lavender = '#e3dcf1';
+const mint = '#d2e6e1';
+const oat = '#ebe6de';
+const black = '#0f0f11';
+
+type Palette = typeof colors.light;
+
+const mono: { light: Palette; dark: Palette } = {
+  light: {
+    text: black,
+    tint: black,
+
+    background: '#f5f3f0',
+    foreground: black,
+    card: '#ffffff',
+    cardForeground: black,
+
+    primary: black,
+    primaryForeground: '#ffffff',
+
+    secondary: '#efebf6',
+    secondaryForeground: '#3d3456',
+
+    muted: '#f3f1ee',
+    mutedForeground: '#76747c',
+
+    accent: '#8c80b8',
+    accentSoft: '#eee9f7',
+    accentForeground: '#4a4070',
+
+    success: black,
+    successSoft: '#e3efec',
+    successForeground: '#2c4a43',
+    checkedSurface: '#fafaf9',
+    checkedBorder: '#e2e0dc',
+
+    warm: '#8c80b8',
+    warmSoft: '#e9e4f3',
+    warmSurface: '#f6f3fa',
+
+    pink: '#d9b8c6',
+    pinkSoft: '#f6ecf0',
+    pinkForeground: '#7a4a5c',
+
+    destructive: '#c2545f',
+    destructiveForeground: '#ffffff',
+
+    border: '#ebe8e3',
+    input: '#dedad4',
+
+    gradientStart: '#f5f3f0',
+    gradientMid: '#f5f3f0',
+    gradientEnd: '#f5f3f0',
+
+    heroStart: lavender,
+    heroEnd: lavender,
+    heroCoolStart: mint,
+    heroCoolEnd: mint,
+    heroCompleteStart: oat,
+    heroCompleteEnd: oat,
+    onHero: black,
+    onHeroMuted: '#4a4850',
+
+    shadow: black,
+  },
+
+  dark: {
+    text: '#f4f3f1',
+    tint: '#ffffff',
+
+    background: '#0b0b0d',
+    foreground: '#f4f3f1',
+    card: '#18181b',
+    cardForeground: '#f4f3f1',
+
+    primary: '#ffffff',
+    primaryForeground: black,
+
+    secondary: '#24232a',
+    secondaryForeground: '#d9d1ef',
+
+    muted: '#1d1d21',
+    mutedForeground: '#8f8d96',
+
+    accent: '#c9bdf0',
+    accentSoft: '#2a2636',
+    accentForeground: '#d9d1ef',
+
+    success: '#ffffff',
+    successSoft: '#1f2b28',
+    successForeground: '#b9dad2',
+    checkedSurface: '#141417',
+    checkedBorder: '#2a2a2f',
+
+    warm: '#c9bdf0',
+    warmSoft: '#2a2636',
+    warmSurface: '#1c1a22',
+
+    pink: '#d9b8c6',
+    pinkSoft: '#33262c',
+    pinkForeground: '#ecc9d6',
+
+    destructive: '#ec8a94',
+    destructiveForeground: black,
+
+    border: '#2a2a2f',
+    input: '#333339',
+
+    gradientStart: '#0b0b0d',
+    gradientMid: '#0b0b0d',
+    gradientEnd: '#0b0b0d',
+
+    heroStart: lavender,
+    heroEnd: lavender,
+    heroCoolStart: mint,
+    heroCoolEnd: mint,
+    heroCompleteStart: oat,
+    heroCompleteEnd: oat,
+    onHero: black,
+    onHeroMuted: '#4a4850',
+
+    shadow: '#000000',
+  },
+};
+
+export type PaletteName = 'pastel' | 'mono';
+
+export const palettes: Record<PaletteName, { label: string; light: Palette; dark: Palette }> = {
+  pastel: { label: 'Pastel', light: colors.light, dark: colors.dark },
+  mono: { label: 'Monochrome', ...mono },
+};
+
 export default colors;

@@ -109,7 +109,7 @@ export function DeedDashboard() {
         >
           {days.map((d) => {
             const isSel = d.key === selected.key && !d.isToday;
-            const fill = d.isToday ? c.primary : isSel ? c.accent : c.success;
+            const fill = d.isToday ? c.primary : isSel ? c.accent : c.heroCoolStart;
             return (
               <Pressable
                 key={d.key}

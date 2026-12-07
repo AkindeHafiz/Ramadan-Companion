@@ -9,13 +9,18 @@ import React, {
 } from 'react';
 import { useColorScheme } from 'react-native';
 
+import type { PaletteName } from '@/constants/colors';
+
 export type ThemeMode = 'light' | 'dark';
 
 const STORAGE_KEY = 'ramadan-companion:theme';
+const PALETTE_KEY = 'ramadan-companion:palette';
 
 interface ThemeContextValue {
   mode: ThemeMode;
   toggle: () => void;
+  palette: PaletteName;
+  setPalette: (p: PaletteName) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -24,6 +29,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const system = useColorScheme();
   const [saved, setSaved] = useState<ThemeMode | null>(null);
+  const [palette, setPaletteState] = useState<PaletteName>('pastel');
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
@@ -31,6 +37,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         if (v === 'light' || v === 'dark') setSaved(v);
       })
       .catch((e) => console.warn('Failed to load theme preference', e));
+    AsyncStorage.getItem(PALETTE_KEY)
+      .then((v) => {
+        if (v === 'pastel' || v === 'mono') setPaletteState(v);
+      })
+      .catch((e) => console.warn('Failed to load palette preference', e));
+  }, []);
+
+  const setPalette = useCallback((p: PaletteName) => {
+    setPaletteState(p);
+    AsyncStorage.setItem(PALETTE_KEY, p).catch((e) =>
+      console.warn('Failed to save palette preference', e),
+    );
   }, []);
 
   const mode: ThemeMode = saved ?? (system === 'dark' ? 'dark' : 'light');
@@ -43,7 +61,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     );
   }, [mode]);
 
-  const value = useMemo(() => ({ mode, toggle }), [mode, toggle]);
+  const value = useMemo(
+    () => ({ mode, toggle, palette, setPalette }),
+    [mode, toggle, palette, setPalette],
+  );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

@@ -1,4 +1,4 @@
-import colors from '@/constants/colors';
+import colors, { palettes } from '@/constants/colors';
 import { useTheme } from '@/context/ThemeContext';
 
 /**
@@ -6,8 +6,9 @@ import { useTheme } from '@/context/ThemeContext';
  * in-app toggle, or the device setting by default), plus `radius` and `isDark`.
  */
 export function useColors() {
-  const { mode } = useTheme();
+  const { mode, palette: name } = useTheme();
   const isDark = mode === 'dark';
-  const palette = isDark ? colors.dark : colors.light;
+  const set = palettes[name];
+  const palette = isDark ? set.dark : set.light;
   return { ...palette, radius: colors.radius, isDark };
 }
