@@ -10,7 +10,7 @@
 const sage = '#8cc68b';
 const clay = '#e9b19c';
 const terracotta = '#c0705a';
-const terracottaBright = '#e0907a';
+const terracottaBright = '#eca48e';
 const blush = '#f5a9c6';
 const periwinkle = '#7b6ae0';
 const ink = '#1c1c22';
@@ -94,8 +94,8 @@ const colors = {
     mutedForeground: '#8e8e99',
 
     accent: terracottaBright,
-    accentSoft: '#3d2c27',
-    accentForeground: '#f0b19f',
+    accentSoft: '#3f3337',
+    accentForeground: '#f5c0ae',
 
     success: sage,
     successSoft: '#2a3a2b',
@@ -104,8 +104,8 @@ const colors = {
     checkedBorder: '#344636',
 
     warm: terracottaBright,
-    warmSoft: '#3d2c27',
-    warmSurface: '#2f2724',
+    warmSoft: '#3a3238',
+    warmSurface: '#322b31',
 
     pink: blush,
     pinkSoft: '#3d2c34',
