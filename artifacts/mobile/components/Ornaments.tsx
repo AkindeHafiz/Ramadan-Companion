@@ -194,32 +194,32 @@ const iconStroke = (color: string) => ({
   strokeLinejoin: 'round' as const,
 });
 
-/** Restroom-style figure: man wearing a kufi cap (thin outline) */
+/** Bust of a man wearing a kufi cap (line icon, transparent background) */
 export function MaleMuslimIcon({ size = 24, color }: { size?: number; color: string }) {
-  const s = iconStroke(color);
+  const s = { ...iconStroke(color), strokeWidth: 1.6 };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {/* Kufi cap */}
-      <Path d="M9.8 4.4c0-1.4 1-2.3 2.2-2.3s2.2.9 2.2 2.3z" {...s} />
-      {/* Head */}
-      <Path d="M9.9 4.4v.5a2.1 2.1 0 0 0 4.2 0v-.5" {...s} />
-      {/* Body and legs */}
-      <Path d="M7.4 14.2V9.8c0-1 .8-1.8 1.8-1.8h5.6c1 0 1.8.8 1.8 1.8v4.4h-1.6v-3.4 10.4h-2.2v-5.6h-1.6v5.6H9v-10.4 3.4z" {...s} />
+      <Path d="M7.2 8.4V6.6c0-2.6 2.1-4.1 4.8-4.1s4.8 1.5 4.8 4.1v1.8c-1.4-.7-3-1-4.8-1s-3.4.3-4.8 1z" {...s} />
+      {/* Face with ears */}
+      <Path d="M7.6 8.3v1.1c-.7-.2-1.2.2-1.1 1 .1.9.6 1.6 1.3 1.7.5 2.7 2.2 4.5 4.2 4.5s3.7-1.8 4.2-4.5c.7-.1 1.2-.8 1.3-1.7.1-.8-.4-1.2-1.1-1V8.3" {...s} />
+      {/* Shoulders */}
+      <Path d="M9.8 15.9v.9c-2.9.6-5.4 1.6-6.1 3.5l-.5 1.4h17.6l-.5-1.4c-.7-1.9-3.2-2.9-6.1-3.5v-.9" {...s} />
     </Svg>
   );
 }
 
-/** Restroom-style figure: woman in hijab and long dress (thin outline) */
+/** Bust of a woman wearing a hijab (line icon, transparent background) */
 export function FemaleMuslimIcon({ size = 24, color }: { size?: number; color: string }) {
-  const s = iconStroke(color);
+  const s = { ...iconStroke(color), strokeWidth: 1.6 };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      {/* Hijab */}
-      <Path d="M12 1.9c-1.7 0-2.9 1.3-2.9 3 0 1.2.5 2.2 1.3 2.8h3.2c.8-.6 1.3-1.6 1.3-2.8 0-1.7-1.2-3-2.9-3z" {...s} />
+      {/* Hijab: covers the head and drapes over the shoulders */}
+      <Path d="M12 2.4c-3.3 0-5.7 2.6-5.7 6.1 0 2.4.9 4.4 2.3 5.8-2.7.6-4.8 1.9-5.3 4l-.1 3.4h17.6l-.1-3.4c-.5-2.1-2.6-3.4-5.3-4 1.4-1.4 2.3-3.4 2.3-5.8 0-3.5-2.4-6.1-5.7-6.1z" {...s} />
       {/* Face */}
-      <Path d="M12 3.6a1.3 1.4 0 1 0 0 2.8 1.3 1.4 0 1 0 0-2.8z" {...s} />
-      {/* Long dress */}
-      <Path d="M10.2 8h3.6c.7 0 1.3.5 1.5 1.1l2.3 12.1H6.4L8.7 9.1c.2-.6.8-1.1 1.5-1.1z" {...s} />
+      <Path d="M12 5.6c-1.8 0-3 1.4-3 3.5 0 2.4 1.3 4.2 3 4.2s3-1.8 3-4.2c0-2.1-1.2-3.5-3-3.5z" {...s} />
+      {/* Fold under the chin */}
+      <Path d="M8.6 14.3c1 .9 2.1 1.3 3.4 1.3s2.4-.4 3.4-1.3" {...s} />
     </Svg>
   );
 }
