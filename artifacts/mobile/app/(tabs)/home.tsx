@@ -22,6 +22,7 @@ import {
   StarShape,
 } from "@/components/Ornaments";
 import { useMakeups } from "@/components/FastingLog";
+import { FastingVerse } from "@/components/FastingVerse";
 import { ProgressNoteCard } from "@/components/ProgressNoteCard";
 import {
   Backdrop,
@@ -217,6 +218,7 @@ export default function ReadinessScreen() {
           }
         />
 
+        <FastingVerse />
 
         {!gender ? (
           <GenderSelect

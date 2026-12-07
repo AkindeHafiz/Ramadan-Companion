@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
 import { FastingLog } from '@/components/FastingLog';
-import { FastingVerse } from '@/components/FastingVerse';
+import { ChangeVerse } from '@/components/FastingVerse';
 import { CrescentIcon, StarShape } from '@/components/Ornaments';
 import { QuranTracker } from '@/components/QuranTracker';
 import {
@@ -125,10 +125,10 @@ export default function ImproveScreen() {
           arabic="مُحَاسَبَةُ النَّفْس"
           eyebrow={mode === 'ramadan' ? `RAMADAN · DAY ${ramadan.phase === 'during' ? ramadan.day : ''}` : 'DAILY PRACTICE'}
           title="Self-improvement"
-          lead="Worship, Qur'an, prayer and fasting, one day at a time, all year round."
+          lead="Grow in faith, character, health and relationships, one small step at a time, all year round."
         />
 
-        <FastingVerse />
+        <ChangeVerse />
 
         <RamadanBanner info={ramadan} />
 

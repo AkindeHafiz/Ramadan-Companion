@@ -5,27 +5,55 @@ import { Card } from '@/components/ui';
 import { fonts } from '@/constants/fonts';
 import { useColors } from '@/hooks/useColors';
 
-/** Qur'an 2:183, shown on the first screen after signing in */
-export function FastingVerse() {
+function VerseCard({
+  label,
+  arabic,
+  arabicLabel,
+  translation,
+  source,
+}: {
+  label: string;
+  arabic: string;
+  arabicLabel: string;
+  translation: string;
+  source: string;
+}) {
   const c = useColors();
   return (
     <Card style={[styles.card, { borderLeftColor: c.accent }]}>
-      <Text style={[styles.label, { color: c.accentForeground }]}>A VERSE ABOUT FASTING</Text>
-      <Text
-        style={[styles.arabic, { color: c.foreground }]}
-        accessibilityLabel="Qur'an, Surah Al-Baqarah, verse 183"
-      >
-        يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِنْ
-        قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ
+      <Text style={[styles.label, { color: c.accentForeground }]}>{label}</Text>
+      <Text style={[styles.arabic, { color: c.foreground }]} accessibilityLabel={arabicLabel}>
+        {arabic}
       </Text>
-      <Text style={[styles.translation, { color: c.foreground }]}>
-        “O you who have believed, decreed upon you is fasting as it was decreed upon those before
-        you that you may become righteous.”
-      </Text>
-      <Text style={[styles.source, { color: c.mutedForeground }]}>
-        Qur’an 2:183 · Saheeh International
-      </Text>
+      <Text style={[styles.translation, { color: c.foreground }]}>{translation}</Text>
+      <Text style={[styles.source, { color: c.mutedForeground }]}>{source}</Text>
     </Card>
+  );
+}
+
+/** Qur'an 2:183, shown on the Ramadan screen */
+export function FastingVerse() {
+  return (
+    <VerseCard
+      label="A VERSE ABOUT FASTING"
+      arabic="يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِنْ قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ"
+      arabicLabel="Qur'an, Surah Al-Baqarah, verse 183"
+      translation="“O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become righteous.”"
+      source="Qur’an 2:183 · Saheeh International"
+    />
+  );
+}
+
+/** Qur'an 13:11, shown on the Self-improvement screen */
+export function ChangeVerse() {
+  return (
+    <VerseCard
+      label="A VERSE ABOUT CHANGE"
+      arabic="إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ"
+      arabicLabel="Qur'an, Surah Ar-Ra'd, verse 11"
+      translation="“Indeed, Allah will not change the condition of a people until they change what is in themselves.”"
+      source="Qur’an 13:11 · Saheeh International"
+    />
   );
 }
 
