@@ -18,12 +18,18 @@ export default function SignInScreen() {
   const [emailAddress, setEmailAddress] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [recovering, setRecovering] = useState(false);
+  const [recoveryStep, setRecoveryStep] = useState<'email' | 'code' | 'password'>('email');
   const [factor, setFactor] = useState<'email_code' | 'totp'>('email_code');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const styles = createStyles(colors);
   const loading = busy || fetchStatus === 'fetching';
   const verifyStep = signIn.status === 'needs_client_trust' || signIn.status === 'needs_second_factor';
+  const recoveryCodeStep = recovering && recoveryStep === 'code';
+  const recoveryPasswordStep = recovering && recoveryStep === 'password';
 
   const finalize = async () => {
     await signIn.finalize({
@@ -103,6 +109,125 @@ export default function SignInScreen() {
     }
   };
 
+  const startPasswordRecovery = () => {
+    setMessage('');
+    setCode('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setRecoveryStep('email');
+    setRecovering(true);
+  };
+
+  const sendRecoveryCode = async () => {
+    if (!emailAddress.trim()) return;
+    setMessage('');
+    setBusy(true);
+    try {
+      const reset = await signIn.reset();
+      if (reset.error) throw reset.error;
+      const created = await signIn.create({ identifier: emailAddress.trim() });
+      if (created.error) throw created.error;
+      const sent = await signIn.resetPasswordEmailCode.sendCode();
+      if (sent.error) throw sent.error;
+    } catch {
+      // Keep the response identical whether or not this email has an account.
+    } finally {
+      setCode('');
+      setRecoveryStep('code');
+      setMessage(`If an account matches ${emailAddress.trim()}, a reset code may arrive shortly. If it does not, check the address or request another code.`);
+      setBusy(false);
+    }
+  };
+
+  const resendRecoveryCode = async () => {
+    setMessage('');
+    setBusy(true);
+    try {
+      const result = await signIn.resetPasswordEmailCode.sendCode();
+      if (result.error) throw result.error;
+    } catch {
+      // Do not reveal whether the email belongs to an account.
+    } finally {
+      setMessage('If an account matches this email, a fresh reset code may arrive shortly.');
+      setBusy(false);
+    }
+  };
+
+  const verifyRecoveryCode = async () => {
+    if (!code.trim()) return;
+    setMessage('');
+    setBusy(true);
+    try {
+      const result = await signIn.resetPasswordEmailCode.verifyCode({ code: code.trim() });
+      if (result.error) {
+        setMessage('That code could not be verified. Check it or request a new code and try again.');
+        return;
+      }
+      if (signIn.status === 'needs_new_password') {
+        setRecoveryStep('password');
+        setMessage('Your email is verified. Choose a new password.');
+      } else {
+        setMessage('We could not verify that code. Request a new code and try again.');
+      }
+    } catch (error) {
+      setMessage('That code could not be verified. Check it or request a new code and try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitNewPassword = async () => {
+    if (!newPassword || !confirmPassword) return;
+    if (newPassword !== confirmPassword) {
+      setMessage('Those passwords do not match.');
+      return;
+    }
+    setMessage('');
+    setBusy(true);
+    try {
+      const result = await signIn.resetPasswordEmailCode.submitPassword({
+        password: newPassword,
+        signOutOfOtherSessions: true,
+      });
+      if (result.error) {
+        setMessage(readableError(result.error));
+        return;
+      }
+      if (signIn.status === 'complete') {
+        await finalize();
+      } else {
+        await signIn.reset();
+        setRecovering(false);
+        setRecoveryStep('email');
+        setPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+        setMessage('Your password has been updated. Sign in with your new password.');
+      }
+    } catch (error) {
+      setMessage(readableError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const returnToSignIn = async () => {
+    setMessage('');
+    setBusy(true);
+    try {
+      await signIn.reset();
+      setRecovering(false);
+      setRecoveryStep('email');
+      setCode('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (error) {
+      setMessage(readableError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const resend = async () => {
     setMessage('');
     setBusy(true);
@@ -140,13 +265,33 @@ export default function SignInScreen() {
       </View>
 
       <View style={styles.intro}>
-        <View style={styles.iconMark}><Feather name={verifyStep ? 'shield' : 'moon'} size={19} color={colors.accentForeground} /></View>
-        <Text style={styles.kicker}>{verifyStep ? 'A MOMENT OF CARE' : 'WELCOME BACK'}</Text>
-        <Text style={styles.title}>{verifyStep ? 'Let’s make sure it’s you.' : 'Return to your rhythm.'}</Text>
+        <View style={styles.iconMark}>
+          <Feather name={verifyStep ? 'shield' : recovering ? 'key' : 'moon'} size={19} color={colors.accentForeground} />
+        </View>
+        <Text style={styles.kicker}>
+          {verifyStep ? 'A MOMENT OF CARE' : recovering ? 'ACCOUNT RECOVERY' : 'WELCOME BACK'}
+        </Text>
+        <Text style={styles.title}>
+          {verifyStep
+            ? 'Let’s make sure it’s you.'
+            : recoveryCodeStep
+              ? 'Check your inbox.'
+              : recoveryPasswordStep
+                ? 'Choose a new password.'
+                : recovering
+                  ? 'Reset your password.'
+                  : 'Return to your rhythm.'}
+        </Text>
         <Text style={styles.subtitle}>
           {verifyStep
             ? factor === 'totp' ? 'Enter the current code from your authenticator app.' : 'Enter the secure code sent to your email address.'
-            : 'Your preparations and reflections are stored on this device and ready when you are.'}
+            : recoveryCodeStep
+              ? `Enter the secure reset code sent to ${emailAddress.trim()}.`
+              : recoveryPasswordStep
+                ? 'Your email is confirmed. Set a new password to secure your account.'
+                : recovering
+                  ? 'Enter the email address linked to your account and we’ll send a secure reset code.'
+                  : 'Your preparations and reflections are stored on this device and ready when you are.'}
         </Text>
       </View>
 
@@ -180,6 +325,90 @@ export default function SignInScreen() {
               <Text style={styles.textActionLabel}>Use a different account</Text>
             </Pressable>
           </>
+        ) : recovering ? (
+          recoveryCodeStep ? (
+            <>
+              <FieldLabel text="Password reset code" colors={colors} />
+              <TextInput
+                testID="signin-recovery-code"
+                accessibilityLabel="Password reset code"
+                style={[styles.input, styles.codeInput]}
+                value={code}
+                onChangeText={setCode}
+                placeholder="Enter your code"
+                placeholderTextColor={colors.mutedForeground}
+                keyboardType="number-pad"
+                textContentType="oneTimeCode"
+                autoComplete="one-time-code"
+                autoFocus
+                maxLength={10}
+                returnKeyType="done"
+                onSubmitEditing={verifyRecoveryCode}
+              />
+              <SubmitButton testID="signin-recovery-verify" label="Verify code" loading={loading} disabled={!code.trim()} onPress={verifyRecoveryCode} colors={colors} />
+              <Pressable testID="signin-recovery-resend" accessibilityRole="button" disabled={loading} onPress={resendRecoveryCode} style={styles.textAction}>
+                <Text style={styles.textActionLabel}>Send a new code</Text>
+              </Pressable>
+              <Pressable testID="signin-recovery-change-email" accessibilityRole="button" disabled={loading} onPress={startPasswordRecovery} style={styles.textAction}>
+                <Text style={styles.textActionLabel}>Use a different email</Text>
+              </Pressable>
+            </>
+          ) : recoveryPasswordStep ? (
+            <>
+              <FieldLabel text="New password" colors={colors} />
+              <TextInput
+                testID="signin-new-password"
+                accessibilityLabel="New password"
+                style={styles.input}
+                value={newPassword}
+                onChangeText={setNewPassword}
+                placeholder="Choose a new password"
+                placeholderTextColor={colors.mutedForeground}
+                secureTextEntry
+                textContentType="newPassword"
+                autoComplete="new-password"
+                returnKeyType="next"
+              />
+              {!!errors.fields.password?.message && <Text style={styles.fieldError}>{errors.fields.password.message}</Text>}
+              <FieldLabel text="Confirm new password" colors={colors} />
+              <TextInput
+                testID="signin-confirm-new-password"
+                accessibilityLabel="Confirm new password"
+                style={styles.input}
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                placeholder="Enter your new password again"
+                placeholderTextColor={colors.mutedForeground}
+                secureTextEntry
+                textContentType="newPassword"
+                autoComplete="new-password"
+                returnKeyType="done"
+                onSubmitEditing={submitNewPassword}
+              />
+              <SubmitButton testID="signin-recovery-submit" label="Save new password" loading={loading} disabled={!newPassword || !confirmPassword} onPress={submitNewPassword} colors={colors} />
+            </>
+          ) : (
+            <>
+              <FieldLabel text="Email address" colors={colors} />
+              <TextInput
+                testID="signin-recovery-email"
+                accessibilityLabel="Email address for password recovery"
+                style={styles.input}
+                value={emailAddress}
+                onChangeText={setEmailAddress}
+                placeholder="you@example.com"
+                placeholderTextColor={colors.mutedForeground}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                textContentType="emailAddress"
+                autoComplete="email"
+                returnKeyType="done"
+                onSubmitEditing={sendRecoveryCode}
+              />
+              <SubmitButton testID="signin-recovery-send" label="Send reset code" loading={loading} disabled={!emailAddress.trim()} onPress={sendRecoveryCode} colors={colors} />
+            </>
+          )
         ) : (
           <>
             <FieldLabel text="Email address" colors={colors} />
@@ -215,6 +444,9 @@ export default function SignInScreen() {
               onSubmitEditing={handlePassword}
             />
             {!!errors.fields.password?.message && <Text style={styles.fieldError}>{errors.fields.password.message}</Text>}
+            <Pressable testID="signin-forgot-password" accessibilityRole="button" disabled={loading} onPress={startPasswordRecovery} style={styles.forgotPassword}>
+              <Text style={styles.textActionLabel}>Forgot password?</Text>
+            </Pressable>
             <SubmitButton testID="signin-submit" label="Sign in" loading={loading} disabled={!emailAddress.trim() || !password} onPress={handlePassword} colors={colors} />
           </>
         )}
@@ -227,12 +459,20 @@ export default function SignInScreen() {
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.footerText}>New to Ramadan Companion?</Text>
-        <Link href="/sign-up" asChild>
-          <Pressable testID="signin-to-signup" accessibilityRole="link">
-            <Text style={styles.footerLink}>Create an account</Text>
+        {recovering ? (
+          <Pressable testID="signin-recovery-back" accessibilityRole="button" disabled={loading} onPress={returnToSignIn}>
+            <Text style={styles.footerLink}>Return to sign in</Text>
           </Pressable>
-        </Link>
+        ) : (
+          <>
+            <Text style={styles.footerText}>New to Ramadan Companion?</Text>
+            <Link href="/sign-up" asChild>
+              <Pressable testID="signin-to-signup" accessibilityRole="link">
+                <Text style={styles.footerLink}>Create an account</Text>
+              </Pressable>
+            </Link>
+          </>
+        )}
         <Text style={styles.privacy}>Take it one day, one intention at a time.</Text>
       </View>
     </KeyboardAwareScrollViewCompat>
@@ -293,6 +533,7 @@ function createStyles(c: ReturnType<typeof useColors>) {
     codeInput: { letterSpacing: 4, fontFamily: fonts.bodyBold, fontSize: 19 },
     fieldError: { color: c.destructive, fontFamily: fonts.body, fontSize: 11, marginTop: -11, marginBottom: 12 },
     textAction: { alignSelf: 'center', paddingVertical: 11 },
+    forgotPassword: { alignSelf: 'flex-end', paddingVertical: 3, marginTop: -10, marginBottom: 10 },
     textActionLabel: { color: c.secondaryForeground, fontFamily: fonts.bodySemi, fontSize: 12.5 },
     notice: { flexDirection: 'row', gap: 9, alignItems: 'flex-start', borderRadius: 12, backgroundColor: c.accentSoft, padding: 12, marginTop: 14 },
     noticeText: { color: c.accentForeground, flex: 1, fontFamily: fonts.body, fontSize: 12, lineHeight: 18 },
