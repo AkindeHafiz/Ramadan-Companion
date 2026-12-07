@@ -1,16 +1,15 @@
 import { useState } from 'react';
 import {
   ArrowDown, ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2,
-  Flame, Heart, Menu, MoonStar, Bell, ShieldCheck,
-  Sparkles, Sun, X,
+  Flame, Heart, Menu, Bell, ShieldCheck, Sun, UsersRound, X,
 } from 'lucide-react';
 
-type ChecklistMode = 'brother' | 'sister';
+type ChecklistMode = 'male' | 'female';
 const brandMarkSrc = `${import.meta.env.BASE_URL}assets/brand-mark.svg`;
 
 const checklistItems: Record<ChecklistMode, string[]> = {
-  brother: ['Refresh my intention', 'Plan a daily Qur’an moment', 'Set a realistic sleep rhythm', 'Choose one act of service'],
-  sister: ['Refresh my intention', 'Plan a daily Qur’an moment', 'Make room for rest and worship', 'Choose one act of service'],
+  male: ['Refresh my intention', 'Plan a daily Qur’an moment', 'Set a realistic sleep rhythm', 'Choose one act of service'],
+  female: ['Refresh my intention', 'Plan a daily Qur’an moment', 'Make room for rest and worship', 'Choose one act of service'],
 };
 
 const faqItems = [
@@ -24,11 +23,11 @@ const faqItems = [
   },
   {
     q: 'Can I use it outside Ramadan?',
-    a: 'Yes. Daily deeds, Qur’an progress, fasting logs, reminders and summaries are there to support meaningful habits throughout the year.',
+    a: 'Yes. Daily deeds, Qur’an progress, fasting logs, a reminder and summaries are there to support meaningful habits throughout the year.',
   },
   {
     q: 'How does the readiness checklist work?',
-    a: 'Choose the checklist that fits you and mark preparation steps as you go. It is a personal guide, not a score or a measure of anyone’s faith.',
+    a: 'The readiness checklist offers Male and Female pathways. Daily deeds, Qur’an progress, fasting logs, a reminder and summaries are for anyone. The checklist is a personal guide, not a score or a measure of anyone’s faith.',
   },
   {
     q: 'Is there an iPhone or Android app-store listing?',
@@ -45,18 +44,22 @@ function Brand({ footer = false }: { footer?: boolean }) {
   );
 }
 
-function CrescentIllustration() {
+function CompanionIllustration() {
   return (
-    <div className="moon-art" aria-hidden="true">
-      <svg viewBox="0 0 330 360" fill="none">
-        <path d="M165 27C91 27 31 87 31 161c0 74 60 134 134 134 38 0 72-16 97-42-13 6-27 9-42 9-62 0-112-50-112-112 0-53 36-97 85-109-9-9-18-14-28-14Z" fill="#F5A9C6" />
-        <path d="M166 38c-68 0-123 55-123 123s55 123 123 123c23 0 45-6 63-17-8 2-17 3-26 3-64 0-116-52-116-116 0-51 33-94 79-109Z" stroke="#C0705A" strokeWidth="1.5" opacity=".45" />
-        <path d="m244 75 8 18 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2 8-18Z" fill="#7B6AE0" />
-        <circle cx="79" cy="76" r="4" fill="#8CC68B" />
-        <circle cx="271" cy="172" r="5" fill="#C0705A" />
-        <circle cx="68" cy="217" r="3" fill="#7B6AE0" />
-        <path d="M79 117v13m-6.5-6.5h13M274 235v12m-6-6h12" stroke="#8CC68B" strokeWidth="2" strokeLinecap="round" />
-        <path d="M130 319c16 7 36 11 56 9" stroke="#C0705A" strokeWidth="2" strokeLinecap="round" opacity=".65" />
+    <div className="companion-art" aria-hidden="true">
+      <svg viewBox="0 0 360 360" fill="none">
+        <path d="M54 307V171c0-73 56-128 126-128s126 55 126 128v136" stroke="#7B6AE0" strokeWidth="3" strokeLinecap="round" opacity=".62" />
+        <path d="M73 307V174c0-61 47-108 107-108s107 47 107 108v133" stroke="#C0705A" strokeWidth="1.5" strokeLinecap="round" opacity=".4" />
+        <path d="M104 297c2-51 24-83 62-83 29 0 48 17 58 44" stroke="#7B6AE0" strokeWidth="7" strokeLinecap="round" />
+        <path d="M162 297c2-47 24-76 58-76 28 0 45 18 51 47" stroke="#C0705A" strokeWidth="7" strokeLinecap="round" />
+        <circle cx="161" cy="171" r="25" fill="#E9B19C" />
+        <circle cx="221" cy="189" r="23" fill="#B9ACEA" />
+        <path d="M125 295c2-30 13-49 36-49 17 0 29 12 36 31" stroke="#A9CDA4" strokeWidth="10" strokeLinecap="round" />
+        <path d="M198 297c2-27 10-43 23-43 16 0 26 12 30 33" stroke="#DCA18E" strokeWidth="10" strokeLinecap="round" />
+        <path d="M117 120c12-14 27-21 45-21m27 9c9-6 19-9 30-9" stroke="#8CC68B" strokeWidth="2" strokeLinecap="round" opacity=".8" />
+        <circle cx="78" cy="222" r="5" fill="#C0705A" />
+        <circle cx="294" cy="252" r="5" fill="#8CC68B" />
+        <path d="M83 222h28m174 30h-21m-128 57h45m35 0h33" stroke="#9A90CC" strokeWidth="1.5" strokeDasharray="3 6" strokeLinecap="round" />
       </svg>
     </div>
   );
@@ -64,7 +67,7 @@ function CrescentIllustration() {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [mode, setMode] = useState<ChecklistMode>('brother');
+  const [mode, setMode] = useState<ChecklistMode>('male');
   const [checked, setChecked] = useState<number[]>([0, 1]);
   const menuItems = [
     ['A thoughtful start', '#start'],
@@ -125,10 +128,10 @@ function App() {
             <div className="hero-art" aria-label="A preview of the Ramadan Companion app">
               <div className="hero-side-caption">A little more present, each day</div>
               <div className="orb" />
-              <CrescentIllustration />
+              <CompanionIllustration />
               <div className="float-tag tag-quran"><BookOpen size={15} /> Qur’an, at your pace</div>
               <div className="float-tag tag-fast"><CalendarDays size={15} /> Fasting, remembered</div>
-              <div className="float-tag tag-reminder"><Bell size={14} /> Gentle reminders</div>
+              <div className="float-tag tag-reminder"><Bell size={14} /> A gentle reminder</div>
               <div className="app-preview">
                 <div className="preview-top">
                   <div className="preview-mark"><img src={brandMarkSrc} alt="" /> TODAY</div>
@@ -152,13 +155,13 @@ function App() {
 
         <div className="trust-strip" aria-label="At a glance">
           <div className="container trust-inner">
-            <span className="trust-item"><MoonStar size={15} /> Personal preparation</span>
+            <span className="trust-item"><CheckCircle2 size={15} /> Personal preparation</span>
             <span className="trust-divider" />
             <span className="trust-item"><Heart size={15} /> Habits beyond Ramadan</span>
             <span className="trust-divider" />
             <span className="trust-item"><ShieldCheck size={15} /> Progress stored on-device</span>
             <span className="trust-divider" />
-            <span className="trust-item"><Sparkles size={15} /> Begin without an account</span>
+            <span className="trust-item"><UsersRound size={15} /> Begin without an account</span>
           </div>
         </div>
 
@@ -173,7 +176,7 @@ function App() {
               <div className="feature-list" aria-label="Explore the preparation checklist">
                 <div className="feature-link active">
                   <span className="feature-number">01</span>
-                  <span><strong>Prepare in your own way</strong>Personalized readiness lists for brothers and sisters.</span>
+                  <span><strong>Prepare in your own way</strong>The readiness checklist offers Male and Female pathways. Other tools are for anyone.</span>
                 </div>
                 <div className="feature-link">
                   <span className="feature-number">02</span>
@@ -190,13 +193,13 @@ function App() {
               <div className="showcase-label">A personal starting point</div>
               <h3 className="showcase-heading">Get ready in a way that feels like yours.</h3>
               <div className="checklist-card">
-                <div className="checklist-head">
-                  <b>My Ramadan readiness</b>
-                  <span>4 small intentions</span>
+              <div className="checklist-head">
+                  <b>Example readiness checklist</b>
+                  <span>4 sample intentions</span>
                 </div>
                 <div className="segmented" role="group" aria-label="Choose your readiness checklist">
-                  <button type="button" className={mode === 'brother' ? 'selected' : ''} onClick={() => chooseMode('brother')} aria-pressed={mode === 'brother'} data-testid="button-checklist-brother">For brothers</button>
-                  <button type="button" className={mode === 'sister' ? 'selected' : ''} onClick={() => chooseMode('sister')} aria-pressed={mode === 'sister'} data-testid="button-checklist-sister">For sisters</button>
+                  <button type="button" className={mode === 'male' ? 'selected' : ''} onClick={() => chooseMode('male')} aria-pressed={mode === 'male'} data-testid="button-checklist-male">Male</button>
+                  <button type="button" className={mode === 'female' ? 'selected' : ''} onClick={() => chooseMode('female')} aria-pressed={mode === 'female'} data-testid="button-checklist-female">Female</button>
                 </div>
                 <div>
                   {checklistItems[mode].map((item, index) => (
@@ -226,7 +229,7 @@ function App() {
             <div className="habit-copy">
               <span className="eyebrow">Beyond the month</span>
               <h2>Let the good you begin keep finding its way back.</h2>
-              <p>Ramadan can be a beginning, not a finish line. Keep a gentle record of daily deeds, Qur’an reading, fasting and reminders as your routine changes through the year.</p>
+              <p>Ramadan can be a beginning, not a finish line. Keep a gentle record of daily deeds, Qur’an reading and fasting, with a reminder to help you return as your routine changes through the year.</p>
               <div className="habit-metrics">
                 <div className="metric"><strong>Daily</strong><span>deeds and reflections</span></div>
                 <div className="metric"><strong>Your pace</strong><span>Qur’an progress</span></div>
@@ -280,7 +283,7 @@ function App() {
                 <div className="ritual-icon"><Bell size={18} /></div>
                 <small>A gentle nudge</small>
                 <h3>Reminders</h3>
-                <p>Set reminders around the habits you want to make room for.</p>
+                <p>Choose a gentle reminder to help you return to a habit.</p>
               </article>
             </div>
           </div>
@@ -290,11 +293,16 @@ function App() {
           <div className="container personal-inner">
             <div className="personal-art" aria-hidden="true">
               <svg viewBox="0 0 300 290" fill="none">
-                <path d="M150 29 174 69 222 54 207 102 249 127 207 151 222 199 174 184 150 226 126 184 78 199 93 151 51 127 93 102 78 54 126 69 150 29Z" stroke="#C0705A" strokeWidth="1.5" opacity=".7"/>
-                <path d="M150 62 169 94 207 83 195 121 227 140 195 159 207 197 169 186 150 218 131 186 93 197 105 159 73 140 105 121 93 83 131 94 150 62Z" fill="#E9B19C" fillOpacity=".48" stroke="#C0705A" strokeWidth="1.2"/>
-                <circle cx="150" cy="140" r="29" fill="#F5F3EF" stroke="#7B6AE0" strokeWidth="1.5"/>
-                <path d="M151 119a22 22 0 1 0 17 34 19 19 0 0 1-17-34Z" fill="#7B6AE0"/>
-                <path d="m178 108 4 9 10 1-7 6 2 10-9-5-9 5 2-10-7-6 10-1 4-9Z" fill="#C0705A"/>
+                <path d="M42 250V130c0-57 46-101 108-101s108 44 108 101v120" stroke="#C0705A" strokeWidth="2" opacity=".56"/>
+                <path d="M58 250V132c0-49 39-87 92-87s92 38 92 87v118" stroke="#7B6AE0" strokeWidth="1.2" opacity=".35"/>
+                <circle cx="123" cy="132" r="25" fill="#D9CDEF"/>
+                <circle cx="178" cy="120" r="27" fill="#E9B19C"/>
+                <path d="M83 239c3-46 17-73 43-73 28 0 42 27 44 73" fill="#AFCFA8"/>
+                <path d="M128 239c2-51 18-82 50-82 31 0 46 31 49 82" fill="#B8AAE6"/>
+                <path d="M146 189c14 8 24 18 30 32" stroke="#F5F3EF" strokeWidth="3" strokeLinecap="round"/>
+                <path d="M72 84c13-9 27-14 43-16m91 2c8 3 15 7 21 12" stroke="#8CC68B" strokeWidth="2" strokeLinecap="round"/>
+                <circle cx="77" cy="195" r="4" fill="#C0705A"/>
+                <circle cx="224" cy="205" r="4" fill="#8CC68B"/>
               </svg>
             </div>
             <div className="personal-copy">

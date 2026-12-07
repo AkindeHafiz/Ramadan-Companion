@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { useColors } from '@/hooks/useColors';
 
@@ -17,24 +17,28 @@ export function BrandMark({ size = 36 }: { size?: number }) {
       <Svg width={size} height={size} viewBox="0 0 128 128">
         <Rect width="128" height="128" rx="40" fill={c.secondary} />
         <Path
-          d="M24 110V66c0-20 15-31 40-48 25 17 40 28 40 48v44"
+          d="M18 108V70c0-26 18-39 46-58 28 19 46 32 46 58v38"
           fill="none"
           stroke={c.primary}
           strokeWidth="7"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+        <Circle cx="49" cy="53" r="8" fill={c.accent} />
+        <Circle cx="79" cy="53" r="8" fill={c.primary} />
         <Path
-          d="M40 110V68c0-12 8-20 24-31 16 11 24 19 24 31v42"
+          d="M31 91c1-14 7-22 18-22s17 8 18 22M61 91c1-14 7-22 18-22s17 8 18 22"
           fill="none"
           stroke={c.accent}
-          strokeWidth="4"
+          strokeWidth="7"
           strokeLinecap="round"
-          strokeLinejoin="round"
         />
         <Path
-          d="M72.8 55.7a19 19 0 1 0 14.9 29.1A16.6 16.6 0 0 1 72.8 55.7Z"
-          fill={c.primary}
+          d="M22 108h84"
+          fill="none"
+          stroke={c.primary}
+          strokeWidth="7"
+          strokeLinecap="round"
         />
       </Svg>
     </View>

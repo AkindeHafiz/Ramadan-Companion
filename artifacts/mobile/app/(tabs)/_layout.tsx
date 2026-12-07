@@ -3,7 +3,7 @@ import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
-import { ArchIcon, LanternIcon } from '@/components/Ornaments';
+import { ArchIcon } from '@/components/Ornaments';
 import { BlurView } from 'expo-blur';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Redirect, Tabs } from 'expo-router';
@@ -32,7 +32,7 @@ function NativeTabLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="improve">
         <NativeTabs.Trigger.Icon
-          sf={{ default: 'moon.stars', selected: 'moon.stars.fill' }}
+          sf={{ default: 'chart.line.uptrend.xyaxis', selected: 'chart.line.uptrend.xyaxis' }}
         />
         <NativeTabs.Trigger.Label>Self-improvement</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
@@ -97,7 +97,7 @@ function ClassicTabLayout() {
         options={{
           title: 'Self-improvement',
           tabBarIcon: ({ color }) =>
-            <LanternIcon size={24} color={color as string} />,
+            <Feather name="trending-up" size={21} color={color as string} />,
         }}
       />
       <Tabs.Screen
