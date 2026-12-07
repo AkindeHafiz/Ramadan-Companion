@@ -396,3 +396,32 @@ export const QUICK_RESOURCES: (LinkRef & {
   },
   { ...LINKS.lectures, icon: 'play-circle', caption: 'Islamic lectures' },
 ];
+
+/** Readiness items grouped into three chapters for the guided path. */
+export interface Chapter {
+  id: 'heart' | 'body' | 'life';
+  title: string;
+  caption: string;
+  categories: Category[];
+}
+
+export const CHAPTERS: Chapter[] = [
+  {
+    id: 'heart',
+    title: 'Make room in your heart',
+    caption: 'Intention, worship & learning',
+    categories: ['spiritual', 'learning'],
+  },
+  {
+    id: 'body',
+    title: 'Care for your body',
+    caption: 'Health, nourishment & rest',
+    categories: ['health', 'women'],
+  },
+  {
+    id: 'life',
+    title: 'Bring ease to everyday life',
+    caption: 'Home, family & giving',
+    categories: ['planning', 'finance', 'family', 'home'],
+  },
+];

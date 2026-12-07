@@ -18,6 +18,7 @@ import {
   CrescentIcon,
   FemaleMuslimIcon,
   MaleMuslimIcon,
+  StarNumber,
   StarShape,
 } from '@/components/Ornaments';
 import { ProgressNoteCard } from '@/components/ProgressNoteCard';
@@ -37,6 +38,7 @@ import {
 } from '@/components/ui';
 import {
   CATEGORY_TIPS,
+  CHAPTERS,
   QUICK_RESOURCES,
   itemsForGender,
   type Category,
@@ -66,6 +68,8 @@ export default function ReadinessScreen() {
     useApp();
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
 
+  const [chapterIdx, setChapterIdx] = useState(0);
+
   // Random category tip, chosen once per visit
   const [tipSeed] = useState<number>(() => Math.random());
 
@@ -79,6 +83,20 @@ export default function ReadinessScreen() {
     .filter((i) => !readiness[i.id])
     .sort((a, b) => a.priority - b.priority);
   const top3 = unchecked.slice(0, 3);
+
+  const chapters = useMemo(
+    () =>
+      CHAPTERS.map((ch) => {
+        const list = items
+          .filter((i) => ch.categories.includes(i.category))
+          .sort((a, b) => a.priority - b.priority);
+        return { ...ch, items: list, done: list.filter((i) => readiness[i.id]).length };
+      }).filter((ch) => ch.items.length > 0),
+    [items, readiness],
+  );
+  const chapter = chapters[Math.min(chapterIdx, chapters.length - 1)];
+  const nextStep = chapter?.items.find((i) => !readiness[i.id]);
+  const nextChapterIdx = chapters.findIndex((ch) => ch.done < ch.items.length);
 
   const randomTip = useMemo(() => {
     const cats = Object.keys(CATEGORY_TIPS) as Category[];
@@ -164,13 +182,149 @@ export default function ReadinessScreen() {
               </View>
             </Card>
 
-            {/* Checklist */}
+            {/* Next step */}
+            <SectionTitle title="Your next step" />
+            <Card style={styles.nextCard}>
+              {nextStep ? (
+                <>
+                  <View style={styles.badges}>
+                    <Badge label={chapter.title} tone="purple" />
+                    <Badge label={`Priority ${nextStep.priority}`} tone="gold" />
+                  </View>
+                  <Text style={[styles.nextTitle, { color: c.foreground }]}>
+                    {nextStep.title}
+                  </Text>
+                  <Text style={[styles.itemDesc, { color: c.mutedForeground }]}>
+                    {nextStep.description}
+                  </Text>
+                  {nextStep.links?.length ? (
+                    <View style={styles.links}>
+                      {nextStep.links.map((l) => (
+                        <LinkChip key={l.url} link={l} />
+                      ))}
+                    </View>
+                  ) : null}
+                  <Pressable
+                    testID="next-step-complete"
+                    onPress={() => {
+                      haptic('success');
+                      toggleReadiness(nextStep.id);
+                    }}
+                    style={({ pressed }) => [
+                      styles.nextBtn,
+                      {
+                        backgroundColor: c.primary,
+                        borderRadius: c.radius,
+                        opacity: pressed ? 0.85 : 1,
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.nextBtnText, { color: c.primaryForeground }]}>
+                      Mark as done
+                    </Text>
+                    <Feather name="arrow-right" size={16} color={c.primaryForeground} />
+                  </Pressable>
+                </>
+              ) : (
+                <>
+                  <Text style={[styles.nextTitle, { color: c.foreground }]}>
+                    {nextChapterIdx === -1
+                      ? 'Every step is complete.'
+                      : 'This chapter is complete.'}
+                  </Text>
+                  <Text style={[styles.itemDesc, { color: c.mutedForeground }]}>
+                    {nextChapterIdx === -1
+                      ? 'Take a breath. You have prepared well for the month ahead.'
+                      : 'Take a breath, then carry on with the next chapter.'}
+                  </Text>
+                  {nextChapterIdx !== -1 ? (
+                    <Pressable
+                      testID="next-chapter"
+                      onPress={() => {
+                        haptic();
+                        setChapterIdx(nextChapterIdx);
+                      }}
+                      style={({ pressed }) => [
+                        styles.nextBtn,
+                        {
+                          backgroundColor: c.primary,
+                          borderRadius: c.radius,
+                          opacity: pressed ? 0.85 : 1,
+                        },
+                      ]}
+                    >
+                      <Text style={[styles.nextBtnText, { color: c.primaryForeground }]}>
+                        Go to {chapters[nextChapterIdx].title.toLowerCase()}
+                      </Text>
+                      <Feather name="arrow-right" size={16} color={c.primaryForeground} />
+                    </Pressable>
+                  ) : null}
+                </>
+              )}
+            </Card>
+
+            {/* Path of chapters */}
             <SectionTitle
-              title="Your checklist"
+              title="Your path to Ramadan"
+              subtitle="Three chapters. Tap one to see its steps."
+            />
+            <View style={{ gap: 10 }}>
+              {chapters.map((ch, i) => {
+                const active = ch.id === chapter?.id;
+                const complete = ch.done === ch.items.length;
+                return (
+                  <Pressable
+                    key={ch.id}
+                    testID={`chapter-${ch.id}`}
+                    onPress={() => {
+                      haptic();
+                      setChapterIdx(i);
+                    }}
+                    style={({ pressed }) => [
+                      styles.chapter,
+                      {
+                        backgroundColor: active ? c.secondary : c.card,
+                        borderColor: active ? c.primary : c.border,
+                        borderRadius: c.radius,
+                        transform: [{ scale: pressed ? 0.985 : 1 }],
+                      },
+                    ]}
+                  >
+                    {complete ? (
+                      <StarShape size={34} fill={c.success} stroke={c.success} strokeWidth={1}>
+                        <Feather name="check" size={14} color={c.card} />
+                      </StarShape>
+                    ) : (
+                      <StarNumber value={i + 1} />
+                    )}
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={[styles.itemTitle, { color: c.foreground }]}>
+                        {ch.title}
+                      </Text>
+                      <Text style={[styles.chapterCaption, { color: c.mutedForeground }]}>
+                        {ch.caption}
+                      </Text>
+                    </View>
+                    <Text style={[styles.chapterCount, { color: c.mutedForeground }]}>
+                      {ch.done}/{ch.items.length}
+                    </Text>
+                    <Feather
+                      name={active ? 'chevron-down' : 'chevron-right'}
+                      size={16}
+                      color={c.mutedForeground}
+                    />
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {/* Checklist for the selected chapter */}
+            <SectionTitle
+              title={chapter ? chapter.title : 'Your checklist'}
               subtitle="Ordered by priority. Tap to mark complete."
             />
             <View style={{ gap: 10 }}>
-              {items.map((item) => {
+              {chapter?.items.map((item) => {
                 const checked = !!readiness[item.id];
                 return (
                   <Pressable
@@ -398,6 +552,26 @@ const styles = StyleSheet.create({
   },
   badges: { flexDirection: 'row', gap: 6 },
   itemTitle: { fontFamily: fonts.bodySemi, fontSize: 15.5 },
+  nextCard: { gap: 10 },
+  nextTitle: { fontFamily: fonts.display, fontSize: 20, lineHeight: 28 },
+  nextBtn: {
+    marginTop: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 13,
+  },
+  nextBtnText: { fontFamily: fonts.bodySemi, fontSize: 14.5 },
+  chapter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderWidth: 1,
+  },
+  chapterCaption: { fontFamily: fonts.body, fontSize: 12.5 },
+  chapterCount: { fontFamily: fonts.bodySemi, fontSize: 13 },
   itemDesc: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
   complete: { padding: 22, alignItems: 'center', gap: 8 },
