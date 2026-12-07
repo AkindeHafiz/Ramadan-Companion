@@ -11,22 +11,37 @@ import { useAuth } from '@clerk/expo';
 import { Redirect } from 'expo-router';
 import { useEffect } from 'react';
 import { setAuthTokenGetter } from '@workspace/api-client-react';
+import { itemsForGender } from '@/constants/data';
+import { useApp } from '@/context/AppContext';
+import { useReminderSync } from '@/lib/reminders';
+
+/** Keeps scheduled reminders in sync whichever tab opens first */
+function ReminderSync() {
+  const { loaded, gender, readiness, reminders } = useApp();
+  const next = gender
+    ? itemsForGender(gender)
+        .filter((i) => !readiness[i.id])
+        .sort((a, b) => a.priority - b.priority)[0]?.title ?? null
+    : null;
+  useReminderSync(reminders, next, loaded);
+  return null;
+}
 
 // iOS 26: native tabs with liquid glass.
 function NativeTabLayout() {
   return (
     <NativeTabs>
-      <NativeTabs.Trigger name="home">
-        <NativeTabs.Trigger.Icon
-          sf={{ default: 'building.columns', selected: 'building.columns.fill' }}
-        />
-        <NativeTabs.Trigger.Label>Readiness</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="improve">
         <NativeTabs.Trigger.Icon
           sf={{ default: 'moon.stars', selected: 'moon.stars.fill' }}
         />
-        <NativeTabs.Trigger.Label>Self-Improvement</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="home">
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'building.columns', selected: 'building.columns.fill' }}
+        />
+        <NativeTabs.Trigger.Label>Ramadan</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -71,19 +86,19 @@ function ClassicTabLayout() {
       }}
     >
       <Tabs.Screen
-        name="home"
+        name="improve"
         options={{
-          title: 'Readiness',
-          tabBarIcon: ({ color, focused }) =>
-            <ArchIcon size={24} color={color as string} filled={focused} />,
+          title: 'Today',
+          tabBarIcon: ({ color }) =>
+            <LanternIcon size={24} color={color as string} />,
         }}
       />
       <Tabs.Screen
-        name="improve"
+        name="home"
         options={{
-          title: 'Self-Improvement',
-          tabBarIcon: ({ color }) =>
-            <LanternIcon size={24} color={color as string} />,
+          title: 'Ramadan',
+          tabBarIcon: ({ color, focused }) =>
+            <ArchIcon size={24} color={color as string} filled={focused} />,
         }}
       />
     </Tabs>
@@ -98,8 +113,10 @@ export default function TabLayout() {
   }, [getToken]);
 
   if (!isSignedIn) return <Redirect href="/sign-in" />;
-  if (isLiquidGlassAvailable()) {
-    return <NativeTabLayout />;
-  }
-  return <ClassicTabLayout />;
+  return (
+    <>
+      <ReminderSync />
+      {isLiquidGlassAvailable() ? <NativeTabLayout /> : <ClassicTabLayout />}
+    </>
+  );
 }

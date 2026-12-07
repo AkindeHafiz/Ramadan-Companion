@@ -280,6 +280,10 @@ export interface Deed {
   id: string;
   text: string;
   link?: LinkRef;
+  /** Only counted during Ramadan (e.g. taraweeh) */
+  ramadanOnly?: boolean;
+  /** Only counted outside Ramadan (its year-round counterpart) */
+  outsideRamadanOnly?: boolean;
 }
 
 export const DAILY_DEEDS: Deed[] = [
@@ -343,7 +347,12 @@ export const DAILY_DEEDS: Deed[] = [
     text: 'Recited the evening Adhkaar',
     link: LINKS.hisnulMuslim,
   },
-  { id: 'taraweeh', text: "Prayed Taraweeh in Jama'ah" },
+  { id: 'taraweeh', text: "Prayed Taraweeh in Jama'ah", ramadanOnly: true },
+  {
+    id: 'qiyam',
+    text: "Prayed Qiyam al-Layl or Witr before sleeping",
+    outsideRamadanOnly: true,
+  },
   { id: 'wudu', text: 'Made Wudu before going to sleep' },
   {
     id: 'sleep-dua',
@@ -358,6 +367,11 @@ export const DAILY_DEEDS: Deed[] = [
   { id: 'jannah', text: 'Asked Allah for Jannah and refuge from Jahannam' },
   { id: 'no-ill', text: 'Slept without ill feelings towards anyone' },
 ];
+
+/** The daily deeds that apply on a given day, depending on whether it is Ramadan */
+export function dailyDeedsFor(ramadan: boolean): Deed[] {
+  return DAILY_DEEDS.filter((d) => (ramadan ? !d.outsideRamadanOnly : !d.ramadanOnly));
+}
 
 export const FRIDAY_DEEDS: Deed[] = [
   { id: 'kahf', text: 'Read Surah Kahf', link: LINKS.quran },

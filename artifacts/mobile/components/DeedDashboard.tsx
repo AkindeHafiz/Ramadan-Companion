@@ -3,14 +3,15 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Card, haptic } from '@/components/ui';
-import { DAILY_DEEDS, FRIDAY_DEEDS } from '@/constants/data';
+import { dailyDeedsFor, FRIDAY_DEEDS } from '@/constants/data';
 import { fonts } from '@/constants/fonts';
 import { dayKey, useApp } from '@/context/AppContext';
-import { ramadanInfo } from '@/lib/ramadan';
+import { isRamadanDay, ramadanInfo } from '@/lib/ramadan';
 import { LAST_TEN_FROM } from '@/constants/data';
 import { useColors } from '@/hooks/useColors';
 
-const DAILY_IDS = DAILY_DEEDS.map((d) => d.id);
+const RAMADAN_IDS = dailyDeedsFor(true).map((d) => d.id);
+const EVERYDAY_IDS = dailyDeedsFor(false).map((d) => d.id);
 const FRIDAY_IDS = FRIDAY_DEEDS.map((d) => d.id);
 const MIN_DAYS = 7;
 const BAR_MAX = 120;
@@ -38,7 +39,7 @@ function statFor(
   customIds: string[],
 ): DayStat {
   const date = parseKey(key);
-  const daily = [...DAILY_IDS, ...customIds];
+  const daily = [...(isRamadanDay(key) ? RAMADAN_IDS : EVERYDAY_IDS), ...customIds];
   const ids = date.getDay() === 5 ? [...daily, ...FRIDAY_IDS] : daily;
   const done = ids.filter((id) => record?.[id]).length;
   return {

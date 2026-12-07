@@ -17,6 +17,7 @@ import { useRouter } from 'expo-router';
 
 import { DeedDashboard } from '@/components/DeedDashboard';
 import { FastingLog } from '@/components/FastingLog';
+import { FastingVerse } from '@/components/FastingVerse';
 import { CrescentIcon, StarShape } from '@/components/Ornaments';
 import { QuranTracker } from '@/components/QuranTracker';
 import { RamadanSummary } from '@/components/RamadanSummary';
@@ -33,7 +34,7 @@ import {
   haptic,
 } from '@/components/ui';
 import {
-  DAILY_DEEDS,
+  dailyDeedsFor,
   FRIDAY_DEEDS,
   LAST_TEN_FROM,
   QUICK_RESOURCES,
@@ -41,7 +42,7 @@ import {
 } from '@/constants/data';
 import { useApp } from '@/context/AppContext';
 import { useColors } from '@/hooks/useColors';
-import { ramadanInfo, shortDate } from '@/lib/ramadan';
+import { ramadanInfo, seasonMode, shortDate } from '@/lib/ramadan';
 
 export default function ImproveScreen() {
   const c = useColors();
@@ -52,8 +53,10 @@ export default function ImproveScreen() {
   const { deeds, toggleDeed, resetDeeds, customDeeds, addCustomDeed, removeCustomDeed, todayKey } =
     useApp();
   const ramadan = useMemo(() => ramadanInfo(todayKey), [todayKey]);
+  const mode = seasonMode(ramadan);
+  const DAILY = useMemo(() => dailyDeedsFor(mode === 'ramadan'), [mode]);
   const isFriday = new Date().getDay() === 5;
-  const ALL_DEEDS = [...DAILY_DEEDS, ...customDeeds, ...(isFriday ? FRIDAY_DEEDS : [])];
+  const ALL_DEEDS = [...DAILY, ...customDeeds, ...(isFriday ? FRIDAY_DEEDS : [])];
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
 
   const done = ALL_DEEDS.filter((d) => deeds[d.id]).length;
@@ -118,10 +121,12 @@ export default function ImproveScreen() {
       >
         <ScreenHeader
           arabic="مُحَاسَبَةُ النَّفْس"
-          eyebrow="DAILY MUHASABAH"
-          title="Self-Improvement"
-          lead="Reflect on your day and tick off each deed you completed."
+          eyebrow={mode === 'ramadan' ? `RAMADAN · DAY ${ramadan.phase === 'during' ? ramadan.day : ''}` : 'DAILY PRACTICE'}
+          title="Today"
+          lead="Worship, Qur'an, prayer and fasting, one day at a time, all year round."
         />
+
+        <FastingVerse />
 
         <RamadanBanner info={ramadan} />
 
@@ -145,10 +150,10 @@ export default function ImproveScreen() {
         </View>
 
         <SectionTitle
-          title="Daily Required Activities"
-          subtitle={`${DAILY_DEEDS.filter((d) => deeds[d.id]).length} of ${DAILY_DEEDS.length} today`}
+          title="Daily Worship Habits"
+          subtitle={`${DAILY.filter((d) => deeds[d.id]).length} of ${DAILY.length} today`}
         />
-        <DeedList list={DAILY_DEEDS} deeds={deeds} onToggle={toggleDeed} />
+        <DeedList list={DAILY} deeds={deeds} onToggle={toggleDeed} />
 
         <SectionTitle
           title="My Own Deeds"
@@ -169,8 +174,12 @@ export default function ImproveScreen() {
         <DeedList list={FRIDAY_DEEDS} deeds={deeds} onToggle={toggleDeed} />
 
         <SectionTitle
-          title="Fasting Log"
-          subtitle="Mark each day's fast. Missed and excused days count towards make-up fasts."
+          title="Fasting"
+          subtitle={
+            mode === 'ramadan'
+              ? "Mark each day's fast. Missed and excused days count towards make-up fasts."
+              : 'Log voluntary and make-up fasts, and look back on last Ramadan.'
+          }
         />
         <FastingLog />
 
@@ -183,7 +192,7 @@ export default function ImproveScreen() {
         />
         <DeedDashboard />
 
-        <SectionTitle title="Ramadan Summary" />
+        <SectionTitle title={mode === 'ramadan' ? 'Ramadan Summary' : 'Last Ramadan'} />
         <RamadanSummary />
 
         <SectionTitle title="Quick Resources" />
@@ -275,14 +284,21 @@ function DeedList({
 
 function RamadanBanner({ info }: { info: ReturnType<typeof ramadanInfo> }) {
   const c = useColors();
+  const mode = seasonMode(info);
   const during = info.phase === 'during';
   const lastTen = during && info.day >= LAST_TEN_FROM;
-  const title = during ? `Day ${info.day} of 30` : `${info.daysUntil} days until Ramadan`;
+  const title = during
+    ? `Day ${info.day} of 30`
+    : mode === 'preparing'
+      ? `${info.daysUntil} days until Ramadan`
+      : 'Everyday practice';
   const caption = during
     ? lastTen
       ? 'The last ten nights. Seek Laylat al-Qadr in the odd nights.'
       : `${LAST_TEN_FROM - info.day} days until the last ten nights.`
-    : `Expected to begin around ${shortDate(info.next.start)}. Build the habits now.`;
+    : mode === 'preparing'
+      ? `Expected to begin around ${shortDate(info.next.start)}. Build the habits now.`
+      : `Small deeds done consistently. Next Ramadan is expected around ${shortDate(info.next.start)} ${info.next.start.getFullYear()}.`;
   return (
     <Card
       style={[
@@ -291,7 +307,11 @@ function RamadanBanner({ info }: { info: ReturnType<typeof ramadanInfo> }) {
       ]}
     >
       <StarShape size={40} fill={c.secondary} stroke={c.border} strokeWidth={1}>
-        <CrescentIcon size={18} color={c.primary} />
+        {mode === 'everyday' ? (
+          <Feather name="sun" size={17} color={c.primary} />
+        ) : (
+          <CrescentIcon size={18} color={c.primary} />
+        )}
       </StarShape>
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={[styles.bannerTitle, { color: c.foreground }]}>{title}</Text>

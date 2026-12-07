@@ -60,3 +60,24 @@ const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'O
 export const shortDate = (d: Date) => `${d.getDate()} ${MONTH[d.getMonth()]}`;
 export const seasonRange = (s: RamadanSeason) =>
   `${shortDate(s.start)} to ${shortDate(s.end)} ${s.end.getFullYear()}`;
+
+/** How close Ramadan is, within which the app leans into preparation */
+export const PREPARE_WINDOW_DAYS = 60;
+
+/**
+ * The app's focus for a given day:
+ * - `ramadan`: during the month
+ * - `preparing`: Ramadan is within PREPARE_WINDOW_DAYS
+ * - `everyday`: the rest of the year, focused on ongoing practice
+ */
+export type SeasonMode = 'ramadan' | 'preparing' | 'everyday';
+
+export function seasonMode(info: RamadanInfo): SeasonMode {
+  if (info.phase === 'during') return 'ramadan';
+  return info.daysUntil <= PREPARE_WINDOW_DAYS ? 'preparing' : 'everyday';
+}
+
+/** True when the given day falls inside any known Ramadan */
+export function isRamadanDay(key: string): boolean {
+  return ramadanInfo(key).phase === 'during';
+}

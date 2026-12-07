@@ -18,7 +18,7 @@ export default function WelcomeScreen() {
   const compact = width < 380;
   const styles = createStyles(colors, compact);
 
-  if (isSignedIn) return <Redirect href="/(tabs)/home" />;
+  if (isSignedIn) return <Redirect href="/(tabs)/improve" />;
 
   return (
     <View style={[styles.screen, { paddingTop: topInset + 16, paddingBottom: bottomInset + 18 }]}>
@@ -54,7 +54,7 @@ export default function WelcomeScreen() {
           <Text style={styles.kicker}>A GENTLER WAY TO GET READY</Text>
           <Text style={styles.title}>Make room{'\n'}for what matters.</Text>
           <Text style={styles.description}>
-            A thoughtful companion for the days ahead — and every small act of devotion along the way.
+            Prepare for Ramadan, then keep daily worship, Qur’an and fasting close all year round.
           </Text>
         </View>
       </View>

@@ -38,7 +38,7 @@ export default function SignInScreen() {
           setMessage('Your account needs one more step. Please continue in the app.');
           return;
         }
-        router.replace(decorateUrl('/(tabs)/home') as Href);
+        router.replace(decorateUrl('/(tabs)/improve') as Href);
       },
     });
   };

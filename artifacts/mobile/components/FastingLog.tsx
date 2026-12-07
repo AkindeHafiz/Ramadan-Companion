@@ -7,7 +7,7 @@ import { LAST_TEN_FROM, type FastStatus } from '@/constants/data';
 import { fonts } from '@/constants/fonts';
 import { useApp } from '@/context/AppContext';
 import { useColors } from '@/hooks/useColors';
-import { focusSeason, ramadanInfo, seasonRange } from '@/lib/ramadan';
+import { focusSeason, isRamadanDay, ramadanInfo, seasonRange } from '@/lib/ramadan';
 
 const NEXT: Record<'none' | FastStatus, FastStatus | null> = {
   none: 'fasted',
@@ -41,6 +41,13 @@ export function FastingLog() {
 
   const kept = season ? season.keys.filter((k) => fastLog[k] === 'fasted').length : 0;
   const todayStatus = fastLog[todayKey];
+  const weekday = new Date().getDay();
+  const sunnahDay = weekday === 1 || weekday === 4;
+  const year = todayKey.slice(0, 4);
+  const voluntaryThisYear = Object.entries(fastLog).filter(
+    ([k, s]) => s === 'fasted' && k.startsWith(year) && !isRamadanDay(k),
+  ).length;
+  const fastedToday = todayStatus === 'fasted';
 
   return (
     <View style={{ gap: 12 }}>
@@ -76,7 +83,48 @@ export function FastingLog() {
             })}
           </View>
         </Card>
-      ) : null}
+      ) : (
+        <Card style={{ gap: 12 }}>
+          <View style={styles.head}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[styles.title, { color: c.foreground }]}>Voluntary fasting</Text>
+              <Text style={[styles.caption, { color: c.mutedForeground }]}>
+                {sunnahDay
+                  ? `It's ${weekday === 1 ? 'Monday' : 'Thursday'}, a day the Prophet (PBUH) liked to fast.`
+                  : 'Mondays and Thursdays are sunnah days to fast.'}
+              </Text>
+            </View>
+            <Text style={[styles.kept, { color: c.successForeground }]}>
+              {voluntaryThisYear} in {year}
+            </Text>
+          </View>
+          <Pressable
+            testID="fast-today-voluntary"
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: fastedToday }}
+            onPress={() => {
+              haptic(fastedToday ? 'light' : 'success');
+              setFast(todayKey, fastedToday ? null : 'fasted');
+            }}
+            style={({ pressed }) => [
+              styles.choice,
+              {
+                flexDirection: 'row',
+                justifyContent: 'center',
+                gap: 8,
+                backgroundColor: fastedToday ? c.success : c.card,
+                borderColor: fastedToday ? c.success : c.border,
+                opacity: pressed ? 0.8 : 1,
+              },
+            ]}
+          >
+            <Feather name={fastedToday ? 'check' : 'sunrise'} size={15} color={fastedToday ? c.card : c.foreground} />
+            <Text style={[styles.choiceText, { color: fastedToday ? c.card : c.foreground }]}>
+              {fastedToday ? 'Fasting today' : "I'm fasting today"}
+            </Text>
+          </Pressable>
+        </Card>
+      )}
 
       {season ? (
         <Card style={{ gap: 12 }}>

@@ -49,8 +49,7 @@ import {
 } from "@/constants/data";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
-import { ramadanInfo, shortDate } from "@/lib/ramadan";
-import { useReminderSync } from "@/lib/reminders";
+import { ramadanInfo, seasonMode, shortDate } from "@/lib/ramadan";
 
 function confirm(title: string, message: string, onOk: () => void) {
   if (Platform.OS === "web") {
@@ -80,7 +79,6 @@ export default function ReadinessScreen() {
     toggleReadiness,
     resetReadiness,
     notes,
-    reminders,
     todayKey,
   } = useApp();
   const makeups = useMakeups();
@@ -134,6 +132,7 @@ export default function ReadinessScreen() {
 
   // Countdown and the weekly pace needed to finish in time
   const ramadan = useMemo(() => ramadanInfo(todayKey), [todayKey]);
+  const mode = seasonMode(ramadan);
   const remaining = items.length - checkedCount;
   const countdown =
     ramadan.phase === "during"
@@ -142,7 +141,9 @@ export default function ReadinessScreen() {
           big: `${ramadan.daysUntil} day${ramadan.daysUntil === 1 ? "" : "s"}`,
           small: `until Ramadan, around ${shortDate(ramadan.next.start)}`,
           pace:
-            remaining > 0
+            mode === "everyday"
+              ? "No rush. Work through these steps whenever suits you."
+              : remaining > 0
               ? `${Math.ceil(remaining / Math.max(1, ramadan.daysUntil / 7))} step${
                   Math.ceil(remaining / Math.max(1, ramadan.daysUntil / 7)) ===
                   1
@@ -151,8 +152,6 @@ export default function ReadinessScreen() {
                 } a week keeps you on track.`
               : null,
         };
-
-  useReminderSync(reminders, unchecked[0]?.title ?? null, loaded);
 
   /** Toggle a step and celebrate when it completes its chapter */
   const toggleStep = (id: string) => {
@@ -198,29 +197,16 @@ export default function ReadinessScreen() {
         <ScreenHeader
           arabic="رَفِيقُ رَمَضَان"
           eyebrow="RAMADAN COMPANION"
-          title="Readiness Checker"
-          lead="Prepare your heart, home and schedule before the blessed month arrives."
+          title="Ramadan Readiness"
+          lead={
+            mode === "ramadan"
+              ? "The month is here. Revisit your plan and keep the steps that still help."
+              : mode === "preparing"
+                ? "Ramadan is close. Prepare your heart, home and schedule before it arrives."
+                : "Plan ahead at your own pace. Your daily practice lives in the Today tab."
+          }
         />
 
-        <Card style={[styles.verseCard, { borderLeftColor: c.accent }]}>
-          <Text style={[styles.verseLabel, { color: c.accentForeground }]}>
-            A VERSE ABOUT FASTING
-          </Text>
-          <Text
-            style={[styles.verseArabic, { color: c.foreground }]}
-            accessibilityLabel="Qur'an, Surah Al-Baqarah, verse 183"
-          >
-            يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ
-            عَلَى الَّذِينَ مِنْ قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ
-          </Text>
-          <Text style={[styles.verseTranslation, { color: c.foreground }]}>
-            “O you who have believed, decreed upon you is fasting as it was decreed
-            upon those before you that you may become righteous.”
-          </Text>
-          <Text style={[styles.verseSource, { color: c.mutedForeground }]}>
-            Qur’an 2:183 · Saheeh International
-          </Text>
-        </Card>
 
         {!gender ? (
           <GenderSelect
@@ -881,21 +867,6 @@ const styles = StyleSheet.create({
   countBig: { fontFamily: fonts.display, fontSize: 18, lineHeight: 26 },
   countSmall: { fontFamily: fonts.body, fontSize: 13.5 },
   countPace: { fontFamily: fonts.bodyMedium, fontSize: 12.5, marginTop: 2 },
-  verseCard: {
-    marginTop: 18,
-    padding: 18,
-    gap: 10,
-    borderLeftWidth: 3,
-  },
-  verseLabel: { fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 1.3 },
-  verseArabic: {
-    fontFamily: fonts.arabic,
-    fontSize: 20,
-    lineHeight: 36,
-    textAlign: 'right',
-  },
-  verseTranslation: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19 },
-  verseSource: { fontFamily: fonts.bodySemi, fontSize: 11.5 },
   celebrate: {
     marginTop: 12,
     padding: 16,
