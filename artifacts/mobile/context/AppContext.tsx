@@ -41,6 +41,8 @@ interface PersistedState {
   notes: Record<string, ProgressNote>;
   /** Completed deeds per calendar day (dayKey -> deed id -> done) */
   deedHistory: Record<string, Record<string, boolean>>;
+  /** Days when the user made a progress change in the app */
+  usageDays: Record<string, boolean>;
   /** Fasting log per calendar day */
   fastLog: Record<string, FastStatus>;
   /** Make-up fasts already repaid */
@@ -96,6 +98,7 @@ const EMPTY: PersistedState = {
   readiness: {},
   notes: {},
   deedHistory: {},
+  usageDays: {},
   fastLog: {},
   makeupsDone: 0,
   quranJuz: {},
@@ -109,6 +112,39 @@ const BACKUP_APP = 'ramadan-companion';
 function sanitize(raw: Partial<PersistedState>): PersistedState {
   const obj = <T,>(v: unknown, fallback: T): T =>
     v && typeof v === 'object' && !Array.isArray(v) ? (v as T) : fallback;
+  const isValidDayKey = (value: unknown): value is string => {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(year!, month! - 1, day!);
+    return date.getFullYear() === year && date.getMonth() === month! - 1 && date.getDate() === day;
+  };
+  const deedHistory = obj(raw.deedHistory, {});
+  const fastLog = obj(raw.fastLog, {});
+  const historicalUsageDays = [
+    ...Object.entries(deedHistory)
+      .filter(
+        ([key, day]) =>
+          isValidDayKey(key) &&
+          day &&
+          typeof day === 'object' &&
+          Object.values(day).some(Boolean),
+      )
+      .map(([key]) => key),
+    ...Object.entries(fastLog)
+      .filter(([key, status]) => isValidDayKey(key) && Boolean(status))
+      .map(([key]) => key),
+  ];
+  const savedUsageDays = obj(raw.usageDays, {});
+  const usageDays: Record<string, boolean> = {};
+  for (const key of historicalUsageDays) usageDays[key] = true;
+  for (const [key, active] of Object.entries(savedUsageDays)) {
+    if (isValidDayKey(key) && active === true) usageDays[key] = true;
+  }
+  if (Array.isArray(raw.usageDays)) {
+    for (const key of raw.usageDays) {
+      if (isValidDayKey(key)) usageDays[key] = true;
+    }
+  }
   const storedReminders = raw.reminders as Partial<ReminderSettings> | undefined;
   const frequency =
     storedReminders?.frequency === 'off' ||
@@ -135,8 +171,9 @@ function sanitize(raw: Partial<PersistedState>): PersistedState {
     gender: raw.gender === 'male' || raw.gender === 'female' ? raw.gender : null,
     readiness: obj(raw.readiness, {}),
     notes: obj(raw.notes, {}),
-    deedHistory: obj(raw.deedHistory, {}),
-    fastLog: obj(raw.fastLog, {}),
+    deedHistory,
+    usageDays,
+    fastLog,
     makeupsDone: typeof raw.makeupsDone === 'number' ? Math.max(0, raw.makeupsDone) : 0,
     quranJuz: obj(raw.quranJuz, {}),
     khatms: typeof raw.khatms === 'number' ? Math.max(0, raw.khatms) : 0,
@@ -373,7 +410,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (activeAccountRef.current !== accountId) return;
       setState((prev) => {
         if (activeAccountRef.current !== accountId) return prev;
-        const next = fn(prev);
+        const changed = fn(prev);
+        const next = changed.usageDays[todayKey]
+          ? changed
+          : { ...changed, usageDays: { ...changed.usageDays, [todayKey]: true } };
         if (accountId && !cloudReadyRef.current) {
           pendingOfflineEditsRef.current = true;
         }
@@ -384,7 +424,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
     },
-    [accountId],
+    [accountId, todayKey],
   );
 
   // Keep a local cache for quick/offline access and debounce cloud writes.

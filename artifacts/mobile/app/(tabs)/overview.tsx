@@ -17,6 +17,7 @@ import { fonts } from '@/constants/fonts';
 import { useApp } from '@/context/AppContext';
 import { useColors } from '@/hooks/useColors';
 import { ramadanInfo, seasonMode, shortDate } from '@/lib/ramadan';
+import { UsageStreakCard } from '@/components/UsageStreakCard';
 
 type Destination = {
   href: Href;
@@ -177,6 +178,8 @@ export default function OverviewScreen() {
             <ProgressBar percent={deedsPercent} color={c.onHero} track={c.card} />
           </View>
         </Card>
+
+        <UsageStreakCard />
 
         <View style={styles.snapshotRow}>
           <Card style={styles.snapshotCard}>

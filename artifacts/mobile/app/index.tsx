@@ -27,7 +27,7 @@ export default function WelcomeScreen() {
     <View style={[styles.screen, { paddingTop: topInset + 16, paddingBottom: bottomInset + 18 }]}>
       <View style={styles.topBar}>
         <View style={styles.brandLockup}>
-          <BrandMark size={34} />
+          <BrandMark size={44} />
           <View style={styles.brandCopy}>
             <Text numberOfLines={1} style={[styles.brandName, compact && styles.brandNameCompact]}>
               RAMADAN COMPANION

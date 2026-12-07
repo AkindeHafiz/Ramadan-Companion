@@ -18,6 +18,7 @@ import { FastingLog } from '@/components/FastingLog';
 import { ChangeVerse } from '@/components/FastingVerse';
 import { CrescentIcon, StarShape } from '@/components/Ornaments';
 import { QuranTracker } from '@/components/QuranTracker';
+import { UsageStreakCard } from '@/components/UsageStreakCard';
 import {
   Backdrop,
   Card,
@@ -40,6 +41,67 @@ import {
 import { useApp } from '@/context/AppContext';
 import { useColors } from '@/hooks/useColors';
 import { ramadanInfo, seasonMode, shortDate } from '@/lib/ramadan';
+
+type ActivityGroup = {
+  id: string;
+  title: string;
+  caption: string;
+  icon: React.ComponentProps<typeof Feather>['name'];
+  source: 'daily' | 'friday' | 'custom';
+  deedIds?: string[];
+  showFastingLog?: boolean;
+  showQuranTracker?: boolean;
+};
+
+const ACTIVITY_GROUPS: ActivityGroup[] = [
+  {
+    id: 'worship',
+    title: 'Prayer & remembrance',
+    caption: 'Prayer, dhikr and daily worship',
+    icon: 'sun',
+    source: 'daily',
+    deedIds: [
+      'fajr', 'morning-adhkaar', 'salat', 'sunnah-12', 'rare-sunnah',
+      'salawaat', 'tawbah', 'evening-adhkaar', 'taraweeh', 'qiyam',
+      'wudu', 'sleep-dua', 'jannah',
+    ],
+  },
+  {
+    id: 'quran',
+    title: 'Qur’an & learning',
+    caption: 'Read, reflect and build knowledge',
+    icon: 'book-open',
+    source: 'daily',
+    deedIds: ['juz', 'memorize', 'tafsir', 'hadith', 'lecture', 'mulk'],
+    showQuranTracker: true,
+  },
+  {
+    id: 'character',
+    title: 'Character & kindness',
+    caption: 'Care for people and the world around you',
+    icon: 'heart',
+    source: 'daily',
+    deedIds: [
+      'dua-parents', 'good-deed', 'kinship', 'no-argue', 'charity',
+      'environment', 'dua-muslims', 'no-ill',
+    ],
+  },
+  {
+    id: 'fasting-friday',
+    title: 'Fasting & Friday practice',
+    caption: 'Fasting log and Jumu’ah activities',
+    icon: 'calendar',
+    source: 'friday',
+    showFastingLog: true,
+  },
+  {
+    id: 'custom',
+    title: 'My own habits',
+    caption: 'Add personal intentions to your daily list',
+    icon: 'plus-circle',
+    source: 'custom',
+  },
+];
 
 export default function ImproveScreen() {
   const c = useColors();
@@ -64,6 +126,8 @@ export default function ImproveScreen() {
   const done = ALL_DEEDS.filter((d) => visibleDeeds[d.id]).length;
   const total = ALL_DEEDS.length;
   const percent = Math.round((done / total) * 100);
+  const [activeGroupId, setActiveGroupId] = useState('worship');
+  const [customDraft, setCustomDraft] = useState('');
 
   const onReset = () => {
     const run = () => {
@@ -111,6 +175,60 @@ export default function ImproveScreen() {
     },
   ];
 
+  const getGroupDeeds = (group: ActivityGroup) => {
+    if (group.source === 'custom') return customDeeds;
+    if (group.source === 'friday') return FRIDAY_DEEDS;
+    const ids = new Set(group.deedIds ?? []);
+    return DAILY.filter((deed) => ids.has(deed.id));
+  };
+
+  const renderGroup = (group: ActivityGroup) => {
+    const list = getGroupDeeds(group);
+    const isCustom = group.source === 'custom';
+    return (
+      <View key={group.id}>
+        <SectionTitle title={group.title} subtitle={group.caption} />
+        {list.length || isCustom ? (
+          isCustom ? (
+            <CustomDeeds
+              list={list}
+              deeds={visibleDeeds}
+              text={customDraft}
+              onTextChange={setCustomDraft}
+              onToggle={toggleDeed}
+              onAdd={addCustomDeed}
+              onRemove={removeCustomDeed}
+            />
+          ) : (
+            <DeedList list={list} deeds={visibleDeeds} onToggle={toggleDeed} />
+          )
+        ) : null}
+        {group.showFastingLog ? (
+          <>
+            <SectionTitle
+              title="Fasting log"
+              subtitle={
+                mode === 'ramadan'
+                  ? "Mark each day's fast. Missed and excused days count towards make-up fasts."
+                  : 'Log voluntary and make-up fasts, and look back on last Ramadan.'
+              }
+            />
+            <FastingLog />
+          </>
+        ) : null}
+        {group.showQuranTracker ? (
+          <>
+            <SectionTitle
+              title="Qur’an reading progress"
+              subtitle="Work towards a full reading of the Qur’an."
+            />
+            <QuranTracker />
+          </>
+        ) : null}
+      </View>
+    );
+  };
+
   return (
     <Backdrop>
       <ScrollView
@@ -131,6 +249,7 @@ export default function ImproveScreen() {
         <ChangeVerse />
 
         <RamadanBanner info={ramadan} />
+        <UsageStreakCard />
 
         <View style={styles.stats}>
           {stats.map((s) => (
@@ -152,41 +271,101 @@ export default function ImproveScreen() {
         </View>
 
         <SectionTitle
-          title="Daily Worship Habits"
-          subtitle={`${DAILY.filter((d) => visibleDeeds[d.id]).length} of ${DAILY.length} today`}
+          title="Your daily practice"
+          subtitle="Choose a focus to see its activities, or browse them all."
         />
-        <DeedList list={DAILY} deeds={visibleDeeds} onToggle={toggleDeed} />
-
-        <SectionTitle
-          title="My Own Deeds"
-          subtitle="Add habits of your own. They count towards your daily progress."
-        />
-        <CustomDeeds
-          list={customDeeds}
-          deeds={visibleDeeds}
-          onToggle={toggleDeed}
-          onAdd={addCustomDeed}
-          onRemove={removeCustomDeed}
-        />
-
-        <SectionTitle
-          title="Friday-Specific Tasks"
-          subtitle={isFriday ? "It's Jumu'ah today" : 'For Fridays'}
-        />
-        <DeedList list={FRIDAY_DEEDS} deeds={visibleDeeds} onToggle={toggleDeed} />
-
-        <SectionTitle
-          title="Fasting"
-          subtitle={
-            mode === 'ramadan'
-              ? "Mark each day's fast. Missed and excused days count towards make-up fasts."
-              : 'Log voluntary and make-up fasts, and look back on last Ramadan.'
-          }
-        />
-        <FastingLog />
-
-        <SectionTitle title="Qur'an Progress" subtitle="Work towards a full reading of the Qur'an." />
-        <QuranTracker />
+        <View style={{ gap: 10 }}>
+          {ACTIVITY_GROUPS.map((group) => {
+            const list = getGroupDeeds(group);
+            const groupDone = list.filter((deed) => visibleDeeds[deed.id]).length;
+            const active = activeGroupId === group.id;
+            const complete = list.length > 0 && groupDone === list.length;
+            return (
+              <Pressable
+                key={group.id}
+                testID={`activity-group-${group.id}`}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                onPress={() => {
+                  haptic();
+                  setActiveGroupId(group.id);
+                }}
+                style={({ pressed }) => [
+                  styles.group,
+                  {
+                    backgroundColor: active ? c.secondary : c.card,
+                    borderColor: active ? c.primary : c.border,
+                    borderRadius: c.radius,
+                    opacity: pressed ? 0.9 : 1,
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.groupIcon,
+                    {
+                      backgroundColor: complete ? c.successSoft : active ? c.secondaryForeground : c.muted,
+                    },
+                  ]}
+                >
+                  <Feather
+                    name={complete ? 'check' : group.icon}
+                    size={16}
+                    color={complete ? c.successForeground : active ? c.card : c.mutedForeground}
+                  />
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[styles.groupTitle, { color: c.foreground }]}>{group.title}</Text>
+                  <Text style={[styles.groupCaption, { color: c.mutedForeground }]}>{group.caption}</Text>
+                </View>
+                <Text style={[styles.groupCount, { color: c.mutedForeground }]}>
+                  {groupDone}/{list.length}
+                </Text>
+                <Feather
+                  name={active ? 'chevron-down' : 'chevron-right'}
+                  size={16}
+                  color={c.mutedForeground}
+                />
+              </Pressable>
+            );
+          })}
+          <Pressable
+            testID="activity-group-all"
+            accessibilityRole="button"
+            accessibilityState={{ selected: activeGroupId === 'all' }}
+            onPress={() => {
+              haptic();
+              setActiveGroupId('all');
+            }}
+            style={({ pressed }) => [
+              styles.group,
+              {
+                backgroundColor: activeGroupId === 'all' ? c.secondary : c.card,
+                borderColor: activeGroupId === 'all' ? c.primary : c.border,
+                borderRadius: c.radius,
+                opacity: pressed ? 0.9 : 1,
+              },
+            ]}
+          >
+            <View style={[styles.groupIcon, { backgroundColor: c.accentSoft }]}>
+              <Feather name="list" size={16} color={c.accentForeground} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[styles.groupTitle, { color: c.foreground }]}>All activities</Text>
+              <Text style={[styles.groupCaption, { color: c.mutedForeground }]}>Every focus area in one view</Text>
+            </View>
+            <Feather
+              name={activeGroupId === 'all' ? 'chevron-down' : 'chevron-right'}
+              size={16}
+              color={c.mutedForeground}
+            />
+          </Pressable>
+        </View>
+        <View style={{ gap: 4 }}>
+          {activeGroupId === 'all'
+            ? ACTIVITY_GROUPS.map(renderGroup)
+            : renderGroup(ACTIVITY_GROUPS.find((group) => group.id === activeGroupId) ?? ACTIVITY_GROUPS[0]!)}
+        </View>
 
         <SectionTitle title="Quick Resources" />
         <QuickResources items={QUICK_RESOURCES} />
@@ -314,24 +493,27 @@ function RamadanBanner({ info }: { info: ReturnType<typeof ramadanInfo> }) {
 function CustomDeeds({
   list,
   deeds,
+  text,
+  onTextChange,
   onToggle,
   onAdd,
   onRemove,
 }: {
   list: Deed[];
   deeds: Record<string, boolean>;
+  text: string;
+  onTextChange: (text: string) => void;
   onToggle: (id: string) => void;
   onAdd: (text: string) => void;
   onRemove: (id: string) => void;
 }) {
   const c = useColors();
-  const [text, setText] = useState('');
   const submit = () => {
     const t = text.trim();
     if (!t) return;
     haptic('success');
     onAdd(t);
-    setText('');
+    onTextChange('');
   };
   const remove = (d: Deed) => {
     const run = () => {
@@ -406,7 +588,7 @@ function CustomDeeds({
         <TextInput
           testID="custom-deed-input"
           value={text}
-          onChangeText={setText}
+          onChangeText={onTextChange}
           onSubmitEditing={submit}
           returnKeyType="done"
           placeholder="e.g. Called a relative"
@@ -469,6 +651,23 @@ const styles = StyleSheet.create({
   },
   statValue: { fontFamily: fonts.display, fontSize: 24, lineHeight: 32 },
   statLabel: { fontFamily: fonts.bodyMedium, fontSize: 11.5, lineHeight: 15 },
+  group: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    borderWidth: 1,
+  },
+  groupIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  groupTitle: { fontFamily: fonts.bodySemi, fontSize: 14 },
+  groupCaption: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 15 },
+  groupCount: { fontFamily: fonts.bodySemi, fontSize: 12 },
   deed: {
     flexDirection: 'row',
     gap: 12,
