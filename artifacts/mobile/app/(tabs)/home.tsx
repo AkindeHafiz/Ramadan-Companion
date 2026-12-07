@@ -202,6 +202,26 @@ export default function ReadinessScreen() {
           lead="Prepare your heart, home and schedule before the blessed month arrives."
         />
 
+        <Card style={[styles.verseCard, { borderLeftColor: c.accent }]}>
+          <Text style={[styles.verseLabel, { color: c.accentForeground }]}>
+            A VERSE ABOUT FASTING
+          </Text>
+          <Text
+            style={[styles.verseArabic, { color: c.foreground }]}
+            accessibilityLabel="Qur'an, Surah Al-Baqarah, verse 183"
+          >
+            يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ
+            عَلَى الَّذِينَ مِنْ قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ
+          </Text>
+          <Text style={[styles.verseTranslation, { color: c.foreground }]}>
+            “O you who have believed, decreed upon you is fasting as it was decreed
+            upon those before you that you may become righteous.”
+          </Text>
+          <Text style={[styles.verseSource, { color: c.mutedForeground }]}>
+            Qur’an 2:183 · Saheeh International
+          </Text>
+        </Card>
+
         {!gender ? (
           <GenderSelect
             onSelect={(g) => {
@@ -861,6 +881,21 @@ const styles = StyleSheet.create({
   countBig: { fontFamily: fonts.display, fontSize: 18, lineHeight: 26 },
   countSmall: { fontFamily: fonts.body, fontSize: 13.5 },
   countPace: { fontFamily: fonts.bodyMedium, fontSize: 12.5, marginTop: 2 },
+  verseCard: {
+    marginTop: 18,
+    padding: 18,
+    gap: 10,
+    borderLeftWidth: 3,
+  },
+  verseLabel: { fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 1.3 },
+  verseArabic: {
+    fontFamily: fonts.arabic,
+    fontSize: 20,
+    lineHeight: 36,
+    textAlign: 'right',
+  },
+  verseTranslation: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19 },
+  verseSource: { fontFamily: fonts.bodySemi, fontSize: 11.5 },
   celebrate: {
     marginTop: 12,
     padding: 16,

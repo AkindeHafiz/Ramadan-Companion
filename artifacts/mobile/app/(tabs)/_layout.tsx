@@ -7,12 +7,16 @@ import { BlurView } from 'expo-blur';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Tabs } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
+import { useAuth } from '@clerk/expo';
+import { Redirect } from 'expo-router';
+import { useEffect } from 'react';
+import { setAuthTokenGetter } from '@workspace/api-client-react';
 
 // iOS 26: native tabs with liquid glass.
 function NativeTabLayout() {
   return (
     <NativeTabs>
-      <NativeTabs.Trigger name="index">
+      <NativeTabs.Trigger name="home">
         <NativeTabs.Trigger.Icon
           sf={{ default: 'building.columns', selected: 'building.columns.fill' }}
         />
@@ -67,7 +71,7 @@ function ClassicTabLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="home"
         options={{
           title: 'Readiness',
           tabBarIcon: ({ color, focused }) =>
@@ -87,6 +91,13 @@ function ClassicTabLayout() {
 }
 
 export default function TabLayout() {
+  const { isSignedIn, getToken } = useAuth();
+  useEffect(() => {
+    setAuthTokenGetter(() => getToken());
+    return () => setAuthTokenGetter(null);
+  }, [getToken]);
+
+  if (!isSignedIn) return <Redirect href="/sign-in" />;
   if (isLiquidGlassAvailable()) {
     return <NativeTabLayout />;
   }

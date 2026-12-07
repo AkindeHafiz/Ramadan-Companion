@@ -12,6 +12,8 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAuth } from '@clerk/expo';
+import { useRouter } from 'expo-router';
 
 import { DeedDashboard } from '@/components/DeedDashboard';
 import { FastingLog } from '@/components/FastingLog';
@@ -44,6 +46,8 @@ import { ramadanInfo, shortDate } from '@/lib/ramadan';
 export default function ImproveScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
+  const { signOut } = useAuth();
+  const router = useRouter();
   const tabBarHeight = Platform.OS === 'web' ? 84 : insets.bottom + 56;
   const { deeds, toggleDeed, resetDeeds, customDeeds, addCustomDeed, removeCustomDeed, todayKey } =
     useApp();
@@ -192,6 +196,15 @@ export default function ImproveScreen() {
             label="Reset"
             tone="danger"
             onPress={onReset}
+          />
+          <GhostButton
+            testID="sign-out"
+            icon="log-out"
+            label="Sign out"
+            onPress={async () => {
+              await signOut();
+              router.replace('/');
+            }}
           />
         </View>
       </ScrollView>
