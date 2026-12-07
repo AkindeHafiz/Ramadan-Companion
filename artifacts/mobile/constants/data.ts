@@ -403,6 +403,9 @@ export interface Chapter {
   title: string;
   caption: string;
   categories: Category[];
+  /** Shown when every step in the chapter is complete */
+  doneTitle: string;
+  doneText: string;
 }
 
 export const CHAPTERS: Chapter[] = [
@@ -411,17 +414,45 @@ export const CHAPTERS: Chapter[] = [
     title: 'Make room in your heart',
     caption: 'Intention, worship & learning',
     categories: ['spiritual', 'learning'],
+    doneTitle: 'Your heart is ready',
+    doneText: 'Your intentions are set and your worship is planned. May Allah make it easy.',
   },
   {
     id: 'body',
     title: 'Care for your body',
     caption: 'Health, nourishment & rest',
     categories: ['health', 'women'],
+    doneTitle: 'Your body is cared for',
+    doneText: 'Health, meals and rest are planned, so your energy can go into worship.',
   },
   {
     id: 'life',
     title: 'Bring ease to everyday life',
     caption: 'Home, family & giving',
     categories: ['planning', 'finance', 'family', 'home'],
+    doneTitle: 'Your days are in order',
+    doneText: 'Home, family, work and giving are arranged. Now the month can be about Allah.',
   },
 ];
+
+/**
+ * Expected first day of Ramadan (local calendar). Dates follow the
+ * astronomical calendar and can shift by a day with local moon sighting.
+ */
+export const RAMADAN_STARTS: { hijri: number; start: string }[] = [
+  { hijri: 1447, start: '2026-02-18' },
+  { hijri: 1448, start: '2027-02-08' },
+  { hijri: 1449, start: '2028-01-28' },
+  { hijri: 1450, start: '2029-01-16' },
+  { hijri: 1451, start: '2030-01-06' },
+];
+
+export const RAMADAN_DAYS = 30;
+
+/** Number of fasts in the Ramadan log; the 30th depends on the moon. */
+export const LAST_TEN_FROM = 21;
+
+/** Readiness steps that show the fasting log's make-up count */
+export const MAKEUP_ITEM_IDS = ['exemptions', 'repay-fasts'];
+
+export type FastStatus = 'fasted' | 'missed' | 'excused';

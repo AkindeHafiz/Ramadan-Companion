@@ -1,30 +1,34 @@
-import { fonts } from '@/constants/fonts';
-import { Feather } from '@expo/vector-icons';
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { fonts } from "@/constants/fonts";
+import { Feather } from "@expo/vector-icons";
+import React, { useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { StarNumber } from '@/components/Ornaments';
-import { Badge, Card, haptic } from '@/components/ui';
-import { tailoredSuggestion, type ReadinessItem } from '@/constants/data';
-import { useApp } from '@/context/AppContext';
-import { useColors } from '@/hooks/useColors';
+import { StarNumber } from "@/components/Ornaments";
+import { Badge, Card, haptic } from "@/components/ui";
+import { tailoredSuggestion, type ReadinessItem } from "@/constants/data";
+import { useApp } from "@/context/AppContext";
+import { useColors } from "@/hooks/useColors";
 
 /** Progress notes form + saved view for one high-priority unchecked item */
-export function ProgressNoteCard({ item }: { item: ReadinessItem }) {
+export function ProgressNoteCard({
+  item,
+  compact = false,
+}: {
+  item: ReadinessItem;
+  compact?: boolean;
+}) {
   const c = useColors();
   const { notes, saveNote, clearNote } = useApp();
   const saved = notes[item.id];
   const [editing, setEditing] = useState<boolean>(!saved);
-  const [goal, setGoal] = useState<string>(saved?.goal ?? '');
-  const [current, setCurrent] = useState<string>(saved?.current ?? '');
-  const [challenges, setChallenges] = useState<string>(
-    saved?.challenges ?? '',
-  );
+  const [goal, setGoal] = useState<string>(saved?.goal ?? "");
+  const [current, setCurrent] = useState<string>(saved?.current ?? "");
+  const [challenges, setChallenges] = useState<string>(saved?.challenges ?? "");
   const [error, setError] = useState<string | null>(null);
 
   const onSave = () => {
     if (!goal.trim() && !current.trim() && !challenges.trim()) {
-      setError('Add at least one note before saving.');
+      setError("Add at least one note before saving.");
       return;
     }
     setError(null);
@@ -33,7 +37,7 @@ export function ProgressNoteCard({ item }: { item: ReadinessItem }) {
       current: current.trim(),
       challenges: challenges.trim(),
     });
-    haptic('success');
+    haptic("success");
     setEditing(false);
   };
 
@@ -44,38 +48,40 @@ export function ProgressNoteCard({ item }: { item: ReadinessItem }) {
     placeholder: string;
   }[] = [
     {
-      label: 'What I want to achieve',
+      label: "What I want to achieve",
       value: goal,
       set: setGoal,
-      placeholder: 'e.g. Have a clear plan before the 1st night',
+      placeholder: "e.g. Have a clear plan before the 1st night",
     },
     {
-      label: 'Where I am now',
+      label: "Where I am now",
       value: current,
       set: setCurrent,
       placeholder: "e.g. I haven't started yet",
     },
     {
-      label: 'Main challenges',
+      label: "Main challenges",
       value: challenges,
       set: setChallenges,
-      placeholder: 'e.g. Busy work schedule',
+      placeholder: "e.g. Busy work schedule",
     },
   ];
 
   return (
     <Card style={styles.card}>
-      <View style={styles.head}>
-        <StarNumber value={item.priority} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={[styles.title, { color: c.foreground }]}>
-            {item.title}
-          </Text>
-          <Text style={[styles.desc, { color: c.mutedForeground }]}>
-            {item.description}
-          </Text>
+      {compact ? null : (
+        <View style={styles.head}>
+          <StarNumber value={item.priority} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[styles.title, { color: c.foreground }]}>
+              {item.title}
+            </Text>
+            <Text style={[styles.desc, { color: c.mutedForeground }]}>
+              {item.description}
+            </Text>
+          </View>
         </View>
-      </View>
+      )}
 
       {editing ? (
         <View style={{ gap: 10 }}>
@@ -144,9 +150,7 @@ export function ProgressNoteCard({ item }: { item: ReadinessItem }) {
         </View>
       ) : saved ? (
         <View style={{ gap: 10 }}>
-          {saved.goal ? (
-            <NoteLine label="Goal" value={saved.goal} />
-          ) : null}
+          {saved.goal ? <NoteLine label="Goal" value={saved.goal} /> : null}
           {saved.current ? (
             <NoteLine label="Now" value={saved.current} />
           ) : null}
@@ -160,7 +164,9 @@ export function ProgressNoteCard({ item }: { item: ReadinessItem }) {
             ]}
           >
             <Feather name="sun" size={16} color={c.accentForeground} />
-            <Text style={[styles.suggestionText, { color: c.accentForeground }]}>
+            <Text
+              style={[styles.suggestionText, { color: c.accentForeground }]}
+            >
               {tailoredSuggestion(item.category, saved.challenges)}
             </Text>
           </View>
@@ -178,9 +184,9 @@ export function ProgressNoteCard({ item }: { item: ReadinessItem }) {
             <Pressable
               onPress={() => {
                 clearNote(item.id);
-                setGoal('');
-                setCurrent('');
-                setChallenges('');
+                setGoal("");
+                setCurrent("");
+                setChallenges("");
                 setEditing(true);
               }}
               hitSlop={6}
@@ -201,7 +207,7 @@ export function ProgressNoteCard({ item }: { item: ReadinessItem }) {
 function NoteLine({ label, value }: { label: string; value: string }) {
   const c = useColors();
   return (
-    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+    <View style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}>
       <Badge label={label} tone="purple" />
       <Text style={[styles.noteValue, { color: c.foreground }]}>{value}</Text>
     </View>
@@ -210,13 +216,13 @@ function NoteLine({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   card: { gap: 14, marginBottom: 12 },
-  head: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  head: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
   rank: {
     width: 30,
     height: 30,
     borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   rankText: { fontFamily: fonts.bodyBold, fontSize: 13 },
   title: { fontFamily: fonts.display, fontSize: 17, lineHeight: 24 },
@@ -230,13 +236,13 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 14,
     minHeight: 44,
-    textAlignVertical: 'top',
+    textAlignVertical: "top",
   },
   error: { fontFamily: fonts.bodyMedium, fontSize: 12.5 },
-  row: { flexDirection: 'row', gap: 10, justifyContent: 'flex-end' },
+  row: { flexDirection: "row", gap: 10, justifyContent: "flex-end" },
   primaryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 11,
@@ -256,12 +262,12 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   suggestion: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
   },
   suggestionText: {
     flex: 1,
@@ -269,6 +275,6 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     lineHeight: 19,
   },
-  inlineAction: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  inlineAction: { flexDirection: "row", alignItems: "center", gap: 5 },
   inlineText: { fontFamily: fonts.bodySemi, fontSize: 13 },
 });

@@ -1,0 +1,226 @@
+import { Feather } from '@expo/vector-icons';
+import React, { useMemo } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Card, haptic } from '@/components/ui';
+import { LAST_TEN_FROM, type FastStatus } from '@/constants/data';
+import { fonts } from '@/constants/fonts';
+import { useApp } from '@/context/AppContext';
+import { useColors } from '@/hooks/useColors';
+import { focusSeason, ramadanInfo, seasonRange } from '@/lib/ramadan';
+
+const NEXT: Record<'none' | FastStatus, FastStatus | null> = {
+  none: 'fasted',
+  fasted: 'missed',
+  missed: 'excused',
+  excused: null,
+};
+
+/** Fasts owed (missed or excused) across the whole log */
+export function useMakeups() {
+  const { fastLog, makeupsDone } = useApp();
+  const owed = Object.values(fastLog).filter((s) => s !== 'fasted').length;
+  return { owed, repaid: Math.min(makeupsDone, owed), remaining: Math.max(0, owed - makeupsDone) };
+}
+
+export function FastingLog() {
+  const c = useColors();
+  const { fastLog, setFast, todayKey, changeMakeups } = useApp();
+  const info = useMemo(() => ramadanInfo(todayKey), [todayKey]);
+  const season = focusSeason(info);
+  const { owed, repaid, remaining } = useMakeups();
+
+  const tone = (s: FastStatus | undefined) =>
+    s === 'fasted'
+      ? { bg: c.success, fg: c.card, border: c.success }
+      : s === 'missed'
+        ? { bg: c.pinkSoft, fg: c.pinkForeground, border: c.pink }
+        : s === 'excused'
+          ? { bg: c.accentSoft, fg: c.accentForeground, border: c.accent }
+          : { bg: c.muted, fg: c.mutedForeground, border: c.border };
+
+  const kept = season ? season.keys.filter((k) => fastLog[k] === 'fasted').length : 0;
+  const todayStatus = fastLog[todayKey];
+
+  return (
+    <View style={{ gap: 12 }}>
+      {info.phase === 'during' ? (
+        <Card style={{ gap: 10 }}>
+          <Text style={[styles.title, { color: c.foreground }]}>Today's fast</Text>
+          <View style={styles.row}>
+            {(['fasted', 'missed', 'excused'] as FastStatus[]).map((s) => {
+              const active = todayStatus === s;
+              const t = tone(s);
+              return (
+                <Pressable
+                  key={s}
+                  testID={`fast-today-${s}`}
+                  onPress={() => {
+                    haptic(s === 'fasted' ? 'success' : 'light');
+                    setFast(todayKey, active ? null : s);
+                  }}
+                  style={({ pressed }) => [
+                    styles.choice,
+                    {
+                      backgroundColor: active ? t.bg : c.card,
+                      borderColor: active ? t.border : c.border,
+                      opacity: pressed ? 0.8 : 1,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.choiceText, { color: active ? t.fg : c.foreground }]}>
+                    {s === 'fasted' ? 'Fasted' : s === 'missed' ? 'Missed' : 'Excused'}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Card>
+      ) : null}
+
+      {season ? (
+        <Card style={{ gap: 12 }}>
+          <View style={styles.head}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[styles.title, { color: c.foreground }]}>
+                Ramadan {season.hijri}
+              </Text>
+              <Text style={[styles.caption, { color: c.mutedForeground }]}>
+                {seasonRange(season)}. Tap a day to change it.
+              </Text>
+            </View>
+            <Text style={[styles.kept, { color: c.successForeground }]}>{kept} kept</Text>
+          </View>
+          <View style={styles.grid}>
+            {season.keys.map((k, i) => {
+              const future = k > todayKey;
+              const status = fastLog[k];
+              const t = tone(status);
+              const lastTen = i + 1 >= LAST_TEN_FROM;
+              return (
+                <Pressable
+                  key={k}
+                  testID={`fast-day-${i + 1}`}
+                  disabled={future}
+                  accessibilityLabel={`Day ${i + 1}: ${status ?? 'not logged'}`}
+                  onPress={() => {
+                    haptic();
+                    setFast(k, NEXT[status ?? 'none']);
+                  }}
+                  style={({ pressed }) => [
+                    styles.cell,
+                    {
+                      backgroundColor: t.bg,
+                      borderColor: k === todayKey ? c.primary : lastTen ? c.accent : t.border,
+                      borderWidth: k === todayKey ? 2 : 1,
+                      opacity: future ? 0.4 : pressed ? 0.8 : 1,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.cellText, { color: t.fg }]}>{i + 1}</Text>
+                  {lastTen ? (
+                    <View style={[styles.dot, { backgroundColor: status ? t.fg : c.accent }]} />
+                  ) : null}
+                </Pressable>
+              );
+            })}
+          </View>
+          <View style={styles.legend}>
+            <Legend color={c.success} label="Fasted" />
+            <Legend color={c.pink} label="Missed" />
+            <Legend color={c.accent} label="Excused" />
+            <View style={styles.legendItem}>
+              <View style={[styles.dot, { backgroundColor: c.accent }]} />
+              <Text style={[styles.legendText, { color: c.mutedForeground }]}>Last ten nights</Text>
+            </View>
+          </View>
+        </Card>
+      ) : null}
+
+      <Card style={[styles.makeups, { backgroundColor: c.warmSurface, borderColor: c.accentSoft }]}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[styles.title, { color: c.accentForeground }]}>
+            {remaining === 0 ? 'No make-up fasts owed' : `${remaining} make-up fast${remaining === 1 ? '' : 's'} to go`}
+          </Text>
+          <Text style={[styles.caption, { color: c.accentForeground }]}>
+            {owed} missed or excused, {repaid} repaid
+          </Text>
+        </View>
+        <View style={styles.stepper}>
+          <Pressable
+            testID="makeup-minus"
+            accessibilityLabel="Remove a repaid fast"
+            disabled={repaid === 0}
+            onPress={() => {
+              haptic();
+              changeMakeups(-1);
+            }}
+            style={[styles.stepBtn, { borderColor: c.accent, opacity: repaid === 0 ? 0.4 : 1 }]}
+          >
+            <Feather name="minus" size={15} color={c.accentForeground} />
+          </Pressable>
+          <Pressable
+            testID="makeup-plus"
+            accessibilityLabel="Log a repaid fast"
+            disabled={remaining === 0}
+            onPress={() => {
+              haptic('success');
+              changeMakeups(1);
+            }}
+            style={[
+              styles.stepBtn,
+              { borderColor: c.accent, backgroundColor: c.accent, opacity: remaining === 0 ? 0.4 : 1 },
+            ]}
+          >
+            <Feather name="plus" size={15} color={c.card} />
+          </Pressable>
+        </View>
+      </Card>
+    </View>
+  );
+}
+
+function Legend({ color, label }: { color: string; label: string }) {
+  const c = useColors();
+  return (
+    <View style={styles.legendItem}>
+      <View style={[styles.swatch, { backgroundColor: color }]} />
+      <Text style={[styles.legendText, { color: c.mutedForeground }]}>{label}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  title: { fontFamily: fonts.bodySemi, fontSize: 15.5 },
+  caption: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17 },
+  kept: { fontFamily: fonts.bodyBold, fontSize: 13 },
+  row: { flexDirection: 'row', gap: 8 },
+  choice: { flex: 1, paddingVertical: 11, borderRadius: 12, borderWidth: 1, alignItems: 'center' },
+  choiceText: { fontFamily: fonts.bodySemi, fontSize: 13.5 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  cell: {
+    width: '15%',
+    flexGrow: 1,
+    aspectRatio: 1.25,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cellText: { fontFamily: fonts.bodySemi, fontSize: 12.5 },
+  dot: { width: 4, height: 4, borderRadius: 2, marginTop: 2 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  swatch: { width: 10, height: 10, borderRadius: 3 },
+  legendText: { fontFamily: fonts.body, fontSize: 11.5 },
+  makeups: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  stepper: { flexDirection: 'row', gap: 8 },
+  stepBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

@@ -10,7 +10,7 @@ import React, {
 
 import { AppState } from 'react-native';
 
-import type { Gender } from '@/constants/data';
+import type { Deed, FastStatus, Gender } from '@/constants/data';
 
 /** Local calendar day key, e.g. 2026-12-07 */
 export function dayKey(d: Date = new Date()): string {
@@ -32,6 +32,22 @@ interface PersistedState {
   notes: Record<string, ProgressNote>;
   /** Completed deeds per calendar day (dayKey -> deed id -> done) */
   deedHistory: Record<string, Record<string, boolean>>;
+  /** Fasting log per calendar day */
+  fastLog: Record<string, FastStatus>;
+  /** Make-up fasts already repaid */
+  makeupsDone: number;
+  /** Juz' read in the current reading of the Qur'an ("1".."30") */
+  quranJuz: Record<string, boolean>;
+  /** Completed readings of the whole Qur'an */
+  khatms: number;
+  /** Deeds the user added to the daily list */
+  customDeeds: Deed[];
+  reminders: ReminderSettings;
+}
+
+export interface ReminderSettings {
+  frequency: 'off' | 'weekly' | 'twice';
+  hour: number;
 }
 
 interface AppContextValue extends PersistedState {
@@ -46,6 +62,17 @@ interface AppContextValue extends PersistedState {
   clearNote: (id: string) => void;
   toggleDeed: (id: string) => void;
   resetDeeds: () => void;
+  setFast: (key: string, status: FastStatus | null) => void;
+  changeMakeups: (delta: number) => void;
+  toggleJuz: (n: number) => void;
+  completeKhatm: () => void;
+  addCustomDeed: (text: string) => void;
+  removeCustomDeed: (id: string) => void;
+  setReminders: (r: ReminderSettings) => void;
+  /** Everything above as a JSON backup string */
+  exportData: () => string;
+  /** Replace all data from a backup string. Returns an error message on failure. */
+  importData: (raw: string) => string | null;
 }
 
 const STORAGE_KEY = 'ramadan-companion:v1';
@@ -55,7 +82,34 @@ const EMPTY: PersistedState = {
   readiness: {},
   notes: {},
   deedHistory: {},
+  fastLog: {},
+  makeupsDone: 0,
+  quranJuz: {},
+  khatms: 0,
+  customDeeds: [],
+  reminders: { frequency: 'off', hour: 19 },
 };
+
+const BACKUP_APP = 'ramadan-companion';
+
+function sanitize(raw: Partial<PersistedState>): PersistedState {
+  const obj = <T,>(v: unknown, fallback: T): T =>
+    v && typeof v === 'object' && !Array.isArray(v) ? (v as T) : fallback;
+  return {
+    gender: raw.gender === 'male' || raw.gender === 'female' ? raw.gender : null,
+    readiness: obj(raw.readiness, {}),
+    notes: obj(raw.notes, {}),
+    deedHistory: obj(raw.deedHistory, {}),
+    fastLog: obj(raw.fastLog, {}),
+    makeupsDone: typeof raw.makeupsDone === 'number' ? Math.max(0, raw.makeupsDone) : 0,
+    quranJuz: obj(raw.quranJuz, {}),
+    khatms: typeof raw.khatms === 'number' ? Math.max(0, raw.khatms) : 0,
+    customDeeds: Array.isArray(raw.customDeeds)
+      ? raw.customDeeds.filter((d) => d && typeof d.id === 'string' && typeof d.text === 'string')
+      : [],
+    reminders: obj(raw.reminders, EMPTY.reminders),
+  };
+}
 
 const AppContext = createContext<AppContextValue | null>(null);
 
@@ -77,7 +131,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (legacy && Object.keys(legacy).length && !history[dayKey()]) {
             history[dayKey()] = legacy;
           }
-          setState({ ...EMPTY, ...rest, deedHistory: history });
+          setState(sanitize({ ...rest, deedHistory: history }));
         }
       })
       .catch(() => {
@@ -154,6 +208,47 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ...p,
           deedHistory: { ...p.deedHistory, [todayKey]: {} },
         })),
+      setFast: (key, status) =>
+        update((p) => {
+          const fastLog = { ...p.fastLog };
+          if (status) fastLog[key] = status;
+          else delete fastLog[key];
+          return { ...p, fastLog };
+        }),
+      changeMakeups: (delta) =>
+        update((p) => ({ ...p, makeupsDone: Math.max(0, p.makeupsDone + delta) })),
+      toggleJuz: (n) =>
+        update((p) => ({
+          ...p,
+          quranJuz: { ...p.quranJuz, [String(n)]: !p.quranJuz[String(n)] },
+        })),
+      completeKhatm: () =>
+        update((p) => ({ ...p, quranJuz: {}, khatms: p.khatms + 1 })),
+      addCustomDeed: (text) =>
+        update((p) => ({
+          ...p,
+          customDeeds: [...p.customDeeds, { id: `custom-${Date.now()}`, text }],
+        })),
+      removeCustomDeed: (id) =>
+        update((p) => ({ ...p, customDeeds: p.customDeeds.filter((d) => d.id !== id) })),
+      setReminders: (reminders) => update((p) => ({ ...p, reminders })),
+      exportData: () =>
+        JSON.stringify({ app: BACKUP_APP, version: 1, exportedAt: new Date().toISOString(), data: state }),
+      importData: (raw) => {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(raw.trim());
+        } catch {
+          return "That doesn't look like a backup. Paste the whole text you exported.";
+        }
+        const p = parsed as { app?: string; data?: Partial<PersistedState> };
+        if (p?.app !== BACKUP_APP || !p.data || typeof p.data !== 'object') {
+          return 'This text is not a Ramadan Companion backup.';
+        }
+        const data = sanitize(p.data);
+        update(() => data);
+        return null;
+      },
     }),
     [state, loaded, todayKey, update],
   );

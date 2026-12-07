@@ -6,6 +6,8 @@ import { Card, haptic } from '@/components/ui';
 import { DAILY_DEEDS, FRIDAY_DEEDS } from '@/constants/data';
 import { fonts } from '@/constants/fonts';
 import { dayKey, useApp } from '@/context/AppContext';
+import { ramadanInfo } from '@/lib/ramadan';
+import { LAST_TEN_FROM } from '@/constants/data';
 import { useColors } from '@/hooks/useColors';
 
 const DAILY_IDS = DAILY_DEEDS.map((d) => d.id);
@@ -20,6 +22,8 @@ interface DayStat {
   total: number;
   percent: number;
   isToday: boolean;
+  /** Day of Ramadan (1-30) when the dashboard is in Ramadan mode */
+  ramadanDay?: number;
 }
 
 function parseKey(key: string): Date {
@@ -27,9 +31,15 @@ function parseKey(key: string): Date {
   return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
 }
 
-function statFor(key: string, record: Record<string, boolean> | undefined, todayKey: string): DayStat {
+function statFor(
+  key: string,
+  record: Record<string, boolean> | undefined,
+  todayKey: string,
+  customIds: string[],
+): DayStat {
   const date = parseKey(key);
-  const ids = date.getDay() === 5 ? [...DAILY_IDS, ...FRIDAY_IDS] : DAILY_IDS;
+  const daily = [...DAILY_IDS, ...customIds];
+  const ids = date.getDay() === 5 ? [...daily, ...FRIDAY_IDS] : daily;
   const done = ids.filter((id) => record?.[id]).length;
   return {
     key,
@@ -48,10 +58,18 @@ const longLabel = (d: Date) => `${WEEKDAY[d.getDay()]} ${d.getDate()} ${MONTH[d.
 /** Daily dashboard: today vs yesterday, a bar for every day, and highlights */
 export function DeedDashboard() {
   const c = useColors();
-  const { deedHistory, todayKey } = useApp();
+  const { deedHistory, todayKey, customDeeds } = useApp();
+  const ramadan = useMemo(() => ramadanInfo(todayKey), [todayKey]);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const days = useMemo<DayStat[]>(() => {
+    const customIds = customDeeds.map((d) => d.id);
+    if (ramadan.phase === 'during') {
+      // Ramadan mode: one bar per day of the month so far
+      return ramadan.season.keys
+        .filter((k) => k <= todayKey)
+        .map((k, i) => ({ ...statFor(k, deedHistory[k], todayKey, customIds), ramadanDay: i + 1 }));
+    }
     const today = parseKey(todayKey);
     const keys = Object.keys(deedHistory).filter((k) => k <= todayKey).sort();
     const earliest = keys[0] ? parseKey(keys[0]) : today;
@@ -61,13 +79,20 @@ export function DeedDashboard() {
     const list: DayStat[] = [];
     for (const d = new Date(from); d <= today; d.setDate(d.getDate() + 1)) {
       const k = dayKey(d);
-      list.push(statFor(k, deedHistory[k], todayKey));
+      list.push(statFor(k, deedHistory[k], todayKey, customIds));
     }
     return list;
-  }, [deedHistory, todayKey]);
+  }, [deedHistory, todayKey, customDeeds, ramadan]);
 
   const today = days[days.length - 1]!;
-  const yesterday = days[days.length - 2]!;
+  const yesterday = useMemo<DayStat>(() => {
+    const prev = days[days.length - 2];
+    if (prev) return prev;
+    const d = parseKey(todayKey);
+    d.setDate(d.getDate() - 1);
+    const k = dayKey(d);
+    return statFor(k, deedHistory[k], todayKey, customDeeds.map((x) => x.id));
+  }, [days, todayKey, deedHistory, customDeeds]);
   const [selectedKey, setSelectedKey] = useState<string>(yesterday.key);
   const selected = days.find((d) => d.key === selectedKey) ?? yesterday;
 
@@ -94,7 +119,9 @@ export function DeedDashboard() {
 
       <Card style={{ gap: 14 }}>
         <View style={styles.chartHead}>
-          <Text style={[styles.cardTitle, { color: c.foreground }]}>Every day</Text>
+          <Text style={[styles.cardTitle, { color: c.foreground }]}>
+            {ramadan.phase === 'during' ? `Ramadan ${ramadan.season.hijri}` : 'Every day'}
+          </Text>
           <View style={styles.legend}>
             <LegendDot color={c.primary} label="Today" />
             <LegendDot color={c.accent} label="Selected" />
@@ -140,11 +167,22 @@ export function DeedDashboard() {
                     { color: d.isToday || isSel ? c.foreground : c.mutedForeground },
                   ]}
                 >
-                  {d.isToday ? 'Today' : WEEKDAY[d.date.getDay()]}
+                  {d.isToday ? 'Today' : d.ramadanDay ? `Day` : WEEKDAY[d.date.getDay()]}
                 </Text>
-                <Text style={[styles.barDate, { color: c.mutedForeground }]}>
-                  {d.date.getDate()}
+                <Text
+                  style={[
+                    styles.barDate,
+                    {
+                      color:
+                        d.ramadanDay && d.ramadanDay >= LAST_TEN_FROM ? c.accentForeground : c.mutedForeground,
+                    },
+                  ]}
+                >
+                  {d.ramadanDay ?? d.date.getDate()}
                 </Text>
+                {d.ramadanDay && d.ramadanDay >= LAST_TEN_FROM ? (
+                  <View style={[styles.lastTen, { backgroundColor: c.accent }]} />
+                ) : null}
               </Pressable>
             );
           })}
@@ -313,6 +351,7 @@ function Highlight({
 }
 
 const styles = StyleSheet.create({
+  lastTen: { width: 14, height: 3, borderRadius: 2, marginTop: 2 },
   compare: { padding: 18, gap: 16 },
   compareCols: { flexDirection: 'row', alignItems: 'stretch', gap: 16 },
   compareLabel: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 1.6 },

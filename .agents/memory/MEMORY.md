@@ -1,0 +1,1 @@
+- [Ramadan date table](ramadan-dates.md) — start dates are hardcoded through 1451 AH; extend before 2030
