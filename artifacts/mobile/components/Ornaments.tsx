@@ -5,7 +5,7 @@
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Circle, G, Line, Path, Polygon } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Line, Mask, Path, Polygon, Rect } from 'react-native-svg';
 
 import { fonts } from '@/constants/fonts';
 import { useColors } from '@/hooks/useColors';
@@ -209,17 +209,33 @@ export function MaleMuslimIcon({ size = 24, color }: { size?: number; color: str
   );
 }
 
-/** Bust of a woman wearing a hijab (line icon, transparent background) */
+/** Woman in hijab: solid silhouette with see-through face and fold */
 export function FemaleMuslimIcon({ size = 24, color }: { size?: number; color: string }) {
-  const s = { ...iconStroke(color), strokeWidth: 1.6 };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      {/* Hijab: covers the head and drapes over the shoulders */}
-      <Path d="M12 2.4c-3.3 0-5.7 2.6-5.7 6.1 0 2.4.9 4.4 2.3 5.8-2.7.6-4.8 1.9-5.3 4l-.1 3.4h17.6l-.1-3.4c-.5-2.1-2.6-3.4-5.3-4 1.4-1.4 2.3-3.4 2.3-5.8 0-3.5-2.4-6.1-5.7-6.1z" {...s} />
-      {/* Face */}
-      <Path d="M12 5.6c-1.8 0-3 1.4-3 3.5 0 2.4 1.3 4.2 3 4.2s3-1.8 3-4.2c0-2.1-1.2-3.5-3-3.5z" {...s} />
-      {/* Fold under the chin */}
-      <Path d="M8.6 14.3c1 .9 2.1 1.3 3.4 1.3s2.4-.4 3.4-1.3" {...s} />
+      <Defs>
+        <Mask id="hijab-cutout" x="0" y="0" width="24" height="24" maskUnits="userSpaceOnUse">
+          <Rect x={0} y={0} width={24} height={24} fill="#ffffff" />
+          {/* Face opening */}
+          <Path
+            d="M11.7 4.6c-1.9 0-3.1 1.9-3.1 4.5 0 2.7 1.4 4.9 3.2 4.9s3.1-2.2 3.1-4.9c0-2.6-1.3-4.5-3.2-4.5z"
+            fill="#000000"
+          />
+          {/* Fold of the scarf */}
+          <Path
+            d="M7.9 15.4c1.2.4 2.2 1.1 3.1 2.2"
+            fill="none"
+            stroke="#000000"
+            strokeWidth={0.6}
+            strokeLinecap="round"
+          />
+        </Mask>
+      </Defs>
+      <Path
+        d="M11.8 2.2c-3.4 0-5.3 3-5.3 7.1 0 2.4.4 4.4 1.2 5.9-2.6.8-4.4 2.9-4.9 6.6h13.4c.7-1.5 2.3-2.6 4.2-3-1.5-.7-2.7-1.8-3.4-3.3.7-1.6 1.1-3.6 1.1-6.2 0-4.1-2.3-7.1-6.3-7.1z"
+        fill={color}
+        mask="url(#hijab-cutout)"
+      />
     </Svg>
   );
 }
