@@ -71,6 +71,64 @@ const colors = {
     shadow: '#5d5274',
   },
 
+  // Night palette: deep plum-indigo sky after Isha, soft moonlit text,
+  // the same sand-gold, sage and rose glowing gently.
+  dark: {
+    text: '#ece6f0',
+    tint: '#b3a5cf',
+
+    background: '#1c1a26',
+    foreground: '#ece6f0',
+    card: '#25222f',
+    cardForeground: '#ece6f0',
+
+    primary: '#b3a5cf',
+    primaryForeground: '#1c1a26',
+
+    secondary: '#2f2b3c',
+    secondaryForeground: '#d4cbe3',
+
+    muted: '#2a2735',
+    mutedForeground: '#9e97ac',
+
+    accent: '#d6b98a',
+    accentSoft: '#3a3227',
+    accentForeground: '#e8d2aa',
+
+    success: '#8fb39b',
+    successSoft: '#26332c',
+    successForeground: '#b9d5c1',
+    checkedSurface: '#212925',
+    checkedBorder: '#30423a',
+
+    warm: '#d1b07c',
+    warmSoft: '#3a3227',
+    warmSurface: '#2a2520',
+
+    pink: '#c79aa8',
+    pinkSoft: '#3a2a31',
+    pinkForeground: '#e4bcc8',
+
+    destructive: '#d69a9a',
+    destructiveForeground: '#1c1a26',
+
+    border: '#34303f',
+    input: '#3b3648',
+
+    gradientStart: '#1c1a26',
+    gradientMid: '#221f2e',
+    gradientEnd: '#1e1b25',
+
+    heroStart: '#6f6490',
+    heroEnd: '#8d6b7d',
+    heroCoolStart: '#5f6f8a',
+    heroCoolEnd: '#71668f',
+    onHero: '#f4eef6',
+    onHeroMuted: '#e2d8e6',
+
+    shadow: '#000000',
+  },
+
   radius: 18,
 };
 
