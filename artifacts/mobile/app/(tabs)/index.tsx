@@ -351,9 +351,9 @@ function GenderSelect({ onSelect }: { onSelect: (g: Gender) => void }) {
               style={[styles.genderBtn, { borderRadius: c.radius }]}
             >
               {o.value === 'male' ? (
-                <MaleMuslimIcon size={42} color={c.onHero} />
+                <MaleMuslimIcon size={28} color={c.onHero} />
               ) : (
-                <FemaleMuslimIcon size={42} color={c.onHero} />
+                <FemaleMuslimIcon size={28} color={c.onHero} />
               )}
               <Text style={[styles.genderLabel, { color: c.onHero }]}>{o.label}</Text>
               <Text style={[styles.genderCaption, { color: c.onHeroMuted }]}>{o.caption}</Text>

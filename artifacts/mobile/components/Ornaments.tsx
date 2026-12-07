@@ -186,48 +186,30 @@ const styles = StyleSheet.create({
   rule: { flex: 1, height: StyleSheet.hairlineWidth, opacity: 0.8 },
 });
 
-/** Muslim man with a kufi cap (outline, 24px grid) */
+/** Muslim man with a kufi cap (thin outline, 24px grid) */
 export function MaleMuslimIcon({ size = 24, color }: { size?: number; color: string }) {
+  const stroke = { fill: 'none', stroke: color, strokeWidth: 1.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path
-        d="M8.3 9.4a3.7 3.7 0 1 0 7.4 0"
-        fill="none"
-        stroke={color}
-        strokeWidth={1.8}
-        strokeLinecap="round"
-      />
-      <Path d="M7.9 8.6c0-2.8 1.8-4.7 4.1-4.7s4.1 1.9 4.1 4.7z" fill={color} />
-      <Line x1={7.4} y1={8.9} x2={16.6} y2={8.9} stroke={color} strokeWidth={1.8} strokeLinecap="round" />
-      <Path
-        d="M4.8 21c0-3.7 3.2-6.2 7.2-6.2s7.2 2.5 7.2 6.2"
-        fill="none"
-        stroke={color}
-        strokeWidth={1.8}
-        strokeLinecap="round"
-      />
+      {/* Kufi cap */}
+      <Path d="M8.4 8.3c0-2.4 1.6-4.1 3.6-4.1s3.6 1.7 3.6 4.1z" {...stroke} />
+      {/* Face */}
+      <Path d="M8.7 8.3v1.6a3.3 3.3 0 0 0 6.6 0V8.3" {...stroke} />
+      {/* Shoulders */}
+      <Path d="M5.2 20.5c0-3.5 3-5.8 6.8-5.8s6.8 2.3 6.8 5.8" {...stroke} />
     </Svg>
   );
 }
 
-/** Muslim woman wearing a hijab (outline, 24px grid) */
+/** Muslim woman wearing a hijab (thin outline, 24px grid) */
 export function FemaleMuslimIcon({ size = 24, color }: { size?: number; color: string }) {
+  const stroke = { fill: 'none', stroke: color, strokeWidth: 1.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path
-        d="M12 2.8c-3.7 0-6.2 2.9-6.2 6.6 0 2.1.7 3.8 1.9 5C5.6 15.3 4.4 17.6 4.4 21h15.2c0-3.4-1.2-5.7-3.3-6.6 1.2-1.2 1.9-2.9 1.9-5 0-3.7-2.5-6.6-6.2-6.6z"
-        fill="none"
-        stroke={color}
-        strokeWidth={1.8}
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M12 6.4c-1.7 0-2.9 1.5-2.9 3.5s1.2 3.6 2.9 3.6 2.9-1.6 2.9-3.6-1.2-3.5-2.9-3.5z"
-        fill={color}
-        fillOpacity={0.22}
-        stroke={color}
-        strokeWidth={1.5}
-      />
+      {/* Hijab */}
+      <Path d="M12 3.3c-3.4 0-5.7 2.7-5.7 6.1 0 2 .7 3.6 1.8 4.7-2 .9-3.1 3-3.1 6.4h14c0-3.4-1.1-5.5-3.1-6.4 1.1-1.1 1.8-2.7 1.8-4.7 0-3.4-2.3-6.1-5.7-6.1z" {...stroke} />
+      {/* Face opening */}
+      <Path d="M12 6.6c-1.6 0-2.7 1.4-2.7 3.3s1.1 3.4 2.7 3.4 2.7-1.5 2.7-3.4-1.1-3.3-2.7-3.3z" {...stroke} />
     </Svg>
   );
 }
