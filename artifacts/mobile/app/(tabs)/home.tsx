@@ -634,15 +634,15 @@ export default function ReadinessScreen() {
                           {item.description}
                         </Text>
                         {MAKEUP_ITEM_IDS.includes(item.id) &&
-                        makeups.owed > 0 ? (
+                        makeups.marked > 0 ? (
                           <Text
                             style={[
                               styles.makeupNote,
                               { color: c.accentForeground },
                             ]}
                           >
-                            Fasting log: {makeups.remaining} of {makeups.owed}{" "}
-                            make-up fasts left
+                            Fasting log: {makeups.logged} make-up fasts logged for{" "}
+                            {makeups.marked} days marked missed or excused
                           </Text>
                         ) : null}
                         <View style={styles.links}>
@@ -743,7 +743,7 @@ export default function ReadinessScreen() {
               <View style={{ flex: 1, gap: 3 }}>
                 <Text style={[styles.tipLabel, { color: c.accentForeground }]}>
                   {randomTip.cat === "women"
-                    ? "FOR SISTERS"
+                    ? "SISTERS' TIP"
                     : `${randomTip.cat.toUpperCase()} TIP`}
                 </Text>
                 <Text style={[styles.tipText, { color: c.accentForeground }]}>

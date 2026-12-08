@@ -2,7 +2,16 @@ import { Feather } from '@expo/vector-icons';
 import { useAuth } from '@clerk/expo';
 import * as Linking from 'expo-linking';
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Platform,
+  Pressable,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useGetReferralSummary } from '@workspace/api-client-react';
 
 import { PageShell } from '@/components/PageShell';
@@ -14,7 +23,7 @@ import { useColors } from '@/hooks/useColors';
 
 const INVITE_MESSAGE =
   'I have been using Ramadan Companion to keep up my prayers, Qur’an reading and fasting all year round. ' +
-  'Join me in spreading goodness. The Prophet ﷺ said: “Whoever guides someone to goodness will have a reward like the one who does it.” (Muslim)';
+  'Join me in spreading goodness. The Prophet ﷺ said: “Whoever guides someone to goodness will have a reward like the one who does it.” (Sahih Muslim 1893)';
 
 export default function InviteScreen() {
   const c = useColors();
@@ -63,7 +72,7 @@ export default function InviteScreen() {
     <PageShell
       eyebrow="SPREAD GOODNESS"
       title="Invite a friend"
-      lead="Guiding someone to a good habit brings a reward like theirs, without reducing their own."
+      lead="Invite someone to build a good habit with you."
     >
       <Card style={styles.quote}>
         <Text style={[styles.arabic, { color: c.accent }]}>
@@ -72,7 +81,19 @@ export default function InviteScreen() {
         <Text style={[styles.body, { color: c.foreground }]}>
           “Whoever guides someone to goodness will have a reward like the one who does it.”
         </Text>
-        <Text style={[styles.source, { color: c.mutedForeground }]}>Sahih Muslim 1893</Text>
+        <Pressable
+          testID="invite-hadith-source"
+          accessibilityRole="link"
+          accessibilityLabel="Sahih Muslim 1893"
+          accessibilityHint="Opens the cited hadith."
+          onPress={() => {
+            void Linking.openURL('https://sunnah.com/muslim:1893').catch(() =>
+              Alert.alert('Unable to open source', 'Check your connection and try again.'),
+            );
+          }}
+        >
+          <Text style={[styles.source, { color: c.mutedForeground }]}>Sahih Muslim 1893</Text>
+        </Pressable>
       </Card>
 
       {!referralsEnabled ? (
@@ -165,7 +186,7 @@ const styles = StyleSheet.create({
   quote: { gap: 10, marginTop: 12 },
   arabic: { fontFamily: fonts.arabic, fontSize: 22, lineHeight: 40, textAlign: 'right' },
   body: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 22 },
-  source: { fontFamily: fonts.bodySemi, fontSize: 12 },
+  source: { fontFamily: fonts.bodySemi, fontSize: 12, textDecorationLine: 'underline' },
   shareBtn: {
     marginTop: 16,
     minHeight: 54,

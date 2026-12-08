@@ -209,7 +209,7 @@ export default function ImproveScreen() {
               title="Fasting log"
               subtitle={
                 mode === 'ramadan'
-                  ? "Mark each day's fast. Missed and excused days count towards make-up fasts."
+                  ? 'Mark each day as fasted, missed or excused. Use guidance you trust for make-up decisions.'
                   : 'Log voluntary and make-up fasts, and look back on last Ramadan.'
               }
             />

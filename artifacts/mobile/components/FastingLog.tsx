@@ -1,6 +1,7 @@
 import { Feather } from '@expo/vector-icons';
+import * as Linking from 'expo-linking';
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card, haptic } from '@/components/ui';
 import { LAST_TEN_FROM, type FastStatus } from '@/constants/data';
@@ -16,11 +17,15 @@ const NEXT: Record<'none' | FastStatus, FastStatus | null> = {
   excused: null,
 };
 
-/** Fasts owed (missed or excused) across the whole log */
+/** Counts user-marked fasts and make-up entries without determining religious obligations. */
 export function useMakeups() {
   const { fastLog, makeupsDone } = useApp();
-  const owed = Object.values(fastLog).filter((s) => s !== 'fasted').length;
-  return { owed, repaid: Math.min(makeupsDone, owed), remaining: Math.max(0, owed - makeupsDone) };
+  const marked = Object.values(fastLog).filter((s) => s !== 'fasted').length;
+  return {
+    marked,
+    logged: Math.min(makeupsDone, marked),
+    remaining: Math.max(0, marked - makeupsDone),
+  };
 }
 
 export function FastingLog() {
@@ -28,7 +33,7 @@ export function FastingLog() {
   const { fastLog, setFast, todayKey, changeMakeups } = useApp();
   const info = useMemo(() => ramadanInfo(todayKey), [todayKey]);
   const season = focusSeason(info);
-  const { owed, repaid, remaining } = useMakeups();
+  const { marked, logged, remaining } = useMakeups();
 
   const tone = (s: FastStatus | undefined) =>
     s === 'fasted'
@@ -90,9 +95,24 @@ export function FastingLog() {
               <Text style={[styles.title, { color: c.foreground }]}>Voluntary fasting</Text>
               <Text style={[styles.caption, { color: c.mutedForeground }]}>
                 {sunnahDay
-                  ? `It's ${weekday === 1 ? 'Monday' : 'Thursday'}, a day the Prophet (PBUH) liked to fast.`
-                  : 'Mondays and Thursdays are sunnah days to fast.'}
+                  ? `It's ${weekday === 1 ? 'Monday' : 'Thursday'}, when the Prophet ﷺ would try to fast.`
+                  : 'The Prophet ﷺ would try to fast on Mondays and Thursdays.'}
               </Text>
+              <Pressable
+                testID="fasting-source-tirmidhi-745"
+                accessibilityRole="link"
+                accessibilityLabel="Jami at-Tirmidhi 745"
+                accessibilityHint="Opens the cited hadith."
+                onPress={() => {
+                  void Linking.openURL('https://sunnah.com/tirmidhi:745').catch(() =>
+                    Alert.alert('Unable to open source', 'Check your connection and try again.'),
+                  );
+                }}
+              >
+                <Text style={[styles.source, { color: c.mutedForeground }]}>
+                  Jamiʿ at-Tirmidhi 745
+                </Text>
+              </Pressable>
             </View>
             <Text style={[styles.kept, { color: c.successForeground }]}>
               {voluntaryThisYear} in {year}
@@ -188,28 +208,31 @@ export function FastingLog() {
       <Card style={[styles.makeups, { backgroundColor: c.warmSurface, borderColor: c.accentSoft }]}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={[styles.title, { color: c.accentForeground }]}>
-            {remaining === 0 ? 'No make-up fasts owed' : `${remaining} make-up fast${remaining === 1 ? '' : 's'} to go`}
+            Make-up fast log
           </Text>
           <Text style={[styles.caption, { color: c.accentForeground }]}>
-            {owed} missed or excused, {repaid} repaid
+            {marked} days marked missed or excused · {logged} make-up fasts logged
+          </Text>
+          <Text style={[styles.caption, { color: c.accentForeground }]}>
+            Use guidance you trust to decide which make-up fasts apply.
           </Text>
         </View>
         <View style={styles.stepper}>
           <Pressable
             testID="makeup-minus"
-            accessibilityLabel="Remove a repaid fast"
-            disabled={repaid === 0}
+            accessibilityLabel="Remove a completed make-up fast from the log"
+            disabled={logged === 0}
             onPress={() => {
               haptic();
               changeMakeups(-1);
             }}
-            style={[styles.stepBtn, { borderColor: c.accent, opacity: repaid === 0 ? 0.4 : 1 }]}
+            style={[styles.stepBtn, { borderColor: c.accent, opacity: logged === 0 ? 0.4 : 1 }]}
           >
             <Feather name="minus" size={15} color={c.accentForeground} />
           </Pressable>
           <Pressable
             testID="makeup-plus"
-            accessibilityLabel="Log a repaid fast"
+            accessibilityLabel="Log a completed make-up fast"
             disabled={remaining === 0}
             onPress={() => {
               haptic('success');
@@ -242,6 +265,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   title: { fontFamily: fonts.bodySemi, fontSize: 15.5 },
   caption: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17 },
+  source: { fontFamily: fonts.bodySemi, fontSize: 12, textDecorationLine: 'underline' },
   kept: { fontFamily: fonts.bodyBold, fontSize: 13 },
   row: { flexDirection: 'row', gap: 8 },
   choice: { flex: 1, paddingVertical: 11, borderRadius: 12, borderWidth: 1, alignItems: 'center' },

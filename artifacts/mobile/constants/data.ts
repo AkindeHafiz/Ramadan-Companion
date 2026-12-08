@@ -66,9 +66,9 @@ export const BASELINE_ITEMS: ReadinessItem[] = [
   {
     id: 'exemptions',
     priority: 3,
-    title: 'Fasting Exemptions & Make-ups',
+    title: 'Fasting Guidance & Make-up Planning',
     description:
-      'Know your fasting circumstances (travel, illness, etc.) and plan make-up days',
+      'Review what applies to you with a trusted source, then plan any make-up days if needed',
     category: 'planning',
   },
   {
@@ -186,16 +186,16 @@ export const FEMALE_ITEMS: ReadinessItem[] = [
     priority: 17,
     title: 'Track Menstrual Cycle',
     description:
-      'Plan ahead for anticipated fasting breaks and schedule make-up days',
+      'If useful, track your cycle and seek trusted guidance about any fasting plans',
     category: 'women',
     femaleOnly: true,
   },
   {
     id: 'repay-fasts',
     priority: 18,
-    title: 'Repay Missed Fasts',
+    title: 'Make-up Fast Planning',
     description:
-      'Plan make-up fasts if applicable from pregnancy, breastfeeding, or menstruation',
+      'If make-up fasts apply to you, plan them with guidance you trust',
     category: 'women',
     femaleOnly: true,
   },
@@ -210,7 +210,7 @@ export function itemsForGender(gender: Gender): ReadinessItem[] {
 /** One general tip per category, shown as the "random tip". */
 export const CATEGORY_TIPS: Record<Category, string[]> = {
   spiritual: [
-    'Small deeds done consistently are most beloved to Allah. Pick one daily habit and protect it.',
+    'Choose one small act of worship and make space for it regularly.',
     "Write your Ramadan intentions on a card and keep it where you pray.",
   ],
   health: [
@@ -238,8 +238,8 @@ export const CATEGORY_TIPS: Record<Category, string[]> = {
     'Prepare Eid clothes before the last ten nights so your focus stays on worship.',
   ],
   women: [
-    'On days you cannot fast, keep dhikr, du\'a and charity going to stay connected.',
-    'Note your expected cycle dates so make-up days are planned in advance.',
+    'If you are not fasting, you might choose to stay connected through dhikr, du\'a or charity.',
+    'If useful, note expected cycle dates and seek guidance about any make-up fasts.',
   ],
 };
 
@@ -327,9 +327,9 @@ export const DAILY_DEEDS: Deed[] = [
   },
   {
     id: 'salat',
-    text: 'Performed all prayers (Salat) on time, in the Masjid, and at the earliest time possible',
+    text: 'Made time for my daily prayers',
   },
-  { id: 'sunnah-12', text: 'Prayed all the 12 of Sunnah prayers' },
+  { id: 'sunnah-12', text: 'Prayed voluntary Sunnah prayers' },
   { id: 'juz', text: "Read at least 1 Juz of the Qur'an", link: LINKS.quran },
   {
     id: 'memorize',
@@ -351,9 +351,9 @@ export const DAILY_DEEDS: Deed[] = [
     text: 'Listened to an Islamic lecture or joined a learning circle (Halqah)',
     link: LINKS.lectures,
   },
-  { id: 'rare-sunnah', text: 'Practised one rare Sunnah' },
+  { id: 'rare-sunnah', text: 'Practised a Sunnah I learned from a trusted source' },
   { id: 'dua-parents', text: "Made Du'a for parents" },
-  { id: 'good-deed', text: 'Commanded one good deed and/or forbade evil' },
+  { id: 'good-deed', text: 'Encouraged someone toward a good action' },
   { id: 'kinship', text: 'Strengthened ties of kinship' },
   { id: 'no-argue', text: 'Did not argue, nor backbite with anyone' },
   {
@@ -369,7 +369,7 @@ export const DAILY_DEEDS: Deed[] = [
     id: 'salawaat',
     text: 'Made Salawaat upon Prophet Muhammad (PBUH)',
   },
-  { id: 'tawbah', text: 'Made Tawbah & Ishtighfar (100 times)' },
+  { id: 'tawbah', text: 'Made Tawbah and sought forgiveness' },
   {
     id: 'dua-muslims',
     text: "Made a special Du'a for Muslims (known or unknown)",
@@ -393,7 +393,7 @@ export const DAILY_DEEDS: Deed[] = [
   },
   {
     id: 'mulk',
-    text: 'Read Surah Mulk before going to sleep',
+    text: 'Read Surah Al-Mulk',
     link: LINKS.quran,
   },
   { id: 'jannah', text: 'Asked Allah for Jannah and refuge from Jahannam' },
@@ -411,7 +411,7 @@ export const FRIDAY_DEEDS: Deed[] = [
   { id: 'fri-salawaat', text: 'Performed Salawaat upon the Prophet' },
   {
     id: 'fri-sunan',
-    text: "Observed the Friday Sunan - cut nails, trimmed pubic hair, performed Ghusl al-Jum'ah",
+    text: 'Reviewed a Friday practice with a trusted source',
   },
 ];
 
