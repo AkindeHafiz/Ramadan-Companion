@@ -44,22 +44,23 @@ export default function WelcomeScreen() {
         </View>
       </View>
 
-      <View style={styles.moonScene}>
-        <View style={[styles.star, styles.starOne]} />
-        <View style={[styles.star, styles.starTwo]} />
-        <View style={styles.crescent}>
-          <View style={styles.crescentCutout} />
+      <View style={styles.heroContent}>
+        <View style={styles.moonScene}>
+          <View style={styles.sceneArch} />
+          <View style={[styles.star, styles.starOne]} />
+          <View style={[styles.star, styles.starTwo]} />
+          <View style={styles.crescent}>
+            <View style={styles.crescentCutout} />
+          </View>
+          <Text style={styles.arabic} accessibilityLabel="Ramadan Kareem">رمضان كريم</Text>
         </View>
-        <Text style={styles.arabic} accessibilityLabel="Ramadan Kareem">رمضان كريم</Text>
-      </View>
 
-      <View style={styles.heroCopy}>
-        <Text style={[styles.title, compact && styles.titleCompact]}>
-          A gentler way{'\n'}to get ready for{'\n'}<Text style={styles.titleAccent}>Ramadan.</Text>
-        </Text>
-        <Text style={styles.description}>
-          Prepare with intention. Keep what helps beyond Ramadan.
-        </Text>
+        <View style={styles.heroCopy}>
+          <Text style={[styles.title, compact && styles.titleCompact]}>
+            A gentler way{'\n'}to get ready for{'\n'}<Text style={styles.titleAccent}>Ramadan</Text>
+          </Text>
+          <Text style={styles.description}>and stay committed throughout Ramadan.</Text>
+        </View>
       </View>
 
       <View style={styles.actions}>
@@ -119,71 +120,84 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
     appearanceControls: { flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 0 },
     brandName: { color: c.foreground, fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 1.2 },
     brandNameCompact: { fontSize: 8.5, letterSpacing: 0.7 },
-    heroCopy: {
-      alignItems: 'center',
-      alignSelf: 'center',
+    heroContent: {
       width: '100%',
-      maxWidth: 360,
-      paddingHorizontal: 1,
-      marginVertical: compact ? 18 : 28,
+      alignSelf: 'center',
+      maxWidth: 400,
+      marginVertical: compact ? 18 : 24,
+    },
+    heroCopy: {
+      alignItems: 'flex-start',
+      paddingHorizontal: 2,
+      marginTop: compact ? 20 : 24,
     },
     moonScene: {
-      height: compact ? 142 : 158,
+      height: compact ? 172 : 190,
       backgroundColor: c.secondary,
-      borderRadius: c.radius,
+      borderRadius: 26,
       borderWidth: 1,
       borderColor: c.border,
       overflow: 'hidden',
       position: 'relative',
-      marginTop: compact ? 16 : 22,
+    },
+    sceneArch: {
+      position: 'absolute',
+      width: compact ? 150 : 166,
+      height: compact ? 170 : 186,
+      right: compact ? 18 : 28,
+      bottom: 0,
+      borderWidth: 1,
+      borderColor: c.input,
+      borderBottomWidth: 0,
+      borderTopLeftRadius: 84,
+      borderTopRightRadius: 84,
     },
     crescent: {
       position: 'absolute',
-      width: compact ? 63 : 70,
-      height: compact ? 63 : 70,
-      borderRadius: compact ? 32 : 35,
+      width: compact ? 67 : 74,
+      height: compact ? 67 : 74,
+      borderRadius: compact ? 34 : 37,
       backgroundColor: c.heroCompleteStart,
-      top: compact ? 20 : 23,
-      right: compact ? 67 : 83,
+      top: compact ? 22 : 26,
+      right: compact ? 72 : 86,
       overflow: 'hidden',
     },
     crescentCutout: {
       position: 'absolute',
-      width: compact ? 60 : 67,
-      height: compact ? 60 : 67,
-      borderRadius: compact ? 30 : 34,
+      width: compact ? 64 : 71,
+      height: compact ? 64 : 71,
+      borderRadius: compact ? 32 : 36,
       backgroundColor: c.secondary,
-      top: -11,
-      left: compact ? 23 : 26,
+      top: -12,
+      left: compact ? 25 : 28,
     },
     star: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: c.warm },
-    starOne: { top: 34, right: compact ? 188 : 208 },
-    starTwo: { top: 80, right: compact ? 33 : 38, width: 3, height: 3 },
+    starOne: { top: 43, right: compact ? 192 : 214 },
+    starTwo: { top: 98, right: compact ? 38 : 48, width: 3, height: 3 },
     arabic: {
       position: 'absolute',
-      left: 17,
-      bottom: 14,
+      left: 20,
+      bottom: 21,
       fontFamily: fonts.arabic,
-      fontSize: compact ? 20 : 22,
+      fontSize: compact ? 22 : 24,
       color: c.accentForeground,
     },
     title: {
       color: c.foreground,
       fontFamily: fonts.display,
-      fontSize: 38,
-      lineHeight: 46,
-      textAlign: 'center',
+      fontSize: 36,
+      lineHeight: 43,
+      textAlign: 'left',
     },
-    titleCompact: { fontSize: 33, lineHeight: 39 },
+    titleCompact: { fontSize: 32, lineHeight: 38 },
     titleAccent: { color: c.primary },
     description: {
-      color: c.mutedForeground,
-      fontFamily: fonts.body,
+      color: c.accent,
+      fontFamily: fonts.bodySemi,
       fontSize: 14,
-      lineHeight: 22,
-      marginTop: 14,
-      maxWidth: 310,
-      textAlign: 'center',
+      lineHeight: 21,
+      marginTop: 8,
+      maxWidth: 320,
     },
     actions: { gap: 8, marginBottom: 8 },
     primaryButton: {
