@@ -33,8 +33,11 @@ export default function WelcomeScreen() {
         <View style={styles.brandLockup}>
           <BrandMark size={44} />
           <View style={styles.brandCopy}>
-            <Text numberOfLines={1} style={[styles.brandName, compact && styles.brandNameCompact]}>
-              RAMADAN COMPANION
+            <Text style={[styles.brandName, compact && styles.brandNameCompact]}>
+              RAMADAN
+            </Text>
+            <Text style={[styles.brandName, compact && styles.brandNameCompact]}>
+              COMPANION
             </Text>
           </View>
         </View>
@@ -46,6 +49,7 @@ export default function WelcomeScreen() {
 
       <View style={styles.heroContent}>
         <View style={styles.moonScene}>
+          <View style={styles.sceneHalo} />
           <View style={styles.sceneArch} />
           <View style={[styles.star, styles.starOne]} />
           <View style={[styles.star, styles.starTwo]} />
@@ -128,10 +132,10 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       gap: 8,
     },
     brandLockup: { flexDirection: 'row', alignItems: 'center', gap: 9, flexShrink: 1 },
-    brandCopy: { flexShrink: 1 },
+    brandCopy: { flexShrink: 1, justifyContent: 'center', gap: 1 },
     appearanceControls: { flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 0 },
-    brandName: { color: c.foreground, fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 1.2 },
-    brandNameCompact: { fontSize: 8.5, letterSpacing: 0.7 },
+    brandName: { color: c.foreground, fontFamily: fonts.bodyBold, fontSize: 9.5, lineHeight: 12, letterSpacing: 1.1 },
+    brandNameCompact: { fontSize: 8, lineHeight: 10, letterSpacing: 0.6 },
     heroContent: {
       width: '100%',
       alignSelf: 'center',
@@ -166,6 +170,16 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       borderColor: c.border,
       overflow: 'hidden',
       position: 'relative',
+    },
+    sceneHalo: {
+      position: 'absolute',
+      width: '36%',
+      aspectRatio: 1,
+      top: '3%',
+      right: '17%',
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: c.border,
     },
     sceneArch: {
       position: 'absolute',

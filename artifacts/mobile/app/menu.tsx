@@ -6,7 +6,6 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptic } from '@/components/ui';
-import { AUTH_ENABLED } from '@/constants/features';
 import { fonts } from '@/constants/fonts';
 import { useColors } from '@/hooks/useColors';
 
@@ -97,32 +96,24 @@ export default function MenuScreen() {
           ))}
         </View>
 
-        {AUTH_ENABLED && isSignedIn ? (
-          <Pressable
-            testID="menu-sign-out"
-            accessibilityRole="button"
-            onPress={async () => {
-              haptic();
-              await signOut();
-              router.dismissAll();
-              router.replace('/');
-            }}
-            style={({ pressed }) => [
-              styles.signOut,
-              { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.75 : 1 },
-            ]}
-          >
-            <Feather name="log-out" size={17} color={c.destructive} />
-            <Text style={[styles.label, { color: c.destructive }]}>Log out</Text>
-          </Pressable>
-        ) : (
-          <View style={[styles.note, { backgroundColor: c.accentSoft }]}>
-            <Feather name="info" size={15} color={c.accentForeground} />
-            <Text style={[styles.caption, { color: c.accentForeground, flex: 1 }]}>
-              You're using the app as a guest. Accounts, sign-in and log out will arrive with the public release.
-            </Text>
-          </View>
-        )}
+        <Pressable
+          testID="menu-sign-out"
+          accessibilityRole="button"
+          accessibilityLabel="Log out and return to welcome screen"
+          onPress={async () => {
+            haptic();
+            if (isSignedIn) await signOut();
+            router.dismissAll();
+            router.replace('/');
+          }}
+          style={({ pressed }) => [
+            styles.signOut,
+            { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.75 : 1 },
+          ]}
+        >
+          <Feather name="log-out" size={17} color={c.destructive} />
+          <Text style={[styles.label, { color: c.destructive }]}>Log out</Text>
+        </Pressable>
       </ScrollView>
     </View>
   );
