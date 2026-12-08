@@ -78,7 +78,6 @@ function LandingV2() {
           <div className="v2-wrap">
             <div className="v2-hero-topline">
               <span className="v2-kicker"><span className="kicker-dot" /> A practical companion for your practice</span>
-              <Link className="v2-version-link" href="/v1" data-testid="link-v2-version-one">Explore Version 1 <ArrowRight size={13} /></Link>
             </div>
             <div className="v2-hero-grid">
               <div className="v2-hero-copy">
@@ -270,7 +269,6 @@ function LandingV2() {
           <Brand />
           <p>A personal companion for the habits you want to keep.</p>
           <div className="v2-footer-links">
-            <Link href="/v1" data-testid="link-v2-footer-version-one">Version 1</Link>
             <a href="#top" data-testid="link-v2-back-top">Back to top ↑</a>
             <a href={appHref} data-testid="link-v2-footer-app">Open the app</a>
           </div>

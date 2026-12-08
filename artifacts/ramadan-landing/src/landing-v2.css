@@ -36,9 +36,8 @@
 .landing-v2 .v2-hero { background: var(--v2-paper); position: relative; }
 .landing-v2 .v2-hero > .v2-wrap { padding-top: 26px; }
 .landing-v2 .v2-hero-topline { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--v2-line); padding-bottom: 15px; }
-.landing-v2 .v2-kicker, .landing-v2 .v2-version-link { display: inline-flex; align-items: center; gap: 9px; color: var(--v2-muted); font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.landing-v2 .v2-kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--v2-muted); font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
 .landing-v2 .kicker-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--v2-coral); box-shadow: 0 0 0 4px #f1ddd5; }
-.landing-v2 .v2-version-link { color: var(--v2-violet); letter-spacing: .02em; text-transform: none; }
 .landing-v2 .v2-hero-grid { display: grid; grid-template-columns: .98fr 1.02fr; min-height: 578px; align-items: center; gap: 54px; padding: 44px 0 50px; }
 .landing-v2 .v2-hero-copy { padding: 8px 0 30px; animation: v2-rise .65s both; }
 .landing-v2 .v2-overline { color: var(--v2-violet); text-transform: uppercase; letter-spacing: .14em; font-size: 10px; font-weight: 700; margin: 0 0 18px; }
