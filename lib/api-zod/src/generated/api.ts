@@ -20,20 +20,35 @@ export const HealthCheckResponse = zod.object({
 /**
  * @summary Get the signed-in user's progress
  */
+export const getProgressResponseVersionMin = 0;
+
+
+
 export const GetProgressResponse = zod.object({
-  "data": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()])
+  "data": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]),
+  "version": zod.int().min(getProgressResponseVersionMin)
 })
 
 
 /**
  * @summary Save the signed-in user's progress
  */
+export const saveProgressBodyVersionMin = 0;
+
+
+
 export const SaveProgressBody = zod.object({
-  "data": zod.record(zod.string(), zod.unknown())
+  "data": zod.record(zod.string(), zod.unknown()),
+  "version": zod.int().min(saveProgressBodyVersionMin)
 })
 
+export const saveProgressResponseVersionMin = 0;
+
+
+
 export const SaveProgressResponse = zod.object({
-  "data": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()])
+  "data": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()]),
+  "version": zod.int().min(saveProgressResponseVersionMin)
 })
 
 

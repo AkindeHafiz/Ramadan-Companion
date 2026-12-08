@@ -13,10 +13,21 @@ export interface ProgressData { [key: string]: unknown }
 
 export interface ProgressRequest {
   data: ProgressData;
+  /** @minimum 0 */
+  version: number;
 }
 
 export interface ProgressResponse {
   data: ProgressData | null;
+  /** @minimum 0 */
+  version: number;
+}
+
+export interface ProgressConflict {
+  error: string;
+  data: ProgressData | null;
+  /** @minimum 0 */
+  version: number;
 }
 
 export interface ReferralSummary {

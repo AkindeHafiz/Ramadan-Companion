@@ -59,6 +59,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProgressResponse"
+        "409":
+          description: Progress changed after the submitted version was loaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressConflict"
         "400":
           description: Invalid progress payload
         "401":
@@ -97,8 +103,12 @@ components:
       properties:
         data:
           $ref: "#/components/schemas/ProgressData"
+        version:
+          type: integer
+          minimum: 0
       required:
         - data
+        - version
     ProgressResponse:
       type: object
       properties:
@@ -106,8 +116,28 @@ components:
           oneOf:
             - $ref: "#/components/schemas/ProgressData"
             - type: "null"
+        version:
+          type: integer
+          minimum: 0
       required:
         - data
+        - version
+    ProgressConflict:
+      type: object
+      properties:
+        error:
+          type: string
+        data:
+          oneOf:
+            - $ref: "#/components/schemas/ProgressData"
+            - type: "null"
+        version:
+          type: integer
+          minimum: 0
+      required:
+        - error
+        - data
+        - version
     ReferralSummary:
       type: object
       properties:

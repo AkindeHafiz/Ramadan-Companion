@@ -9,4 +9,6 @@ import type { ProgressData } from './progressData';
 
 export interface ProgressResponse {
   data: ProgressData | null;
+  /** @minimum 0 */
+  version: number;
 }

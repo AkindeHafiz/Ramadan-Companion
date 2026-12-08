@@ -7,6 +7,7 @@
  */
 
 export * from './healthStatus';
+export * from './progressConflict';
 export * from './progressData';
 export * from './progressRequest';
 export * from './progressResponse';

@@ -26,6 +26,7 @@ import type {
 
 import type {
   HealthStatus,
+  ProgressConflict,
   ProgressRequest,
   ProgressResponse,
   ReferralSummary
@@ -303,7 +304,7 @@ return customFetch<ProgressResponse>(getSaveProgressUrl(),
 
 export const getSaveProgressMutationKey = () => ['saveProgress'] as const;
 
-export const getSaveProgressMutationOptions = <TError = ErrorType<void>,
+export const getSaveProgressMutationOptions = <TError = ErrorType<void | ProgressConflict>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveProgress>>, TError,SaveProgressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof saveProgress>>, TError,SaveProgressMutationVariables, TContext> => {
 
@@ -332,13 +333,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type SaveProgressMutationResult = NonNullable<Awaited<ReturnType<typeof saveProgress>>>
     export type SaveProgressMutationBody = BodyType<ProgressRequest>
-    export type SaveProgressMutationError = ErrorType<void>
+    export type SaveProgressMutationError = ErrorType<void | ProgressConflict>
     export type SaveProgressMutationVariables = {data: BodyType<ProgressRequest>}
 
     /**
  * @summary Save the signed-in user's progress
  */
-export const useSaveProgress = <TError = ErrorType<void>,
+export const useSaveProgress = <TError = ErrorType<void | ProgressConflict>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveProgress>>, TError,SaveProgressMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof saveProgress>>,

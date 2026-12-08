@@ -272,21 +272,26 @@ export function SettingsCard() {
             : 'Progress is stored on this device until account sign-in is introduced. Export a backup to keep an extra copy.'}
         </Text>
         {isSignedIn ? (
-          <Text
-            accessibilityLiveRegion="polite"
-            style={[
-              styles.caption,
-              { color: syncStatus === 'offline' ? c.destructive : c.mutedForeground },
-            ]}
-          >
-            {syncStatus === 'syncing'
-              ? 'Syncing your progress…'
-              : syncStatus === 'offline'
-                ? 'Sync is unavailable. Your progress is saved on this device and will sync when the connection returns.'
-                : syncStatus === 'synced'
-                  ? 'Your progress is synced to your account.'
-                  : 'Connecting your progress to your account…'}
-          </Text>
+          <>
+            <Text
+              accessibilityLiveRegion="polite"
+              style={[
+                styles.caption,
+                { color: syncStatus === 'offline' ? c.destructive : c.mutedForeground },
+              ]}
+            >
+              {syncStatus === 'syncing'
+                ? 'Syncing your progress…'
+                : syncStatus === 'offline'
+                  ? 'Sync is unavailable. Your progress is saved on this device and will sync when the connection returns.'
+                  : syncStatus === 'synced'
+                    ? 'Your progress is synced to your account.'
+                    : 'Connecting your progress to your account…'}
+            </Text>
+            <Text style={[styles.caption, { color: c.mutedForeground }]}>
+              Separate changes from your devices are combined. If both devices change the same item before syncing, this device’s change is kept.
+            </Text>
+          </>
         ) : null}
         <View style={styles.chips}>
           <Chip testID="export-backup" label="Export backup" active={false} onPress={onExport} />

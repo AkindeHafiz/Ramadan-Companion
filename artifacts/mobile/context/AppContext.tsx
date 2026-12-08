@@ -20,6 +20,7 @@ import {
 } from '@workspace/api-client-react';
 
 import type { Deed, FastStatus, Gender } from '@/constants/data';
+import { equalProgress, mergeProgress } from '@/lib/progress-merge';
 
 /** Local calendar day key, e.g. 2026-12-07 */
 export function dayKey(d: Date = new Date()): string {
@@ -92,6 +93,14 @@ const STORAGE_KEY = 'ramadan-companion:v1';
 const LEGACY_STORAGE_KEY = STORAGE_KEY;
 const userStorageKey = (userId: string) =>
   `${STORAGE_KEY}:user:${encodeURIComponent(userId)}`;
+const userSyncMetadataKey = (userId: string) =>
+  `${userStorageKey(userId)}:sync-metadata`;
+
+interface ProgressSyncMetadata {
+  version: number;
+  base: PersistedState;
+  pending: boolean;
+}
 
 const EMPTY: PersistedState = {
   gender: null,
@@ -201,25 +210,47 @@ function parseStoredState(raw: string | null): PersistedState | null {
   }
 }
 
-function mergeProgress(remote: PersistedState, local: PersistedState): PersistedState {
-  const merge = (remoteValue: unknown, localValue: unknown): unknown => {
-    if (
-      remoteValue &&
-      localValue &&
-      typeof remoteValue === 'object' &&
-      typeof localValue === 'object' &&
-      !Array.isArray(remoteValue) &&
-      !Array.isArray(localValue)
-    ) {
-      const merged: Record<string, unknown> = { ...remoteValue };
-      for (const [key, value] of Object.entries(localValue)) {
-        merged[key] = key in merged ? merge(merged[key], value) : value;
-      }
-      return merged;
-    }
-    return localValue;
+function parseSyncMetadata(raw: string | null): ProgressSyncMetadata | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<ProgressSyncMetadata>;
+    if (!Number.isInteger(parsed.version) || (parsed.version ?? -1) < 0) return null;
+    return {
+      version: parsed.version!,
+      base:
+        parsed.base && typeof parsed.base === 'object' && !Array.isArray(parsed.base)
+          ? sanitize(parsed.base)
+          : sanitize(EMPTY),
+      pending: parsed.pending === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function parseProgressConflict(error: unknown): {
+  data: Record<string, unknown> | null;
+  version: number;
+} | null {
+  if (!error || typeof error !== 'object') return null;
+  const apiError = error as { status?: unknown; data?: unknown };
+  if (apiError.status !== 409 || !apiError.data || typeof apiError.data !== 'object') {
+    return null;
+  }
+  const conflict = apiError.data as Record<string, unknown>;
+  if (
+    !Number.isInteger(conflict.version) ||
+    (conflict.version as number) < 0 ||
+    (conflict.data !== null &&
+      (typeof conflict.data !== 'object' ||
+        Array.isArray(conflict.data)))
+  ) {
+    return null;
+  }
+  return {
+    data: conflict.data as Record<string, unknown> | null,
+    version: conflict.version as number,
   };
-  return sanitize(merge(remote, local) as Partial<PersistedState>);
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -237,13 +268,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const [state, setState] = useState<PersistedState>(EMPTY);
   const stateRef = useRef<PersistedState>(state);
-  stateRef.current = state;
   const [loaded, setLoaded] = useState<boolean>(false);
   const [syncStatus, setSyncStatus] =
     useState<AppContextValue['syncStatus']>('loading');
   const [syncRetryTick, setSyncRetryTick] = useState(0);
   const cloudReadyRef = useRef(false);
-  const pendingOfflineEditsRef = useRef(false);
+  const pendingLocalEditsRef = useRef(false);
+  const syncVersionRef = useRef(0);
+  const baseStateRef = useRef<PersistedState>(sanitize(EMPTY));
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
   const bootstrapPhaseRef = useRef('');
   const progressQuery = useGetProgress({
     query: {
@@ -260,8 +293,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // cached progress is never displayed while another account is loading.
   useEffect(() => {
     cloudReadyRef.current = false;
-    pendingOfflineEditsRef.current = false;
+    pendingLocalEditsRef.current = false;
+    syncVersionRef.current = 0;
+    baseStateRef.current = sanitize(EMPTY);
+    saveQueueRef.current = Promise.resolve();
     bootstrapPhaseRef.current = '';
+    stateRef.current = EMPTY;
     setState(EMPTY);
     setLoaded(false);
     setSyncStatus(accountId ? 'syncing' : 'loading');
@@ -279,7 +316,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       let cancelled = false;
       AsyncStorage.getItem(LEGACY_STORAGE_KEY)
         .then((raw) => {
-          if (!cancelled) setState(parseStoredState(raw) ?? EMPTY);
+          if (!cancelled) {
+            const localState = parseStoredState(raw) ?? sanitize(EMPTY);
+            baseStateRef.current = sanitize(EMPTY);
+            stateRef.current = localState;
+            setState(localState);
+          }
         })
         .catch(() => {
           if (!cancelled) setState(EMPTY);
@@ -300,43 +342,65 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       void (async () => {
         const accountKey = userStorageKey(accountId);
-        const [accountRaw, legacyRaw] = await Promise.all([
+        const [accountRaw, legacyRaw, metadataRaw] = await Promise.all([
           AsyncStorage.getItem(accountKey),
           AsyncStorage.getItem(LEGACY_STORAGE_KEY),
+          AsyncStorage.getItem(userSyncMetadataKey(accountId)),
         ]);
         const accountState = parseStoredState(accountRaw);
         const legacyState = parseStoredState(legacyRaw);
+        const metadata = parseSyncMetadata(metadataRaw);
         const remoteRaw = progressQuery.data.data;
         const remoteState =
           remoteRaw && typeof remoteRaw === 'object' && !Array.isArray(remoteRaw)
             ? sanitize(remoteRaw as Partial<PersistedState>)
             : null;
-        const wasOffline = pendingOfflineEditsRef.current;
-        const cachedState = stateRef.current;
+        const remoteVersion = progressQuery.data.version;
+        const wasOffline =
+          pendingLocalEditsRef.current || metadata?.pending === true;
+        const cachedState =
+          pendingLocalEditsRef.current || !metadata?.pending
+            ? stateRef.current
+            : accountState ?? stateRef.current;
+        const localState = accountState ?? legacyState ?? sanitize(EMPTY);
+        const baseState =
+          metadata?.base ?? accountState ?? sanitize(EMPTY);
 
         let nextState: PersistedState;
         if (remoteState) {
           nextState = wasOffline
-            ? mergeProgress(remoteState, cachedState)
+            ? sanitize(mergeProgress(baseState, cachedState, remoteState))
             : remoteState;
         } else {
-          const localState = accountState ?? legacyState;
           nextState = wasOffline
-            ? mergeProgress(localState ?? sanitize(EMPTY), cachedState)
-            : localState ?? sanitize(EMPTY);
+            ? sanitize(mergeProgress(baseState, cachedState, localState))
+            : localState;
         }
 
         await AsyncStorage.setItem(accountKey, JSON.stringify(nextState));
+        const serverBase = remoteState ?? sanitize(EMPTY);
+        const hasPendingChanges = !equalProgress(nextState, serverBase);
+        await AsyncStorage.setItem(
+          userSyncMetadataKey(accountId),
+          JSON.stringify({
+            version: remoteVersion,
+            base: serverBase,
+            pending: hasPendingChanges,
+          } satisfies ProgressSyncMetadata),
+        );
         // The old unscoped value is claimed once and then removed, preventing
         // a later account on this device from inheriting it.
         await AsyncStorage.removeItem(LEGACY_STORAGE_KEY);
         if (cancelled || activeAccountRef.current !== accountId) return;
 
         cloudReadyRef.current = true;
-        pendingOfflineEditsRef.current = false;
+        syncVersionRef.current = remoteVersion;
+        baseStateRef.current = serverBase;
+        pendingLocalEditsRef.current = hasPendingChanges;
+        stateRef.current = nextState;
         setState(nextState);
         setLoaded(true);
-        setSyncStatus('syncing');
+        setSyncStatus(hasPendingChanges ? 'syncing' : 'synced');
       })().catch(() => {
         if (cancelled || activeAccountRef.current !== accountId) return;
         setLoaded(true);
@@ -353,16 +417,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (bootstrapPhaseRef.current === phase) return;
       bootstrapPhaseRef.current = phase;
       let cancelled = false;
-      AsyncStorage.getItem(userStorageKey(accountId))
-        .then((raw) => {
+      Promise.all([
+        AsyncStorage.getItem(userStorageKey(accountId)),
+        AsyncStorage.getItem(userSyncMetadataKey(accountId)),
+      ])
+        .then(([raw, metadataRaw]) => {
           if (cancelled || activeAccountRef.current !== accountId) return;
-          setState(parseStoredState(raw) ?? EMPTY);
+          const localState = parseStoredState(raw) ?? sanitize(EMPTY);
+          const metadata = parseSyncMetadata(metadataRaw);
+          baseStateRef.current = metadata?.base ?? localState;
+          syncVersionRef.current = metadata?.version ?? 0;
+          pendingLocalEditsRef.current = metadata?.pending === true;
+          stateRef.current = localState;
+          setState(localState);
           setLoaded(true);
           setSyncStatus('offline');
         })
         .catch(() => {
           if (!cancelled && activeAccountRef.current === accountId) {
-            setState(EMPTY);
+            baseStateRef.current = sanitize(EMPTY);
+            syncVersionRef.current = 0;
+            pendingLocalEditsRef.current = false;
+            stateRef.current = sanitize(EMPTY);
+            setState(sanitize(EMPTY));
             setLoaded(true);
             setSyncStatus('offline');
           }
@@ -408,21 +485,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const update = useCallback(
     (fn: (prev: PersistedState) => PersistedState) => {
       if (activeAccountRef.current !== accountId) return;
-      setState((prev) => {
-        if (activeAccountRef.current !== accountId) return prev;
-        const changed = fn(prev);
-        const next = changed.usageDays[todayKey]
-          ? changed
-          : { ...changed, usageDays: { ...changed.usageDays, [todayKey]: true } };
-        if (accountId && !cloudReadyRef.current) {
-          pendingOfflineEditsRef.current = true;
-        }
+      const changed = fn(stateRef.current);
+      const next = changed.usageDays[todayKey]
+        ? changed
+        : { ...changed, usageDays: { ...changed.usageDays, [todayKey]: true } };
+      stateRef.current = next;
+      setState(next);
+      if (accountId) {
+        pendingLocalEditsRef.current = true;
         AsyncStorage.setItem(
-          accountId ? userStorageKey(accountId) : LEGACY_STORAGE_KEY,
-          JSON.stringify(next),
+          userSyncMetadataKey(accountId),
+          JSON.stringify({
+            version: syncVersionRef.current,
+            base: baseStateRef.current,
+            pending: true,
+          } satisfies ProgressSyncMetadata),
         ).catch(() => {});
-        return next;
-      });
+      }
+      AsyncStorage.setItem(
+        accountId ? userStorageKey(accountId) : LEGACY_STORAGE_KEY,
+        JSON.stringify(next),
+      ).catch(() => {});
     },
     [accountId, todayKey],
   );
@@ -432,24 +515,94 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!accountId || !loaded || !cloudReadyRef.current) return;
     setSyncStatus('syncing');
     const timer = setTimeout(() => {
-      void (async () => {
+      const queuedSave = saveQueueRef.current.catch(() => undefined).then(async () => {
+        if (activeAccountRef.current !== accountId) return;
+        let attempt = 0;
         try {
-          if (activeAccountRef.current !== accountId) return;
-          await AsyncStorage.setItem(
-            userStorageKey(accountId),
-            JSON.stringify(state),
-          );
-          await saveMutation.mutateAsync({
-            data: { data: state as unknown as ProgressData },
-          });
-          if (activeAccountRef.current === accountId) {
-            pendingOfflineEditsRef.current = false;
-            setSyncStatus('synced');
+          while (attempt < 3) {
+            const localState = stateRef.current;
+            const baseState = baseStateRef.current;
+            if (equalProgress(localState, baseState)) {
+              pendingLocalEditsRef.current = false;
+              await AsyncStorage.setItem(
+                userSyncMetadataKey(accountId),
+                JSON.stringify({
+                  version: syncVersionRef.current,
+                  base: baseState,
+                  pending: false,
+                } satisfies ProgressSyncMetadata),
+              );
+              if (activeAccountRef.current === accountId) setSyncStatus('synced');
+              return;
+            }
+
+            try {
+              const response = await saveMutation.mutateAsync({
+                data: {
+                  data: localState as unknown as ProgressData,
+                  version: syncVersionRef.current,
+                },
+              });
+              if (activeAccountRef.current !== accountId) return;
+
+              const savedState = response.data
+                ? sanitize(response.data as Partial<PersistedState>)
+                : localState;
+              syncVersionRef.current = response.version;
+              baseStateRef.current = savedState;
+              const hasPendingChanges = !equalProgress(stateRef.current, savedState);
+              pendingLocalEditsRef.current = hasPendingChanges;
+              await AsyncStorage.setItem(
+                userStorageKey(accountId),
+                JSON.stringify(stateRef.current),
+              );
+              await AsyncStorage.setItem(
+                userSyncMetadataKey(accountId),
+                JSON.stringify({
+                  version: response.version,
+                  base: savedState,
+                  pending: hasPendingChanges,
+                } satisfies ProgressSyncMetadata),
+              );
+              if (!hasPendingChanges) setSyncStatus('synced');
+              return;
+            } catch (error) {
+              const conflict = parseProgressConflict(error);
+              if (!conflict) throw error;
+
+              const remoteState = conflict.data
+                ? sanitize(conflict.data as Partial<PersistedState>)
+                : sanitize(EMPTY);
+              const latestLocalState = stateRef.current;
+              const mergedState = sanitize(
+                mergeProgress(baseStateRef.current, latestLocalState, remoteState),
+              );
+              syncVersionRef.current = conflict.version;
+              baseStateRef.current = remoteState;
+              pendingLocalEditsRef.current = !equalProgress(mergedState, remoteState);
+              stateRef.current = mergedState;
+              await AsyncStorage.setItem(
+                userStorageKey(accountId),
+                JSON.stringify(mergedState),
+              );
+              await AsyncStorage.setItem(
+                userSyncMetadataKey(accountId),
+                JSON.stringify({
+                  version: conflict.version,
+                  base: remoteState,
+                  pending: pendingLocalEditsRef.current,
+                } satisfies ProgressSyncMetadata),
+              );
+              setState(mergedState);
+              attempt += 1;
+            }
           }
-        } catch {
+          throw new Error('Progress kept locally after repeated concurrent edits.');
+        } catch (error) {
           if (activeAccountRef.current === accountId) setSyncStatus('offline');
         }
-      })();
+      });
+      saveQueueRef.current = queuedSave;
     }, 300);
     return () => clearTimeout(timer);
   }, [accountId, loaded, saveMutation.mutateAsync, state, syncRetryTick]);
