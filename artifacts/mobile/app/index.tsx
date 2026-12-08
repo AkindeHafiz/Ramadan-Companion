@@ -46,16 +46,14 @@ export default function WelcomeScreen() {
 
       <View style={styles.heroContent}>
         <View style={styles.moonScene}>
+          <View style={styles.sceneArch} />
           <View style={[styles.star, styles.starOne]} />
           <View style={[styles.star, styles.starTwo]} />
           <View style={[styles.star, styles.starThree]} />
-          <View style={[styles.star, styles.starFour]} />
-          <View style={styles.greetingRow}>
-            <Text style={styles.arabic} accessibilityLabel="Ramadan Kareem">رمضان كريم</Text>
-            <View style={styles.crescent}>
-              <View style={styles.crescentCutout} />
-            </View>
+          <View style={styles.crescent}>
+            <View style={styles.crescentCutout} />
           </View>
+          <Text style={styles.arabic} accessibilityLabel="Ramadan Kareem">رمضان كريم</Text>
         </View>
 
         <View style={styles.heroCopy}>
@@ -104,11 +102,13 @@ export default function WelcomeScreen() {
 }
 
 function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
+  const pageBackground = c.isDark ? c.background : c.muted;
+
   return StyleSheet.create({
-    scroll: { flex: 1, backgroundColor: c.background },
+    scroll: { flex: 1, backgroundColor: pageBackground },
     screen: {
       flexGrow: 1,
-      backgroundColor: c.background,
+      backgroundColor: pageBackground,
       paddingHorizontal: compact ? 20 : 24,
       justifyContent: 'space-between',
     },
@@ -135,42 +135,55 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
       marginTop: compact ? 20 : 24,
     },
     moonScene: {
-      height: compact ? 176 : 198,
+      height: compact ? 184 : 198,
+      backgroundColor: c.secondary,
+      borderRadius: 26,
+      borderWidth: 1,
+      borderColor: c.border,
+      overflow: 'hidden',
       position: 'relative',
     },
-    greetingRow: {
+    sceneArch: {
       position: 'absolute',
-      left: 10,
-      top: compact ? 30 : 34,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 4,
+      width: compact ? 150 : 166,
+      height: compact ? 178 : 192,
+      right: compact ? 18 : 28,
+      bottom: 0,
+      borderWidth: 1,
+      borderColor: c.input,
+      borderBottomWidth: 0,
+      borderTopLeftRadius: 84,
+      borderTopRightRadius: 84,
     },
     crescent: {
-      width: compact ? 58 : 64,
-      height: compact ? 58 : 64,
-      borderRadius: compact ? 29 : 32,
+      position: 'absolute',
+      width: compact ? 66 : 72,
+      height: compact ? 66 : 72,
+      borderRadius: compact ? 33 : 36,
       backgroundColor: c.heroCompleteStart,
       overflow: 'hidden',
-      marginLeft: 0,
+      top: compact ? 20 : 23,
+      right: compact ? 69 : 82,
     },
     crescentCutout: {
       position: 'absolute',
-      width: compact ? 54 : 60,
-      height: compact ? 54 : 60,
-      borderRadius: compact ? 27 : 30,
-      backgroundColor: c.background,
-      top: -7,
-      left: -9,
+      width: compact ? 62 : 68,
+      height: compact ? 62 : 68,
+      borderRadius: compact ? 31 : 34,
+      backgroundColor: c.secondary,
+      top: compact ? 5 : 6,
+      left: compact ? -9 : -10,
     },
     star: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: c.mutedForeground, opacity: 0.65 },
-    starOne: { top: 16, right: compact ? 72 : 92 },
-    starTwo: { top: 51, right: 12, width: 3, height: 3 },
-    starThree: { top: 112, left: compact ? 90 : 110, width: 3, height: 3 },
-    starFour: { top: 84, right: compact ? 126 : 154, width: 3, height: 3 },
+    starOne: { top: 52, left: compact ? 120 : 138 },
+    starTwo: { top: 112, right: compact ? 34 : 40, width: 3, height: 3 },
+    starThree: { top: 28, right: compact ? 118 : 142, width: 3, height: 3 },
     arabic: {
+      position: 'absolute',
+      left: 18,
+      bottom: 20,
       fontFamily: fonts.arabic,
-      fontSize: compact ? 27 : 29,
+      fontSize: compact ? 24 : 26,
       color: c.accentForeground,
       writingDirection: 'rtl',
     },
