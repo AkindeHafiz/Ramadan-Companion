@@ -157,6 +157,7 @@ export default function OverviewScreen() {
           eyebrow="RAMADAN COMPANION"
           title="Home"
           lead="Your starting point for daily worship, Ramadan preparation and progress."
+          brandOffset={-8}
         />
 
         <Card style={[styles.banner, { backgroundColor: c.heroStart, borderColor: c.heroStart }]}>
