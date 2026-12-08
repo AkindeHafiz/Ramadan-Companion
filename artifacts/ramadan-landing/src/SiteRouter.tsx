@@ -13,11 +13,11 @@ function SiteRoutes() {
   useEffect(() => {
     document.title = isVersionOne
       ? 'Ramadan Companion — Prepare with intention'
-      : 'Ramadan Companion — A practical companion for your practice';
+      : 'Ramadan Companion — A gentler way to get ready for Ramadan';
 
     const description = isVersionOne
       ? 'Prepare for Ramadan with a personal readiness checklist and track daily deeds, Qur’an progress, fasting and habits throughout the year.'
-      : 'A flexible Ramadan Companion for preparation, daily deeds, Qur’an progress, fasting, reminders and year-round habits.';
+      : 'Prepare for Ramadan with a personal readiness checklist, Qur’an progress, daily deeds and fasting logs. Keep meaningful habits going beyond the month.';
     document.querySelector('meta[name="description"]')?.setAttribute('content', description);
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title);
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
