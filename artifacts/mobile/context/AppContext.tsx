@@ -20,7 +20,13 @@ import {
 } from '@workspace/api-client-react';
 
 import type { Deed, FastStatus, Gender } from '@/constants/data';
+import { selectAccountScopedState } from '@/lib/account-scoped-state';
+import {
+  claimLegacyProgressForAccount,
+  persistClaimedLegacyProgress,
+} from '@/lib/legacy-progress-claim';
 import { equalProgress, mergeProgress } from '@/lib/progress-merge';
+import { startProgressRetryTimer } from '@/lib/progress-retry';
 
 /** Local calendar day key, e.g. 2026-12-07 */
 export function dayKey(d: Date = new Date()): string {
@@ -91,6 +97,7 @@ interface AppContextValue extends PersistedState {
 
 const STORAGE_KEY = 'ramadan-companion:v1';
 const LEGACY_STORAGE_KEY = STORAGE_KEY;
+const LEGACY_OWNER_KEY = `${STORAGE_KEY}:legacy-owner`;
 const userStorageKey = (userId: string) =>
   `${STORAGE_KEY}:user:${encodeURIComponent(userId)}`;
 const userSyncMetadataKey = (userId: string) =>
@@ -268,6 +275,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const [state, setState] = useState<PersistedState>(EMPTY);
   const stateRef = useRef<PersistedState>(state);
+  const loadedAccountRef = useRef<string | null | undefined>(undefined);
   const [loaded, setLoaded] = useState<boolean>(false);
   const [syncStatus, setSyncStatus] =
     useState<AppContextValue['syncStatus']>('loading');
@@ -298,6 +306,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     baseStateRef.current = sanitize(EMPTY);
     saveQueueRef.current = Promise.resolve();
     bootstrapPhaseRef.current = '';
+    loadedAccountRef.current = undefined;
     stateRef.current = EMPTY;
     setState(EMPTY);
     setLoaded(false);
@@ -319,12 +328,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (!cancelled) {
             const localState = parseStoredState(raw) ?? sanitize(EMPTY);
             baseStateRef.current = sanitize(EMPTY);
+            loadedAccountRef.current = null;
             stateRef.current = localState;
             setState(localState);
           }
         })
         .catch(() => {
-          if (!cancelled) setState(EMPTY);
+          if (!cancelled) {
+            loadedAccountRef.current = null;
+            stateRef.current = sanitize(EMPTY);
+            setState(sanitize(EMPTY));
+          }
         })
         .finally(() => {
           if (!cancelled) setLoaded(true);
@@ -342,11 +356,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       void (async () => {
         const accountKey = userStorageKey(accountId);
-        const [accountRaw, legacyRaw, metadataRaw] = await Promise.all([
+        const [accountRaw, legacyClaim, metadataRaw] = await Promise.all([
           AsyncStorage.getItem(accountKey),
-          AsyncStorage.getItem(LEGACY_STORAGE_KEY),
+          claimLegacyProgressForAccount(
+            AsyncStorage,
+            LEGACY_STORAGE_KEY,
+            LEGACY_OWNER_KEY,
+            accountId,
+          ),
           AsyncStorage.getItem(userSyncMetadataKey(accountId)),
         ]);
+        const legacyRaw = legacyClaim.legacyRaw;
         const accountState = parseStoredState(accountRaw);
         const legacyState = parseStoredState(legacyRaw);
         const metadata = parseSyncMetadata(metadataRaw);
@@ -377,22 +397,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             : localState;
         }
 
-        await AsyncStorage.setItem(accountKey, JSON.stringify(nextState));
         const serverBase = remoteState ?? sanitize(EMPTY);
         const hasPendingChanges = !equalProgress(nextState, serverBase);
-        await AsyncStorage.setItem(
-          userSyncMetadataKey(accountId),
-          JSON.stringify({
-            version: remoteVersion,
-            base: serverBase,
-            pending: hasPendingChanges,
-          } satisfies ProgressSyncMetadata),
+        await persistClaimedLegacyProgress(
+          AsyncStorage,
+          {
+            legacyKey: LEGACY_STORAGE_KEY,
+            ownerKey: LEGACY_OWNER_KEY,
+            accountId,
+            claim: legacyClaim,
+          },
+          async () => {
+            await AsyncStorage.setItem(accountKey, JSON.stringify(nextState));
+            await AsyncStorage.setItem(
+              userSyncMetadataKey(accountId),
+              JSON.stringify({
+                version: remoteVersion,
+                base: serverBase,
+                pending: hasPendingChanges,
+              } satisfies ProgressSyncMetadata),
+            );
+          },
         );
-        // The old unscoped value is claimed once and then removed, preventing
-        // a later account on this device from inheriting it.
-        await AsyncStorage.removeItem(LEGACY_STORAGE_KEY);
         if (cancelled || activeAccountRef.current !== accountId) return;
 
+        loadedAccountRef.current = accountId;
         cloudReadyRef.current = true;
         syncVersionRef.current = remoteVersion;
         baseStateRef.current = serverBase;
@@ -403,6 +432,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setSyncStatus(hasPendingChanges ? 'syncing' : 'synced');
       })().catch(() => {
         if (cancelled || activeAccountRef.current !== accountId) return;
+        loadedAccountRef.current = accountId;
+        stateRef.current = sanitize(EMPTY);
+        setState(sanitize(EMPTY));
         setLoaded(true);
         setSyncStatus('offline');
       });
@@ -428,6 +460,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           baseStateRef.current = metadata?.base ?? localState;
           syncVersionRef.current = metadata?.version ?? 0;
           pendingLocalEditsRef.current = metadata?.pending === true;
+          loadedAccountRef.current = accountId;
           stateRef.current = localState;
           setState(localState);
           setLoaded(true);
@@ -438,6 +471,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             baseStateRef.current = sanitize(EMPTY);
             syncVersionRef.current = 0;
             pendingLocalEditsRef.current = false;
+            loadedAccountRef.current = accountId;
             stateRef.current = sanitize(EMPTY);
             setState(sanitize(EMPTY));
             setLoaded(true);
@@ -460,12 +494,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // load failed, retry the account fetch; otherwise retry the pending save.
   useEffect(() => {
     if (!accountId || syncStatus !== 'offline') return;
-    const timer = setInterval(() => {
-      if (activeAccountRef.current !== accountId) return;
-      if (cloudReadyRef.current) setSyncRetryTick((tick) => tick + 1);
-      else void progressQuery.refetch();
-    }, 30_000);
-    return () => clearInterval(timer);
+    return startProgressRetryTimer({
+      accountId,
+      getActiveAccountId: () => activeAccountRef.current,
+      isCloudReady: () => cloudReadyRef.current,
+      refetchProgress: () => {
+        void progressQuery.refetch();
+      },
+      retryPendingSave: () => setSyncRetryTick((tick) => tick + 1),
+    });
   }, [accountId, progressQuery.refetch, syncStatus]);
 
   // Track the current day so the deed list rolls over at midnight
@@ -608,12 +645,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [accountId, loaded, saveMutation.mutateAsync, state, syncRetryTick]);
 
   const value = useMemo<AppContextValue>(
-    () => ({
-      ...state,
-      loaded,
-      syncStatus,
+    () => {
+      const visibleState = selectAccountScopedState(
+        state,
+        accountId,
+        loadedAccountRef.current,
+        EMPTY,
+      );
+      const accountLoaded = loaded && loadedAccountRef.current === accountId;
+      return {
+      ...visibleState,
+      loaded: accountLoaded,
+      syncStatus: accountLoaded
+        ? syncStatus
+        : accountId
+          ? 'syncing'
+          : 'loading',
       todayKey,
-      deeds: state.deedHistory[todayKey] ?? {},
+      deeds: visibleState.deedHistory[todayKey] ?? {},
       setGender: (gender) => update((p) => ({ ...p, gender })),
       toggleReadiness: (id) =>
         update((p) => ({
@@ -674,7 +723,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         update((p) => ({ ...p, customDeeds: p.customDeeds.filter((d) => d.id !== id) })),
       setReminders: (reminders) => update((p) => ({ ...p, reminders })),
       exportData: () =>
-        JSON.stringify({ app: BACKUP_APP, version: 1, exportedAt: new Date().toISOString(), data: state }),
+        JSON.stringify({
+          app: BACKUP_APP,
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data: visibleState,
+        }),
       importData: (raw) => {
         let parsed: unknown;
         try {
@@ -690,8 +744,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         update(() => data);
         return null;
       },
-    }),
-    [state, loaded, syncStatus, todayKey, update],
+      };
+    },
+    [accountId, state, loaded, syncStatus, todayKey, update],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
