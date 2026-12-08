@@ -4,3 +4,4 @@
 - [Authentication rollout](authentication-rollout.md) — keep guest access and local progress until the app is ready for deployment
 - [Landing page positioning](landing-page-positioning.md) — lead with Ramadan readiness; present year-round habits as supporting value
 - [Mobile welcome screen](mobile-welcome-screen.md) — keep the app entry screen to one clear idea and a primary action
+- [Mobile header alignment](mobile-header-alignment.md) — keep the Home brand aligned to Ramadan Readiness without double-applying the safe-area inset

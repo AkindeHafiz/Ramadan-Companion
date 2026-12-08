@@ -381,28 +381,25 @@ export function ScreenHeader({
   eyebrow,
   title,
   lead,
-  brandOffset = 0,
 }: {
   arabic: string;
   eyebrow: string;
   title: string;
   lead: string;
-  brandOffset?: number;
 }) {
   const c = useColors();
-  const brandLift = brandOffset ? { transform: [{ translateY: brandOffset }] } : null;
   return (
     <View style={headerStyles.wrap}>
       <Rosette size={230} color={c.accent} opacity={0.22} style={headerStyles.rosette} />
       <View style={headerStyles.topRow}>
-        <Text style={[headerStyles.arabic, brandLift, { color: c.accent }]}>{arabic}</Text>
+        <Text style={[headerStyles.arabic, { color: c.accent }]}>{arabic}</Text>
         <View style={headerStyles.controls}>
           <PaletteSwitch />
           <ThemeToggle />
           <MenuButton />
         </View>
       </View>
-      <Text style={[headerStyles.eyebrow, brandLift, { color: c.accentForeground }]}>
+      <Text style={[headerStyles.eyebrow, { color: c.accentForeground }]}>
         {eyebrow}
       </Text>
       <Text style={[headerStyles.title, { color: c.foreground }]}>{title}</Text>

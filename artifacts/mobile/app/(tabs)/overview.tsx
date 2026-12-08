@@ -145,6 +145,7 @@ export default function OverviewScreen() {
   return (
     <Backdrop>
       <ScrollView
+        contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{
           paddingTop: topPad,
           paddingBottom: tabBarHeight + 32,
@@ -157,7 +158,6 @@ export default function OverviewScreen() {
           eyebrow="RAMADAN COMPANION"
           title="Home"
           lead="Your starting point for daily worship, Ramadan preparation and progress."
-          brandOffset={-12}
         />
 
         <Card style={[styles.banner, { backgroundColor: c.heroStart, borderColor: c.heroStart }]}>
