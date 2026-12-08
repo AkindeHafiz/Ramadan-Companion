@@ -46,13 +46,16 @@ export default function WelcomeScreen() {
 
       <View style={styles.heroContent}>
         <View style={styles.moonScene}>
-          <View style={styles.sceneArch} />
           <View style={[styles.star, styles.starOne]} />
           <View style={[styles.star, styles.starTwo]} />
-          <View style={styles.crescent}>
-            <View style={styles.crescentCutout} />
+          <View style={[styles.star, styles.starThree]} />
+          <View style={[styles.star, styles.starFour]} />
+          <View style={styles.greetingRow}>
+            <Text style={styles.arabic} accessibilityLabel="Ramadan Kareem">رمضان كريم</Text>
+            <View style={styles.crescent}>
+              <View style={styles.crescentCutout} />
+            </View>
           </View>
-          <Text style={styles.arabic} accessibilityLabel="Ramadan Kareem">رمضان كريم</Text>
         </View>
 
         <View style={styles.heroCopy}>
@@ -132,55 +135,44 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
       marginTop: compact ? 20 : 24,
     },
     moonScene: {
-      height: compact ? 205 : 230,
-      backgroundColor: c.secondary,
-      borderRadius: 26,
-      borderWidth: 1,
-      borderColor: c.border,
-      overflow: 'hidden',
+      height: compact ? 176 : 198,
       position: 'relative',
     },
-    sceneArch: {
+    greetingRow: {
       position: 'absolute',
-      width: compact ? 150 : 166,
-      height: compact ? 198 : 222,
-      right: compact ? 18 : 28,
-      bottom: 0,
-      borderWidth: 1,
-      borderColor: c.input,
-      borderBottomWidth: 0,
-      borderTopLeftRadius: 84,
-      borderTopRightRadius: 84,
+      left: 10,
+      top: compact ? 30 : 34,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
     },
     crescent: {
-      position: 'absolute',
-      width: compact ? 67 : 74,
-      height: compact ? 67 : 74,
-      borderRadius: compact ? 34 : 37,
+      width: compact ? 58 : 64,
+      height: compact ? 58 : 64,
+      borderRadius: compact ? 29 : 32,
       backgroundColor: c.heroCompleteStart,
-      top: compact ? 22 : 26,
-      right: compact ? 72 : 86,
       overflow: 'hidden',
+      marginLeft: 0,
     },
     crescentCutout: {
       position: 'absolute',
-      width: compact ? 64 : 71,
-      height: compact ? 64 : 71,
-      borderRadius: compact ? 32 : 36,
-      backgroundColor: c.secondary,
-      top: -12,
-      left: compact ? 25 : 28,
+      width: compact ? 54 : 60,
+      height: compact ? 54 : 60,
+      borderRadius: compact ? 27 : 30,
+      backgroundColor: c.background,
+      top: -7,
+      left: -9,
     },
-    star: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: c.warm },
-    starOne: { top: 52, right: compact ? 192 : 214 },
-    starTwo: { top: 112, right: compact ? 38 : 48, width: 3, height: 3 },
+    star: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: c.mutedForeground, opacity: 0.65 },
+    starOne: { top: 16, right: compact ? 72 : 92 },
+    starTwo: { top: 51, right: 12, width: 3, height: 3 },
+    starThree: { top: 112, left: compact ? 90 : 110, width: 3, height: 3 },
+    starFour: { top: 84, right: compact ? 126 : 154, width: 3, height: 3 },
     arabic: {
-      position: 'absolute',
-      left: 20,
-      bottom: 21,
       fontFamily: fonts.arabic,
-      fontSize: compact ? 22 : 24,
+      fontSize: compact ? 27 : 29,
       color: c.accentForeground,
+      writingDirection: 'rtl',
     },
     title: {
       color: c.foreground,
@@ -201,7 +193,7 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
     },
     actions: { gap: 8, marginBottom: 8 },
     primaryButton: {
-      minHeight: 54,
+      minHeight: 62,
       borderRadius: c.radius,
       backgroundColor: c.primary,
       flexDirection: 'row',
