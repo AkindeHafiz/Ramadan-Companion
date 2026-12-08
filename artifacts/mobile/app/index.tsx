@@ -132,7 +132,7 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
       marginTop: compact ? 20 : 24,
     },
     moonScene: {
-      height: compact ? 172 : 190,
+      height: compact ? 205 : 230,
       backgroundColor: c.secondary,
       borderRadius: 26,
       borderWidth: 1,
@@ -143,7 +143,7 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
     sceneArch: {
       position: 'absolute',
       width: compact ? 150 : 166,
-      height: compact ? 170 : 186,
+      height: compact ? 198 : 222,
       right: compact ? 18 : 28,
       bottom: 0,
       borderWidth: 1,
@@ -172,8 +172,8 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
       left: compact ? 25 : 28,
     },
     star: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: c.warm },
-    starOne: { top: 43, right: compact ? 192 : 214 },
-    starTwo: { top: 98, right: compact ? 38 : 48, width: 3, height: 3 },
+    starOne: { top: 52, right: compact ? 192 : 214 },
+    starTwo: { top: 112, right: compact ? 38 : 48, width: 3, height: 3 },
     arabic: {
       position: 'absolute',
       left: 20,
@@ -194,9 +194,9 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
     description: {
       color: c.accent,
       fontFamily: fonts.bodySemi,
-      fontSize: 14,
-      lineHeight: 21,
-      marginTop: 8,
+      fontSize: 17,
+      lineHeight: 24,
+      marginTop: 10,
       maxWidth: 320,
     },
     actions: { gap: 8, marginBottom: 8 },
