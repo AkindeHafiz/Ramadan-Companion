@@ -3,3 +3,4 @@
 - [Typography style](typography.md) — use Manrope for Latin interface text and Amiri for Arabic, following the user's visual reference
 - [Authentication rollout](authentication-rollout.md) — keep guest access and local progress until the app is ready for deployment
 - [Landing page positioning](landing-page-positioning.md) — lead with Ramadan readiness; present year-round habits as supporting value
+- [Mobile welcome screen](mobile-welcome-screen.md) — keep the app entry screen to one clear idea and a primary action
