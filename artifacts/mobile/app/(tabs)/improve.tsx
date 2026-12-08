@@ -233,15 +233,15 @@ export default function ImproveScreen() {
     <Backdrop>
       <ScrollView
         contentContainerStyle={{
-          paddingTop: topPad + 12,
+          paddingTop: topPad,
           paddingBottom: tabBarHeight + 32,
           paddingHorizontal: 18,
         }}
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
-          arabic="مُحَاسَبَةُ النَّفْس"
-          eyebrow={mode === 'ramadan' ? `RAMADAN · DAY ${ramadan.phase === 'during' ? ramadan.day : ''}` : 'DAILY PRACTICE'}
+          arabic="رَفِيقُ رَمَضَان"
+          eyebrow="RAMADAN COMPANION"
           title="Self-improvement"
           lead="Grow in faith, character, health and relationships, one small step at a time, all year round."
         />

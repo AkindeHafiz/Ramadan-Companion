@@ -428,7 +428,7 @@ const headerStyles = StyleSheet.create({
     letterSpacing: 2.2,
     marginBottom: 2,
   },
-  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 42 },
+  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 42, marginTop: 16 },
   lead: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 22, marginTop: 4, maxWidth: 340 },
 });
 

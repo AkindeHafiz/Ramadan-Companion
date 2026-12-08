@@ -198,7 +198,7 @@ export default function ReadinessScreen() {
     <Backdrop>
       <KeyboardAwareScrollViewCompat
         contentContainerStyle={{
-          paddingTop: topPad + 12,
+          paddingTop: topPad,
           paddingBottom: tabBarHeight + 32,
           paddingHorizontal: 18,
         }}

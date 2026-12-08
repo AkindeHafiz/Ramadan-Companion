@@ -146,7 +146,7 @@ export default function OverviewScreen() {
     <Backdrop>
       <ScrollView
         contentContainerStyle={{
-          paddingTop: topPad + 12,
+          paddingTop: topPad,
           paddingBottom: tabBarHeight + 32,
           paddingHorizontal: 18,
         }}
