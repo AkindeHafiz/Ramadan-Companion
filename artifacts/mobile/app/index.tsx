@@ -19,7 +19,7 @@ export default function WelcomeScreen() {
   const bottomInset = Platform.OS === 'web' ? 34 : insets.bottom;
   const { width } = useWindowDimensions();
   const compact = width < 380;
-  const styles = createStyles(colors, compact);
+  const styles = createStyles(colors, compact, width);
 
   if (isSignedIn) return <Redirect href="/(tabs)/overview" />;
 
@@ -107,15 +107,18 @@ export default function WelcomeScreen() {
   );
 }
 
-function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
+function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenWidth: number) {
   const pageBackground = c.isDark ? c.background : c.muted;
+  const horizontalPadding = compact ? 20 : 24;
+  const contentWidth = Math.min(screenWidth - horizontalPadding * 2, 400);
+  const sceneSize = compact ? Math.min(contentWidth, 300) : contentWidth;
 
   return StyleSheet.create({
     scroll: { flex: 1, backgroundColor: pageBackground },
     screen: {
       flexGrow: 1,
       backgroundColor: pageBackground,
-      paddingHorizontal: compact ? 20 : 24,
+      paddingHorizontal: horizontalPadding,
       justifyContent: 'space-between',
     },
     topBar: {
@@ -154,7 +157,9 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
     },
     heroText: { zIndex: 1 },
     moonScene: {
-      height: compact ? 184 : 198,
+      width: sceneSize,
+      aspectRatio: 1,
+      alignSelf: 'center',
       backgroundColor: c.secondary,
       borderRadius: 26,
       borderWidth: 1,
@@ -164,15 +169,15 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
     },
     sceneArch: {
       position: 'absolute',
-      width: compact ? 150 : 166,
-      height: compact ? 178 : 192,
-      right: compact ? 18 : 28,
+      width: '52%',
+      height: '92%',
+      right: '8%',
       bottom: 0,
       borderWidth: 1,
       borderColor: c.input,
       borderBottomWidth: 0,
-      borderTopLeftRadius: 84,
-      borderTopRightRadius: 84,
+      borderTopLeftRadius: 100,
+      borderTopRightRadius: 100,
     },
     crescent: {
       position: 'absolute',
@@ -181,8 +186,8 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
       borderRadius: compact ? 36 : 40,
       backgroundColor: c.heroCompleteStart,
       overflow: 'hidden',
-      top: compact ? 18 : 20,
-      right: compact ? 63 : 76,
+      top: '10%',
+      right: '24%',
     },
     crescentCutout: {
       position: 'absolute',
@@ -194,13 +199,13 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
       left: compact ? 24 : 27,
     },
     star: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: c.mutedForeground, opacity: 0.65 },
-    starOne: { top: 52, left: compact ? 120 : 138 },
-    starTwo: { top: 112, right: compact ? 34 : 40, width: 3, height: 3 },
-    starThree: { top: 28, right: compact ? 118 : 142, width: 3, height: 3 },
+    starOne: { top: '30%', left: '39%' },
+    starTwo: { top: '52%', right: '10%', width: 3, height: 3 },
+    starThree: { top: '14%', right: '37%', width: 3, height: 3 },
     arabic: {
       position: 'absolute',
-      left: 18,
-      bottom: 20,
+      left: '5%',
+      bottom: '8%',
       fontFamily: fonts.arabic,
       fontSize: compact ? 24 : 26,
       color: c.accentForeground,
