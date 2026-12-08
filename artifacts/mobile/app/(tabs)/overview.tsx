@@ -1,7 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { type Href, useRouter } from 'expo-router';
 import React, { useMemo } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -12,6 +12,7 @@ import {
   SectionTitle,
   haptic,
 } from '@/components/ui';
+import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { dailyDeedsFor, FRIDAY_DEEDS, itemsForGender } from '@/constants/data';
 import { fonts } from '@/constants/fonts';
 import { useApp } from '@/context/AppContext';
@@ -144,8 +145,7 @@ export default function OverviewScreen() {
 
   return (
     <Backdrop>
-      <ScrollView
-        contentInsetAdjustmentBehavior="never"
+      <KeyboardAwareScrollViewCompat
         contentContainerStyle={{
           paddingTop: topPad,
           paddingBottom: tabBarHeight + 32,
@@ -256,7 +256,7 @@ export default function OverviewScreen() {
             );
           })}
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollViewCompat>
     </Backdrop>
   );
 }
