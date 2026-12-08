@@ -34,7 +34,9 @@ export default function OverviewScreen() {
   const c = useColors();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const topPad = Platform.OS === 'web' ? 67 : insets.top;
+  // The native tab container already clears the status bar; only web needs an
+  // explicit top inset on this screen.
+  const topPad = Platform.OS === 'web' ? 67 : 0;
   const tabBarHeight = Platform.OS === 'web' ? 84 : insets.bottom + 56;
 
   const {
