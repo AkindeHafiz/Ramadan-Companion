@@ -1,7 +1,7 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 
 export interface ProgressRecord {
-  data: Record<string, unknown>;
+  data: Record<string, unknown> | null;
   version: number;
 }
 
