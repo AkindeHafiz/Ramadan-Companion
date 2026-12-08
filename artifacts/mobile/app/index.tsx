@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { Redirect, useRouter } from 'expo-router';
 import { useAuth } from '@clerk/expo';
 import React from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PaletteSwitch, ThemeToggle } from '@/components/ui';
 import { BrandMark } from '@/components/BrandMark';
@@ -57,10 +57,16 @@ export default function WelcomeScreen() {
         </View>
 
         <View style={styles.heroCopy}>
-          <Text style={[styles.title, compact && styles.titleCompact]}>
+          <Image
+            source={require('../assets/images/companion-logo.png')}
+            resizeMode="contain"
+            accessible={false}
+            style={styles.logoWatermark}
+          />
+          <Text style={[styles.title, compact && styles.titleCompact, styles.heroText]}>
             A gentler way{'\n'}to get ready for{'\n'}<Text style={styles.titleAccent}>Ramadan</Text>
           </Text>
-          <Text style={styles.description}>and stay committed throughout Ramadan.</Text>
+          <Text style={[styles.description, styles.heroText]}>and stay committed throughout Ramadan.</Text>
         </View>
       </View>
 
@@ -133,7 +139,20 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
       alignItems: 'flex-start',
       paddingHorizontal: 2,
       marginTop: compact ? 20 : 24,
+      position: 'relative',
+      overflow: 'visible',
     },
+    logoWatermark: {
+      position: 'absolute',
+      width: compact ? 248 : 276,
+      height: compact ? 248 : 276,
+      left: '50%',
+      marginLeft: compact ? -124 : -138,
+      top: compact ? -26 : -34,
+      opacity: 0.075,
+      zIndex: 0,
+    },
+    heroText: { zIndex: 1 },
     moonScene: {
       height: compact ? 184 : 198,
       backgroundColor: c.secondary,
@@ -157,22 +176,22 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean) {
     },
     crescent: {
       position: 'absolute',
-      width: compact ? 66 : 72,
-      height: compact ? 66 : 72,
-      borderRadius: compact ? 33 : 36,
+      width: compact ? 72 : 80,
+      height: compact ? 72 : 80,
+      borderRadius: compact ? 36 : 40,
       backgroundColor: c.heroCompleteStart,
       overflow: 'hidden',
-      top: compact ? 20 : 23,
-      right: compact ? 69 : 82,
+      top: compact ? 18 : 20,
+      right: compact ? 63 : 76,
     },
     crescentCutout: {
       position: 'absolute',
-      width: compact ? 62 : 68,
-      height: compact ? 62 : 68,
-      borderRadius: compact ? 31 : 34,
+      width: compact ? 68 : 76,
+      height: compact ? 68 : 76,
+      borderRadius: compact ? 34 : 38,
       backgroundColor: c.secondary,
-      top: compact ? 5 : 6,
-      left: compact ? -9 : -10,
+      top: compact ? -12 : -14,
+      left: compact ? 24 : 27,
     },
     star: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: c.mutedForeground, opacity: 0.65 },
     starOne: { top: 52, left: compact ? 120 : 138 },
