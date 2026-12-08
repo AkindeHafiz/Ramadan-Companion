@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'wouter';
 import {
   ArrowDown, ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2,
-  Flame, Heart, Menu, Bell, ShieldCheck, Sun, UsersRound, X,
+  Flame, Heart, Menu, Bell, Sun, UsersRound, X,
 } from 'lucide-react';
 
 type ChecklistMode = 'male' | 'female';
@@ -15,12 +15,8 @@ const checklistItems: Record<ChecklistMode, string[]> = {
 
 const faqItems = [
   {
-    q: 'Do I need to create an account?',
-    a: 'No. You can open Ramadan Companion and begin straight away—no sign-up or email required.',
-  },
-  {
-    q: 'Where is my progress stored?',
-    a: 'For now, your progress is stored locally on the device you use. It is not synced across devices or backed up to an account.',
+    q: 'What can I use Ramadan Companion for?',
+    a: 'Prepare for Ramadan with a readiness checklist, then track daily deeds, Qur’an progress, fasting and meaningful habits through the year.',
   },
   {
     q: 'Can I use it outside Ramadan?',
@@ -97,7 +93,7 @@ function App() {
             {menuItems.map(([label, href]) => (
               <a key={href} href={href} onClick={() => setMenuOpen(false)} data-testid={`link-nav-${href.slice(1)}`}>{label}</a>
             ))}
-            <Link className="version-switch" href="/v2" onClick={() => setMenuOpen(false)} data-testid="link-version-2">Version 2</Link>
+            <Link className="version-switch" href="/" onClick={() => setMenuOpen(false)} data-testid="link-version-2">Version 2</Link>
             <a className="nav-cta" href="/" data-testid="link-nav-start">Open the app <ArrowRight size={14} /></a>
           </nav>
           <button
@@ -124,7 +120,7 @@ function App() {
                 <a className="button-primary" href="/" data-testid="link-hero-start">Start today <ArrowRight size={16} /></a>
                 <a className="text-link" href="#features" data-testid="link-explore-features">Take a look <ArrowDown size={15} /></a>
               </div>
-              <div className="hero-note"><CheckCircle2 size={14} /> No account needed. Your progress stays on this device.</div>
+              <div className="hero-note"><CheckCircle2 size={14} /> Small steps count. Return whenever you’re ready.</div>
             </div>
 
             <div className="hero-art" aria-label="A preview of the Ramadan Companion app">
@@ -161,9 +157,9 @@ function App() {
             <span className="trust-divider" />
             <span className="trust-item"><Heart size={15} /> Habits beyond Ramadan</span>
             <span className="trust-divider" />
-            <span className="trust-item"><ShieldCheck size={15} /> Progress stored on-device</span>
+            <span className="trust-item"><BookOpen size={15} /> Tools for Ramadan and beyond</span>
             <span className="trust-divider" />
-            <span className="trust-item"><UsersRound size={15} /> Begin without an account</span>
+            <span className="trust-item"><UsersRound size={15} /> A practice that’s your own</span>
           </div>
         </div>
 
@@ -310,8 +306,8 @@ function App() {
             <div className="personal-copy">
               <span className="eyebrow">Personal by design</span>
               <h2>Your practice is yours.<br />So is your progress.</h2>
-              <p>There’s no account to set up before you begin. Right now, your progress is saved on the device you use, so your notes and habits stay close at hand.</p>
-              <div className="privacy-note"><ShieldCheck size={17} /><span><strong>Clear and simple:</strong> progress currently stays on this device. It won’t follow you to another device, and there’s no account sync yet.</span></div>
+              <p>Your practice is personal. Choose the tools that help you track meaningful habits, then return whenever you’re ready.</p>
+              <div className="privacy-note"><Heart size={17} /><span><strong>At your pace:</strong> reminders and personal summaries support your progress without turning it into a score.</span></div>
             </div>
           </div>
         </section>
@@ -321,10 +317,10 @@ function App() {
             <div className="steps-head">
               <span className="eyebrow">A simple beginning</span>
               <h2>Start with one small thing.</h2>
-              <p>No setup ceremony. Open the app, choose what matters to you, and begin whenever you’re ready.</p>
+              <p>Choose what matters to you, and begin with a first step whenever you’re ready.</p>
             </div>
             <div className="steps-row">
-              <article className="step"><div className="step-index">01</div><h3>Open your companion</h3><p>Start today from your browser. You can begin without creating an account.</p></article>
+              <article className="step"><div className="step-index">01</div><h3>Open your companion</h3><p>Start from your browser and choose one thing that matters to you.</p></article>
               <article className="step"><div className="step-index">02</div><h3>Choose your intentions</h3><p>Make a short plan with the readiness checklist and the habits you care about.</p></article>
               <article className="step"><div className="step-index">03</div><h3>Return, gently</h3><p>Log a deed, a reading or a fast. Let your own progress be enough.</p></article>
             </div>
@@ -357,7 +353,7 @@ function App() {
             </div>
             <div className="final-action">
               <a className="button-primary" href="/" data-testid="link-final-start">Open Ramadan Companion <ArrowRight size={16} /></a>
-              <small>No account needed to begin</small>
+              <small>Your practice, your pace.</small>
             </div>
           </div>
         </section>
@@ -370,7 +366,7 @@ function App() {
           <nav className="footer-links" aria-label="Footer navigation">
             <a href="#features" data-testid="link-footer-features">Features</a>
             <a href="#questions" data-testid="link-footer-questions">Questions</a>
-            <Link href="/v2" data-testid="link-footer-version-2">Version 2</Link>
+            <Link href="/" data-testid="link-footer-version-2">Version 2</Link>
             <a href="/" data-testid="link-footer-open-app">Open app</a>
           </nav>
         </div>

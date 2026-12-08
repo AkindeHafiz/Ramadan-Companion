@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'wouter';
 import {
   ArrowDown, ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2,
-  ChevronDown, Clock3, Heart, Menu, ShieldCheck, Sparkles, X,
+  ChevronDown, Clock3, Heart, Menu, Sparkles, X,
 } from 'lucide-react';
 import './landing-v2.css';
 
@@ -17,16 +17,16 @@ const readiness: Record<Pathway, string[]> = {
 };
 
 const questions = [
-  ['Do I need an account?', 'No. Open the web app and begin straight away—no sign-up or email required.'],
-  ['Where is my progress saved?', 'Your progress is saved locally on the device you use. It is not synced across devices or backed up to an account.'],
+  ['What can I do with Ramadan Companion?', 'Use the readiness checklist to prepare for Ramadan, then track daily deeds, Qur’an progress, fasting and other meaningful habits throughout the year.'],
   ['Can I keep using it after Ramadan?', 'Yes. Daily deeds, Qur’an progress, fasting logs, reminders and summaries can support meaningful habits throughout the year.'],
   ['Who can use the tracking tools?', 'The readiness checklist has Male and Female pathways. Daily deeds, Qur’an progress, fasting logs, reminders and summaries are for anyone. The checklist is a personal guide, never a score.'],
   ['Is there an app-store listing?', 'Not yet. Ramadan Companion currently opens as a web app, with no app-store listing available.'],
+  ['How do reminders and summaries help?', 'They can help you notice what is working and choose what you want to continue, without comparing your practice to anyone else’s.'],
 ];
 
 function Brand() {
   return (
-    <Link className="v2-brand" href="/v2" aria-label="Ramadan Companion home" data-testid="link-v2-brand">
+    <Link className="v2-brand" href="/" aria-label="Ramadan Companion home" data-testid="link-v2-brand">
       <img src={logoSrc} alt="" />
       <span>Ramadan <b>Companion</b></span>
     </Link>
@@ -78,7 +78,7 @@ function LandingV2() {
           <div className="v2-wrap">
             <div className="v2-hero-topline">
               <span className="v2-kicker"><span className="kicker-dot" /> A practical companion for your practice</span>
-              <Link className="v2-version-link" href="/" data-testid="link-v2-version-one">Explore Version 1 <ArrowRight size={13} /></Link>
+              <Link className="v2-version-link" href="/v1" data-testid="link-v2-version-one">Explore Version 1 <ArrowRight size={13} /></Link>
             </div>
             <div className="v2-hero-grid">
               <div className="v2-hero-copy">
@@ -90,14 +90,12 @@ function LandingV2() {
                   <a className="v2-quiet-link" href="#toolkit" data-testid="link-v2-explore-toolkit">See what you can do <ArrowDown size={15} /></a>
                 </div>
                 <div className="v2-facts" aria-label="Getting started details">
-                  <span><CheckCircle2 size={15} /> No account to create</span>
-                  <span><ShieldCheck size={15} /> Saved on this device</span>
+                  <span><CheckCircle2 size={15} /> Start with what matters</span>
+                  <span><Heart size={15} /> For Ramadan and beyond</span>
                 </div>
               </div>
 
               <div className="v2-product-stage" aria-label="Illustrative preview of the Ramadan Companion toolkit">
-                <div className="v2-stage-note note-left">Pick up where<br />you are.</div>
-                <div className="v2-stage-note note-right">A little progress<br />still counts.</div>
                 <div className="v2-stage-panel">
                   <div className="v2-panel-head">
                     <div className="v2-panel-brand"><img src={logoSrc} alt="" /><span>YOUR SPACE</span></div>
@@ -113,9 +111,6 @@ function LandingV2() {
                   </div>
                   <div className="v2-panel-foot"><span><Clock3 size={13} /> Your pace is the pace</span><span className="foot-bubble"><Heart size={14} /></span></div>
                 </div>
-                <div className="v2-float-label float-quran"><BookOpen size={15} /><span>Qur’an, at your pace</span></div>
-                <div className="v2-float-label float-days"><CalendarDays size={15} /><span>Days, remembered</span></div>
-                <div className="v2-stage-index"><span>01</span><i /> <span>START ANYWHERE</span></div>
               </div>
             </div>
           </div>
@@ -237,9 +232,9 @@ function LandingV2() {
 
         <section className="v2-privacy">
           <div className="v2-wrap v2-privacy-inner">
-            <div className="privacy-lockup"><span className="privacy-icon"><ShieldCheck size={24} /></span><span>YOUR SPACE<br /><b>STAYS YOURS</b></span></div>
-            <div className="privacy-copy"><span className="v2-section-label">Straightforward by design</span><h2>No account.<br /><em>No hidden sync.</em></h2></div>
-            <div className="privacy-detail"><p>Begin without creating an account. Your progress is stored locally on the device you use—it won’t follow you to another device or sync to an account.</p><a href={appHref} data-testid="link-v2-privacy-open-app">Try it in your browser <ArrowRight size={15} /></a></div>
+            <div className="privacy-lockup"><span className="privacy-icon"><Heart size={24} /></span><span>YOUR PRACTICE<br /><b>YOUR OWN PACE</b></span></div>
+            <div className="privacy-copy"><span className="v2-section-label">Built around you</span><h2>Your practice.<br /><em>Your own pace.</em></h2></div>
+            <div className="privacy-detail"><p>Choose the tools that help you and return whenever it suits you. Reminders and personal summaries can support your habits without turning them into a score.</p><a href={appHref} data-testid="link-v2-privacy-open-app">Open Ramadan Companion <ArrowRight size={15} /></a></div>
           </div>
         </section>
 
@@ -275,12 +270,12 @@ function LandingV2() {
           <Brand />
           <p>A personal companion for the habits you want to keep.</p>
           <div className="v2-footer-links">
-            <Link href="/" data-testid="link-v2-footer-version-one">Version 1</Link>
+            <Link href="/v1" data-testid="link-v2-footer-version-one">Version 1</Link>
             <a href="#top" data-testid="link-v2-back-top">Back to top ↑</a>
             <a href={appHref} data-testid="link-v2-footer-app">Open the app</a>
           </div>
         </div>
-        <div className="v2-wrap v2-footer-bottom"><span>© {new Date().getFullYear()} Ramadan Companion</span><span>Progress stays on the device you use.</span></div>
+        <div className="v2-wrap v2-footer-bottom"><span>© {new Date().getFullYear()} Ramadan Companion</span><span>Built for your practice, at your pace.</span></div>
       </footer>
     </div>
   );

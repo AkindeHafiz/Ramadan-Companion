@@ -8,25 +8,26 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function SiteRoutes() {
   const [location] = useLocation();
-  const isVersionTwo = location === '/v2';
+  const isVersionOne = location === '/v1';
 
   useEffect(() => {
-    document.title = isVersionTwo
-      ? 'Ramadan Companion — A practical companion for your practice'
-      : 'Ramadan Companion — Prepare with intention';
+    document.title = isVersionOne
+      ? 'Ramadan Companion — Prepare with intention'
+      : 'Ramadan Companion — A practical companion for your practice';
 
-    const description = isVersionTwo
-      ? 'Prepare for Ramadan and keep meaningful habits going all year. Start without an account, with progress stored on your device.'
-      : 'Prepare for Ramadan and keep meaningful worship habits going all year. Track daily deeds, Qur’an progress and fasting—no account needed to begin.';
+    const description = isVersionOne
+      ? 'Prepare for Ramadan with a personal readiness checklist and track daily deeds, Qur’an progress, fasting and habits throughout the year.'
+      : 'A flexible Ramadan Companion for preparation, daily deeds, Qur’an progress, fasting, reminders and year-round habits.';
     document.querySelector('meta[name="description"]')?.setAttribute('content', description);
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title);
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
     window.scrollTo(0, 0);
-  }, [isVersionTwo]);
+  }, [isVersionOne]);
 
   return (
     <Switch>
-      <Route path="/" component={App} />
+      <Route path="/" component={LandingV2} />
+      <Route path="/v1" component={App} />
       <Route path="/v2" component={LandingV2} />
       <Route component={NotFound} />
     </Switch>
