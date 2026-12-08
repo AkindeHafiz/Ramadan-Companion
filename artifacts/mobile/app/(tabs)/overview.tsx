@@ -84,17 +84,8 @@ export default function OverviewScreen() {
 
   const destinations: Destination[] = [
     {
-      href: '/(tabs)/improve',
-      icon: 'sun',
-      title: 'Self-improvement',
-      caption: 'Daily worship habits, Qur’an reading and fasting log',
-      meta: `${deedsDone}/${allDeeds.length} today`,
-      accent: 'primary',
-      testID: 'home-nav-improve',
-    },
-    {
       href: '/(tabs)/home',
-      icon: 'check-circle',
+      icon: 'moon',
       title: 'Ramadan Readiness',
       caption: 'Preparation checklist, reflections and tips',
       meta: gender
@@ -102,6 +93,15 @@ export default function OverviewScreen() {
         : 'Choose checklist',
       accent: 'warm',
       testID: 'home-nav-ramadan',
+    },
+    {
+      href: '/(tabs)/improve',
+      icon: 'sun',
+      title: 'Self-improvement',
+      caption: 'Daily worship habits, Qur’an reading and fasting log',
+      meta: `${deedsDone}/${allDeeds.length} today`,
+      accent: 'primary',
+      testID: 'home-nav-improve',
     },
     {
       href: '/dashboard',

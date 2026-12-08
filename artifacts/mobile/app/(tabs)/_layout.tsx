@@ -3,7 +3,6 @@ import { Feather } from '@expo/vector-icons';
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
-import { ArchIcon } from '@/components/Ornaments';
 import { BlurView } from 'expo-blur';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Redirect, Tabs } from 'expo-router';
@@ -30,17 +29,17 @@ function NativeTabLayout() {
         />
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="home">
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'moon.stars', selected: 'moon.stars.fill' }}
+        />
+        <NativeTabs.Trigger.Label>Ramadan</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="improve">
         <NativeTabs.Trigger.Icon
           sf={{ default: 'chart.line.uptrend.xyaxis', selected: 'chart.line.uptrend.xyaxis' }}
         />
         <NativeTabs.Trigger.Label>Self-improvement</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="home">
-        <NativeTabs.Trigger.Icon
-          sf={{ default: 'building.columns', selected: 'building.columns.fill' }}
-        />
-        <NativeTabs.Trigger.Label>Ramadan</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -93,19 +92,19 @@ function ClassicTabLayout() {
         }}
       />
       <Tabs.Screen
+        name="home"
+        options={{
+          title: 'Ramadan',
+          tabBarIcon: ({ color }) =>
+            <Feather name="moon" size={21} color={color as string} />,
+        }}
+      />
+      <Tabs.Screen
         name="improve"
         options={{
           title: 'Self-improvement',
           tabBarIcon: ({ color }) =>
             <Feather name="trending-up" size={21} color={color as string} />,
-        }}
-      />
-      <Tabs.Screen
-        name="home"
-        options={{
-          title: 'Ramadan',
-          tabBarIcon: ({ color, focused }) =>
-            <ArchIcon size={24} color={color as string} filled={focused} />,
         }}
       />
     </Tabs>
