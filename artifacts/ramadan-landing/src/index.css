@@ -114,6 +114,8 @@ button { font: inherit; }
 .nav-links { display: flex; align-items: center; gap: 34px; color: #686671; font-size: 14px; font-weight: 600; }
 .nav-links a { transition: color .2s ease; }
 .nav-links a:hover { color: var(--lavender); }
+.nav-links .version-switch { border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; color: #6859bd; font-size: 12px; }
+.nav-links .version-switch:hover { border-color: #bdb3e6; }
 .nav-cta, .button-primary {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   border: 0; border-radius: 999px; background: var(--ink); color: #fff;

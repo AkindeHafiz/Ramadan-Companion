@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'wouter';
 import {
   ArrowDown, ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2,
   Flame, Heart, Menu, Bell, ShieldCheck, Sun, UsersRound, X,
@@ -37,7 +38,7 @@ const faqItems = [
 
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
-    <a href="/" className={footer ? 'footer-brand' : 'brand'} aria-label="Ramadan Companion home" data-testid="link-brand-home">
+    <a href={import.meta.env.BASE_URL} className={footer ? 'footer-brand' : 'brand'} aria-label="Ramadan Companion home" data-testid="link-brand-home">
       <img src={brandMarkSrc} width="44" height="44" alt="" />
       <span>Ramadan Companion</span>
     </a>
@@ -96,6 +97,7 @@ function App() {
             {menuItems.map(([label, href]) => (
               <a key={href} href={href} onClick={() => setMenuOpen(false)} data-testid={`link-nav-${href.slice(1)}`}>{label}</a>
             ))}
+            <Link className="version-switch" href="/v2" onClick={() => setMenuOpen(false)} data-testid="link-version-2">Version 2</Link>
             <a className="nav-cta" href="/" data-testid="link-nav-start">Open the app <ArrowRight size={14} /></a>
           </nav>
           <button
@@ -368,6 +370,7 @@ function App() {
           <nav className="footer-links" aria-label="Footer navigation">
             <a href="#features" data-testid="link-footer-features">Features</a>
             <a href="#questions" data-testid="link-footer-questions">Questions</a>
+            <Link href="/v2" data-testid="link-footer-version-2">Version 2</Link>
             <a href="/" data-testid="link-footer-open-app">Open app</a>
           </nav>
         </div>
