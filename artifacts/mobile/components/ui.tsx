@@ -18,6 +18,7 @@ import Svg, { Circle } from 'react-native-svg';
 
 import type { LinkRef } from '@/constants/data';
 import { Rosette, StarCheck, StarShape } from '@/components/Ornaments';
+import { BrandMark } from '@/components/BrandMark';
 import { palettes, type PaletteName } from '@/constants/colors';
 import { useTheme } from '@/context/ThemeContext';
 import { useColors } from '@/hooks/useColors';
@@ -392,7 +393,10 @@ export function ScreenHeader({
     <View style={headerStyles.wrap}>
       <Rosette size={230} color={c.accent} opacity={0.22} style={headerStyles.rosette} />
       <View style={headerStyles.topRow}>
-        <Text style={[headerStyles.arabic, { color: c.accent }]}>{arabic}</Text>
+        <View style={headerStyles.brandLine}>
+          <BrandMark size={28} />
+          <Text style={[headerStyles.arabic, { color: c.accent }]}>{arabic}</Text>
+        </View>
         <View style={headerStyles.controls}>
           <PaletteSwitch />
           <ThemeToggle />
@@ -411,6 +415,7 @@ export function ScreenHeader({
 const headerStyles = StyleSheet.create({
   wrap: { position: 'relative' },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  brandLine: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   menu: {
     width: 40,
     height: 40,

@@ -1,4 +1,5 @@
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
+import { BrandMark } from '@/components/BrandMark';
 import { AUTH_ENABLED } from '@/constants/features';
 import { fonts } from '@/constants/fonts';
 import { useColors } from '@/hooks/useColors';
@@ -267,6 +268,7 @@ function SignInForm() {
             <Feather name="arrow-left" size={18} color={colors.foreground} />
           </Pressable>
         </Link>
+        <BrandMark size={28} />
         <Text style={styles.brand}>RAMADAN COMPANION</Text>
       </View>
 
