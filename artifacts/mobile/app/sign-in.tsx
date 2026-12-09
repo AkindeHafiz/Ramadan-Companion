@@ -1,5 +1,5 @@
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
-import { BrandMark } from '@/components/BrandMark';
+import { BrandLockup } from '@/components/BrandMark';
 import { AUTH_ENABLED } from '@/constants/features';
 import { fonts } from '@/constants/fonts';
 import { useColors } from '@/hooks/useColors';
@@ -268,8 +268,7 @@ function SignInForm() {
             <Feather name="arrow-left" size={18} color={colors.foreground} />
           </Pressable>
         </Link>
-        <BrandMark size={28} />
-        <Text style={styles.brand}>RAMADAN COMPANION</Text>
+        <BrandLockup size={44} compact />
       </View>
 
       <View style={styles.intro}>
@@ -530,7 +529,6 @@ function createStyles(c: ReturnType<typeof useColors>) {
     content: { flexGrow: 1, paddingHorizontal: 25, justifyContent: 'space-between' },
     topBar: { flexDirection: 'row', alignItems: 'center', gap: 11 },
     backButton: { width: 40, height: 40, borderRadius: 14, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' },
-    brand: { fontFamily: fonts.bodyBold, color: c.mutedForeground, fontSize: 10, letterSpacing: 1.5 },
     intro: { marginTop: 28, marginBottom: 25 },
     iconMark: { width: 40, height: 40, borderRadius: 15, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
     kicker: { color: c.accent, fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 1.7, marginBottom: 7 },

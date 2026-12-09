@@ -157,7 +157,6 @@ export default function OverviewScreen() {
       >
         <ScreenHeader
           arabic="رَفِيقُ رَمَضَان"
-          eyebrow="RAMADAN COMPANION"
           title="Home"
           lead="Your starting point for daily worship, Ramadan preparation and progress."
         />

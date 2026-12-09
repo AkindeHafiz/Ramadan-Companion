@@ -6,7 +6,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Backdrop, haptic } from '@/components/ui';
-import { BrandMark } from '@/components/BrandMark';
+import { BrandLockup } from '@/components/BrandMark';
 import { AUTH_ENABLED } from '@/constants/features';
 import { fonts } from '@/constants/fonts';
 import { useColors } from '@/hooks/useColors';
@@ -43,6 +43,8 @@ export function PageShell({
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.topBar}>
+          <BrandLockup size={44} />
+          <View style={styles.navActions}>
           <Pressable
             testID="page-back"
             accessibilityRole="button"
@@ -76,13 +78,11 @@ export function PageShell({
           >
             <Feather name="home" size={18} color={c.foreground} />
           </Pressable>
-        </View>
-        <View style={styles.headingRow}>
-          <BrandMark size={32} />
-          <View style={styles.headingCopy}>
-            <Text style={[styles.eyebrow, { color: c.accentForeground }]}>{eyebrow}</Text>
-            <Text style={[styles.title, { color: c.foreground }]}>{title}</Text>
           </View>
+        </View>
+        <View style={styles.headingCopy}>
+          <Text style={[styles.eyebrow, { color: c.accentForeground }]}>{eyebrow}</Text>
+          <Text style={[styles.title, { color: c.foreground }]}>{title}</Text>
         </View>
         {lead ? <Text style={[styles.lead, { color: c.mutedForeground }]}>{lead}</Text> : null}
         <View style={{ marginTop: 8 }}>{children}</View>
@@ -96,9 +96,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 18,
+    marginBottom: 26,
   },
-  headingRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  navActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   headingCopy: { flex: 1 },
   navBtn: {
     width: 42,

@@ -241,7 +241,6 @@ export default function ImproveScreen() {
       >
         <ScreenHeader
           arabic="رَفِيقُ رَمَضَان"
-          eyebrow="RAMADAN COMPANION"
           title="Self-improvement"
           lead="Grow in faith, character, health and relationships, one small step at a time, all year round."
         />

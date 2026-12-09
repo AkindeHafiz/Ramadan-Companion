@@ -18,7 +18,7 @@ import Svg, { Circle } from 'react-native-svg';
 
 import type { LinkRef } from '@/constants/data';
 import { Rosette, StarCheck, StarShape } from '@/components/Ornaments';
-import { BrandMark } from '@/components/BrandMark';
+import { BrandLockup } from '@/components/BrandMark';
 import { palettes, type PaletteName } from '@/constants/colors';
 import { useTheme } from '@/context/ThemeContext';
 import { useColors } from '@/hooks/useColors';
@@ -376,15 +376,13 @@ const styles = StyleSheet.create({
   resCaption: { fontFamily: fonts.body, fontSize: 12.5 },
 });
 
-/** Screen header: Arabic calligraphic line, eyebrow, title, lead, rosette motif */
+/** Screen header: full brand lockup, Arabic identity, title, lead, rosette motif */
 export function ScreenHeader({
   arabic,
-  eyebrow,
   title,
   lead,
 }: {
   arabic: string;
-  eyebrow: string;
   title: string;
   lead: string;
 }) {
@@ -393,19 +391,14 @@ export function ScreenHeader({
     <View style={headerStyles.wrap}>
       <Rosette size={230} color={c.accent} opacity={0.22} style={headerStyles.rosette} />
       <View style={headerStyles.topRow}>
-        <View style={headerStyles.brandLine}>
-          <BrandMark size={28} />
-          <Text style={[headerStyles.arabic, { color: c.accent }]}>{arabic}</Text>
-        </View>
+        <BrandLockup size={44} />
         <View style={headerStyles.controls}>
           <PaletteSwitch />
           <ThemeToggle />
           <MenuButton />
         </View>
       </View>
-      <Text style={[headerStyles.eyebrow, { color: c.accentForeground }]}>
-        {eyebrow}
-      </Text>
+      <Text style={[headerStyles.arabic, { color: c.accent }]}>{arabic}</Text>
       <Text style={[headerStyles.title, { color: c.foreground }]}>{title}</Text>
       <Text style={[headerStyles.lead, { color: c.mutedForeground }]}>{lead}</Text>
     </View>
@@ -415,7 +408,6 @@ export function ScreenHeader({
 const headerStyles = StyleSheet.create({
   wrap: { position: 'relative' },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  brandLine: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   menu: {
     width: 40,
     height: 40,
@@ -426,14 +418,8 @@ const headerStyles = StyleSheet.create({
   },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rosette: { position: 'absolute', top: -70, right: -80 },
-  arabic: { fontFamily: fonts.arabic, fontSize: 26, lineHeight: 44, textAlign: 'left' },
-  eyebrow: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 11,
-    letterSpacing: 2.2,
-    marginBottom: 2,
-  },
-  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 42, marginTop: 16 },
+  arabic: { fontFamily: fonts.arabic, fontSize: 20, lineHeight: 30, textAlign: 'left', marginTop: 14 },
+  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 42, marginTop: 6 },
   lead: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 22, marginTop: 4, maxWidth: 340 },
 });
 

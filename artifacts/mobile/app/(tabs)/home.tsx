@@ -207,7 +207,6 @@ export default function ReadinessScreen() {
       >
         <ScreenHeader
           arabic="رَفِيقُ رَمَضَان"
-          eyebrow="RAMADAN COMPANION"
           title="Ramadan Readiness"
           lead={
             mode === "ramadan"

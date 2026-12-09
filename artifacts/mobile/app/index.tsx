@@ -7,7 +7,7 @@ import React from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PaletteSwitch, ThemeToggle } from '@/components/ui';
-import { BrandMark } from '@/components/BrandMark';
+import { BrandLockup } from '@/components/BrandMark';
 import { AUTH_ENABLED } from '@/constants/features';
 
 export default function WelcomeScreen() {
@@ -30,17 +30,7 @@ export default function WelcomeScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.topBar}>
-        <View style={styles.brandLockup}>
-          <BrandMark size={44} />
-          <View style={styles.brandCopy}>
-            <Text style={[styles.brandName, compact && styles.brandNameCompact]}>
-              RAMADAN
-            </Text>
-            <Text style={[styles.brandName, compact && styles.brandNameCompact]}>
-              COMPANION
-            </Text>
-          </View>
-        </View>
+        <BrandLockup size={44} compact={compact} />
         <View style={styles.appearanceControls}>
           <PaletteSwitch />
           <ThemeToggle />
@@ -131,8 +121,6 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       justifyContent: 'space-between',
       gap: 8,
     },
-    brandLockup: { flexDirection: 'row', alignItems: 'center', gap: 9, flexShrink: 1 },
-    brandCopy: { flexShrink: 1, justifyContent: 'center', gap: 1 },
     appearanceControls: { flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 0 },
     brandName: { color: c.foreground, fontFamily: fonts.bodyBold, fontSize: 9.5, lineHeight: 12, letterSpacing: 1.1 },
     brandNameCompact: { fontSize: 8, lineHeight: 10, letterSpacing: 0.6 },

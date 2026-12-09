@@ -6,7 +6,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptic } from '@/components/ui';
-import { BrandMark } from '@/components/BrandMark';
+import { BrandLockup } from '@/components/BrandMark';
 import { fonts } from '@/constants/fonts';
 import { useColors } from '@/hooks/useColors';
 
@@ -50,13 +50,7 @@ export default function MenuScreen() {
         contentContainerStyle={{ paddingTop: topPad + 16, paddingBottom: bottomPad + 24, paddingHorizontal: 20 }}
       >
         <View style={styles.head}>
-          <View style={styles.brandHeading}>
-            <BrandMark size={32} />
-            <View>
-              <Text style={[styles.eyebrow, { color: c.accentForeground }]}>RAMADAN COMPANION</Text>
-              <Text style={[styles.title, { color: c.foreground }]}>Menu</Text>
-            </View>
-          </View>
+          <BrandLockup size={44} />
           <Pressable
             testID="menu-close"
             accessibilityRole="button"
@@ -71,6 +65,7 @@ export default function MenuScreen() {
             <Feather name="x" size={18} color={c.foreground} />
           </Pressable>
         </View>
+        <Text style={[styles.title, { color: c.foreground }]}>Menu</Text>
 
         <View style={[styles.list, { backgroundColor: c.card, borderColor: c.border }]}>
           {ITEMS.map((item, idx) => (
@@ -125,9 +120,7 @@ export default function MenuScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  head: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 22 },
-  brandHeading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 2.2 },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 42 },
   close: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   list: { borderWidth: 1, borderRadius: 22, overflow: 'hidden' },

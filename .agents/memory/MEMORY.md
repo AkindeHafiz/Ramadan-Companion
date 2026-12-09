@@ -5,3 +5,4 @@
 - [Landing page positioning](landing-page-positioning.md) — lead with Ramadan readiness; present year-round habits as supporting value
 - [Mobile welcome screen](mobile-welcome-screen.md) — keep the app entry screen to one clear idea and a primary action
 - [Mobile header alignment](mobile-header-alignment.md) — keep the Home brand aligned to Ramadan Readiness without double-applying the safe-area inset
+- [Mobile brand lockup](mobile-brand-lockup.md) — “Ramadan Companion logo” means the mark plus the readable two-line wordmark, not the symbol alone
