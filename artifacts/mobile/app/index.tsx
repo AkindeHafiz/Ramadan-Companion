@@ -138,6 +138,9 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
   const horizontalPadding = compact ? 20 : 24;
   const contentWidth = Math.min(screenWidth - horizontalPadding * 2, 400);
   const sceneSize = compact ? Math.min(contentWidth, 300) : contentWidth;
+  const copyWidth = contentWidth - 4;
+  const compactCopy = copyWidth < 370;
+  const narrowCopy = copyWidth < 300;
 
   return StyleSheet.create({
     scroll: { flex: 1, backgroundColor: pageBackground },
@@ -244,22 +247,22 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
     titleLineOne: {
       color: c.foreground,
       fontFamily: fonts.display,
-      fontSize: compact ? 33 : 37,
-      lineHeight: compact ? 40 : 45,
+      fontSize: narrowCopy ? 29 : compactCopy ? 33 : 37,
+      lineHeight: narrowCopy ? 35 : compactCopy ? 40 : 45,
     },
     titleLineTwo: {
       color: c.foreground,
       fontFamily: fonts.display,
-      fontSize: compact ? 28 : 32,
-      lineHeight: compact ? 34 : 39,
+      fontSize: narrowCopy ? 25 : compactCopy ? 28 : 32,
+      lineHeight: narrowCopy ? 30 : compactCopy ? 34 : 39,
     },
     titleAccent: { color: c.primary },
     description: {
       color: c.accent,
       fontFamily: fonts.bodySemi,
-      fontSize: compact ? 17.5 : 20,
-      lineHeight: compact ? 23 : 27,
-      marginTop: compact ? 9 : 11,
+      fontSize: narrowCopy ? 15.5 : compactCopy ? 17.5 : 20,
+      lineHeight: narrowCopy ? 21 : compactCopy ? 23 : 27,
+      marginTop: narrowCopy ? 8 : compactCopy ? 9 : 11,
       maxWidth: 340,
     },
     actions: { gap: 8, marginBottom: 8 },
