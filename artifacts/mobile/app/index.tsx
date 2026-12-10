@@ -27,7 +27,7 @@ export default function WelcomeScreen() {
   return (
     <ScrollView
       style={styles.scroll}
-      contentContainerStyle={[styles.screen, { paddingTop: topInset + 14, paddingBottom: bottomInset + 24 }]}
+      contentContainerStyle={[styles.screen, { paddingTop: topInset, paddingBottom: bottomInset + 24 }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.topBar}>
@@ -164,7 +164,7 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
     },
     heroCopy: {
       alignItems: 'flex-start',
-      paddingHorizontal: 0,
+      paddingLeft: 4,
       marginTop: compact ? 20 : 24,
       position: 'relative',
       overflow: 'visible',
