@@ -184,6 +184,94 @@ export default function ReadinessScreen() {
     return { cat, tip };
   }, [tipSeed, gender, mode]);
 
+  const renderChecklist = () => (
+    <>
+      <SectionTitle
+        title={showAll ? "All steps" : chapter?.title ?? "Your checklist"}
+        subtitle="Ordered by priority. Tap to mark complete."
+      />
+      <View style={{ gap: 10 }}>
+        {listItems.map((item) => {
+          const checked = !!readiness[item.id];
+          const notesOpen = openNotes === item.id;
+          const hasNote = !!notes[item.id];
+          return (
+            <View key={item.id} style={{ gap: 8 }}>
+              <Pressable
+                testID={`readiness-${item.id}`}
+                onPress={() => toggleStep(item.id)}
+                style={({ pressed }) => [
+                  styles.item,
+                  {
+                    backgroundColor: checked ? c.checkedSurface : c.card,
+                    borderColor: checked ? c.checkedBorder : c.border,
+                    borderRadius: c.radius,
+                    transform: [{ scale: pressed ? 0.985 : 1 }],
+                  },
+                ]}
+              >
+                <CheckBox checked={checked} />
+                <View style={{ flex: 1, gap: 6 }}>
+                  <View style={styles.badges}>
+                    <Badge label={`Priority ${item.priority}`} tone="gold" />
+                    {item.femaleOnly ? <Badge label="Female" tone="pink" /> : null}
+                  </View>
+                  <Text
+                    style={[
+                      styles.itemTitle,
+                      {
+                        color: checked ? c.mutedForeground : c.foreground,
+                        textDecorationLine: checked ? "line-through" : "none",
+                      },
+                    ]}
+                  >
+                    {item.title}
+                  </Text>
+                  <Text style={[styles.itemDesc, { color: c.mutedForeground }]}>
+                    {item.description}
+                  </Text>
+                  {MAKEUP_ITEM_IDS.includes(item.id) && makeups.marked > 0 ? (
+                    <Text style={[styles.makeupNote, { color: c.accentForeground }]}>
+                      Fasting log: {makeups.logged} make-up fasts logged for{" "}
+                      {makeups.marked} days marked missed or excused
+                    </Text>
+                  ) : null}
+                  <View style={styles.links}>
+                    {item.links?.map((link) => (
+                      <LinkChip key={link.url} link={link} />
+                    ))}
+                    <Pressable
+                      testID={`notes-${item.id}`}
+                      onPress={() => setOpenNotes(notesOpen ? null : item.id)}
+                      style={({ pressed }) => [
+                        styles.notesChip,
+                        {
+                          backgroundColor: hasNote ? c.secondary : "transparent",
+                          borderColor: hasNote ? c.secondary : c.border,
+                          opacity: pressed ? 0.7 : 1,
+                        },
+                      ]}
+                    >
+                      <Feather
+                        name={notesOpen ? "chevron-up" : "edit-3"}
+                        size={12}
+                        color={c.secondaryForeground}
+                      />
+                      <Text style={[styles.notesChipText, { color: c.secondaryForeground }]}>
+                        {notesOpen ? "Hide notes" : hasNote ? "My notes" : "Add notes"}
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+              </Pressable>
+              {notesOpen ? <ProgressNoteCard item={item} compact /> : null}
+            </View>
+          );
+        })}
+      </View>
+    </>
+  );
+
   if (!loaded) {
     return (
       <Backdrop>
@@ -459,237 +547,118 @@ export default function ReadinessScreen() {
                 const active = !showAll && ch.id === chapter?.id;
                 const complete = ch.done === ch.items.length;
                 return (
-                  <Pressable
-                    key={ch.id}
-                    testID={`chapter-${ch.id}`}
-                    onPress={() => {
-                      haptic();
-                      setShowAll(false);
-                      setChapterIdx(i);
-                    }}
-                    style={({ pressed }) => [
-                      styles.chapter,
-                      {
-                        backgroundColor: active ? c.secondary : c.card,
-                        borderColor: active ? c.primary : c.border,
-                        borderRadius: c.radius,
-                        transform: [{ scale: pressed ? 0.985 : 1 }],
-                      },
-                    ]}
-                  >
-                    {complete ? (
-                      <StarShape
-                        size={34}
-                        fill={c.success}
-                        stroke={c.success}
-                        strokeWidth={1}
-                      >
-                        <Feather name="check" size={14} color={c.card} />
-                      </StarShape>
-                    ) : (
-                      <StarNumber value={i + 1} />
-                    )}
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <Text style={[styles.itemTitle, { color: c.foreground }]}>
-                        {ch.title}
-                      </Text>
-                      <Text
-                        style={[
-                          styles.chapterCaption,
-                          { color: c.mutedForeground },
-                        ]}
-                      >
-                        {ch.caption}
-                      </Text>
-                    </View>
-                    <Text
-                      style={[
-                        styles.chapterCount,
-                        { color: c.mutedForeground },
-                      ]}
-                    >
-                      {ch.done}/{ch.items.length}
-                    </Text>
-                    <Feather
-                      name={active ? "chevron-down" : "chevron-right"}
-                      size={16}
-                      color={c.mutedForeground}
-                    />
-                  </Pressable>
-                );
-              })}
-              <Pressable
-                testID="chapter-all"
-                onPress={() => {
-                  haptic();
-                  setShowAll(true);
-                }}
-                style={({ pressed }) => [
-                  styles.chapter,
-                  {
-                    backgroundColor: showAll ? c.secondary : c.card,
-                    borderColor: showAll ? c.primary : c.border,
-                    borderRadius: c.radius,
-                    transform: [{ scale: pressed ? 0.985 : 1 }],
-                  },
-                ]}
-              >
-                <StarShape
-                  size={34}
-                  fill={c.accentSoft}
-                  stroke={c.accent}
-                  strokeWidth={1}
-                >
-                  <Feather name="list" size={14} color={c.accentForeground} />
-                </StarShape>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={[styles.itemTitle, { color: c.foreground }]}>
-                    All steps
-                  </Text>
-                  <Text
-                    style={[
-                      styles.chapterCaption,
-                      { color: c.mutedForeground },
-                    ]}
-                  >
-                    Priority 1 to {items.length}
-                  </Text>
-                </View>
-                <Text
-                  style={[styles.chapterCount, { color: c.mutedForeground }]}
-                >
-                  {checkedCount}/{items.length}
-                </Text>
-                <Feather
-                  name={showAll ? "chevron-down" : "chevron-right"}
-                  size={16}
-                  color={c.mutedForeground}
-                />
-              </Pressable>
-            </View>
-
-            {/* Checklist for the selected chapter */}
-            <SectionTitle
-              title={
-                showAll
-                  ? "All steps"
-                  : chapter
-                    ? chapter.title
-                    : "Your checklist"
-              }
-              subtitle="Ordered by priority. Tap to mark complete."
-            />
-            <View style={{ gap: 10 }}>
-              {listItems.map((item) => {
-                const checked = !!readiness[item.id];
-                const notesOpen = openNotes === item.id;
-                const hasNote = !!notes[item.id];
-                return (
-                  <View key={item.id} style={{ gap: 8 }}>
+                  <View key={ch.id} style={{ gap: 10 }}>
                     <Pressable
-                      testID={`readiness-${item.id}`}
-                      onPress={() => toggleStep(item.id)}
+                      testID={`chapter-${ch.id}`}
+                      onPress={() => {
+                        haptic();
+                        setShowAll(false);
+                        setChapterIdx(i);
+                      }}
                       style={({ pressed }) => [
-                        styles.item,
+                        styles.chapter,
                         {
-                          backgroundColor: checked ? c.checkedSurface : c.card,
-                          borderColor: checked ? c.checkedBorder : c.border,
+                          backgroundColor: active ? c.secondary : c.card,
+                          borderColor: active ? c.primary : c.border,
                           borderRadius: c.radius,
                           transform: [{ scale: pressed ? 0.985 : 1 }],
                         },
                       ]}
                     >
-                      <CheckBox checked={checked} />
-                      <View style={{ flex: 1, gap: 6 }}>
-                        <View style={styles.badges}>
-                          <Badge
-                            label={`Priority ${item.priority}`}
-                            tone="gold"
-                          />
-                          {item.femaleOnly ? (
-                            <Badge label="Female" tone="pink" />
-                          ) : null}
-                        </View>
-                        <Text
-                          style={[
-                            styles.itemTitle,
-                            {
-                              color: checked ? c.mutedForeground : c.foreground,
-                              textDecorationLine: checked
-                                ? "line-through"
-                                : "none",
-                            },
-                          ]}
+                      {complete ? (
+                        <StarShape
+                          size={34}
+                          fill={c.success}
+                          stroke={c.success}
+                          strokeWidth={1}
                         >
-                          {item.title}
+                          <Feather name="check" size={14} color={c.card} />
+                        </StarShape>
+                      ) : (
+                        <StarNumber value={i + 1} />
+                      )}
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={[styles.itemTitle, { color: c.foreground }]}>
+                          {ch.title}
                         </Text>
                         <Text
                           style={[
-                            styles.itemDesc,
+                            styles.chapterCaption,
                             { color: c.mutedForeground },
                           ]}
                         >
-                          {item.description}
+                          {ch.caption}
                         </Text>
-                        {MAKEUP_ITEM_IDS.includes(item.id) &&
-                        makeups.marked > 0 ? (
-                          <Text
-                            style={[
-                              styles.makeupNote,
-                              { color: c.accentForeground },
-                            ]}
-                          >
-                            Fasting log: {makeups.logged} make-up fasts logged for{" "}
-                            {makeups.marked} days marked missed or excused
-                          </Text>
-                        ) : null}
-                        <View style={styles.links}>
-                          {item.links?.map((l) => (
-                            <LinkChip key={l.url} link={l} />
-                          ))}
-                          <Pressable
-                            testID={`notes-${item.id}`}
-                            onPress={() =>
-                              setOpenNotes(notesOpen ? null : item.id)
-                            }
-                            style={({ pressed }) => [
-                              styles.notesChip,
-                              {
-                                backgroundColor: hasNote
-                                  ? c.secondary
-                                  : "transparent",
-                                borderColor: hasNote ? c.secondary : c.border,
-                                opacity: pressed ? 0.7 : 1,
-                              },
-                            ]}
-                          >
-                            <Feather
-                              name={notesOpen ? "chevron-up" : "edit-3"}
-                              size={12}
-                              color={c.secondaryForeground}
-                            />
-                            <Text
-                              style={[
-                                styles.notesChipText,
-                                { color: c.secondaryForeground },
-                              ]}
-                            >
-                              {notesOpen
-                                ? "Hide notes"
-                                : hasNote
-                                  ? "My notes"
-                                  : "Add notes"}
-                            </Text>
-                          </Pressable>
-                        </View>
                       </View>
+                      <Text
+                        style={[
+                          styles.chapterCount,
+                          { color: c.mutedForeground },
+                        ]}
+                      >
+                        {ch.done}/{ch.items.length}
+                      </Text>
+                      <Feather
+                        name={active ? "chevron-down" : "chevron-right"}
+                        size={16}
+                        color={c.mutedForeground}
+                      />
                     </Pressable>
-                    {notesOpen ? (
-                      <ProgressNoteCard item={item} compact />
-                    ) : null}
+                    {active ? renderChecklist() : null}
                   </View>
                 );
               })}
+              <View style={{ gap: 10 }}>
+                <Pressable
+                  testID="chapter-all"
+                  onPress={() => {
+                    haptic();
+                    setShowAll(true);
+                  }}
+                  style={({ pressed }) => [
+                    styles.chapter,
+                    {
+                      backgroundColor: showAll ? c.secondary : c.card,
+                      borderColor: showAll ? c.primary : c.border,
+                      borderRadius: c.radius,
+                      transform: [{ scale: pressed ? 0.985 : 1 }],
+                    },
+                  ]}
+                >
+                  <StarShape
+                    size={34}
+                    fill={c.accentSoft}
+                    stroke={c.accent}
+                    strokeWidth={1}
+                  >
+                    <Feather name="list" size={14} color={c.accentForeground} />
+                  </StarShape>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={[styles.itemTitle, { color: c.foreground }]}>
+                      All steps
+                    </Text>
+                    <Text
+                      style={[
+                        styles.chapterCaption,
+                        { color: c.mutedForeground },
+                      ]}
+                    >
+                      Priority 1 to {items.length}
+                    </Text>
+                  </View>
+                  <Text
+                    style={[styles.chapterCount, { color: c.mutedForeground }]}
+                  >
+                    {checkedCount}/{items.length}
+                  </Text>
+                  <Feather
+                    name={showAll ? "chevron-down" : "chevron-right"}
+                    size={16}
+                    color={c.mutedForeground}
+                  />
+                </Pressable>
+                {showAll ? renderChecklist() : null}
+              </View>
             </View>
 
             {/* Tips & progress */}

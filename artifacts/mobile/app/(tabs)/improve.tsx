@@ -320,90 +320,92 @@ export default function ImproveScreen() {
             const active = activeGroupId === group.id;
             const complete = list.length > 0 && groupDone === list.length;
             return (
-              <Pressable
-                key={group.id}
-                testID={`activity-group-${group.id}`}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                onPress={() => {
-                  haptic();
-                  setActiveGroupId(group.id);
-                }}
-                style={({ pressed }) => [
-                  styles.group,
-                  {
-                    backgroundColor: active ? c.secondary : c.card,
-                    borderColor: active ? c.primary : c.border,
-                    borderRadius: c.radius,
-                    opacity: pressed ? 0.9 : 1,
-                  },
-                ]}
-              >
-                <View
-                  style={[
-                    styles.groupIcon,
+              <View key={group.id} style={{ gap: 10 }}>
+                <Pressable
+                  testID={`activity-group-${group.id}`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => {
+                    haptic();
+                    setActiveGroupId(group.id);
+                  }}
+                  style={({ pressed }) => [
+                    styles.group,
                     {
-                      backgroundColor: complete ? c.successSoft : active ? c.secondaryForeground : c.muted,
+                      backgroundColor: active ? c.secondary : c.card,
+                      borderColor: active ? c.primary : c.border,
+                      borderRadius: c.radius,
+                      opacity: pressed ? 0.9 : 1,
                     },
                   ]}
                 >
+                  <View
+                    style={[
+                      styles.groupIcon,
+                      {
+                        backgroundColor: complete ? c.successSoft : active ? c.secondaryForeground : c.muted,
+                      },
+                    ]}
+                  >
+                    <Feather
+                      name={complete ? 'check' : group.icon}
+                      size={16}
+                      color={complete ? c.successForeground : active ? c.card : c.mutedForeground}
+                    />
+                  </View>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={[styles.groupTitle, { color: c.foreground }]}>{group.title}</Text>
+                    <Text style={[styles.groupCaption, { color: c.mutedForeground }]}>{group.caption}</Text>
+                  </View>
+                  <Text style={[styles.groupCount, { color: c.mutedForeground }]}>
+                    {groupDone}/{list.length}
+                  </Text>
                   <Feather
-                    name={complete ? 'check' : group.icon}
+                    name={active ? 'chevron-down' : 'chevron-right'}
                     size={16}
-                    color={complete ? c.successForeground : active ? c.card : c.mutedForeground}
+                    color={c.mutedForeground}
                   />
-                </View>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={[styles.groupTitle, { color: c.foreground }]}>{group.title}</Text>
-                  <Text style={[styles.groupCaption, { color: c.mutedForeground }]}>{group.caption}</Text>
-                </View>
-                <Text style={[styles.groupCount, { color: c.mutedForeground }]}>
-                  {groupDone}/{list.length}
-                </Text>
-                <Feather
-                  name={active ? 'chevron-down' : 'chevron-right'}
-                  size={16}
-                  color={c.mutedForeground}
-                />
-              </Pressable>
+                </Pressable>
+                {active ? renderGroup(group) : null}
+              </View>
             );
           })}
-          <Pressable
-            testID="activity-group-all"
-            accessibilityRole="button"
-            accessibilityState={{ selected: activeGroupId === 'all' }}
-            onPress={() => {
-              haptic();
-              setActiveGroupId('all');
-            }}
-            style={({ pressed }) => [
-              styles.group,
-              {
-                backgroundColor: activeGroupId === 'all' ? c.secondary : c.card,
-                borderColor: activeGroupId === 'all' ? c.primary : c.border,
-                borderRadius: c.radius,
-                opacity: pressed ? 0.9 : 1,
-              },
-            ]}
-          >
-            <View style={[styles.groupIcon, { backgroundColor: c.accentSoft }]}>
-              <Feather name="list" size={16} color={c.accentForeground} />
-            </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={[styles.groupTitle, { color: c.foreground }]}>All activities</Text>
-              <Text style={[styles.groupCaption, { color: c.mutedForeground }]}>Every focus area in one view</Text>
-            </View>
-            <Feather
-              name={activeGroupId === 'all' ? 'chevron-down' : 'chevron-right'}
-              size={16}
-              color={c.mutedForeground}
-            />
-          </Pressable>
-        </View>
-        <View style={{ gap: 4 }}>
-          {activeGroupId === 'all'
-            ? ACTIVITY_GROUPS.map(renderGroup)
-            : renderGroup(ACTIVITY_GROUPS.find((group) => group.id === activeGroupId) ?? ACTIVITY_GROUPS[0]!)}
+          <View style={{ gap: 10 }}>
+            <Pressable
+              testID="activity-group-all"
+              accessibilityRole="button"
+              accessibilityState={{ selected: activeGroupId === 'all' }}
+              onPress={() => {
+                haptic();
+                setActiveGroupId('all');
+              }}
+              style={({ pressed }) => [
+                styles.group,
+                {
+                  backgroundColor: activeGroupId === 'all' ? c.secondary : c.card,
+                  borderColor: activeGroupId === 'all' ? c.primary : c.border,
+                  borderRadius: c.radius,
+                  opacity: pressed ? 0.9 : 1,
+                },
+              ]}
+            >
+              <View style={[styles.groupIcon, { backgroundColor: c.accentSoft }]}>
+                <Feather name="list" size={16} color={c.accentForeground} />
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={[styles.groupTitle, { color: c.foreground }]}>All activities</Text>
+                <Text style={[styles.groupCaption, { color: c.mutedForeground }]}>Every focus area in one view</Text>
+              </View>
+              <Feather
+                name={activeGroupId === 'all' ? 'chevron-down' : 'chevron-right'}
+                size={16}
+                color={c.mutedForeground}
+              />
+            </Pressable>
+            {activeGroupId === 'all' ? (
+              <View style={{ gap: 4 }}>{ACTIVITY_GROUPS.map(renderGroup)}</View>
+            ) : null}
+          </View>
         </View>
 
         <SectionTitle title="Quick Resources" />
