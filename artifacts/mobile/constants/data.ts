@@ -473,8 +473,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: 'life',
-    title: 'Bring ease to everyday life',
-    caption: 'Home, family & giving',
+    title: 'Get home, family and finances ready',
+    caption: 'Planning, responsibilities and giving',
     categories: ['planning', 'finance', 'family', 'home'],
     doneTitle: 'Your days are in order',
     doneText: 'Home, family, work and giving are arranged. Now the month can be about Allah.',
