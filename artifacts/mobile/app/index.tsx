@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { Redirect, useRouter } from 'expo-router';
 import { useAuth } from '@clerk/expo';
 import React from 'react';
-import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PaletteSwitch, ThemeToggle } from '@/components/ui';
@@ -40,19 +40,13 @@ export default function WelcomeScreen() {
 
       <View style={styles.heroContent}>
         <View style={styles.heroCopy}>
-          <Image
-            source={require('../assets/images/companion-logo.png')}
-            resizeMode="contain"
-            accessible={false}
-            style={styles.logoWatermark}
-          />
           <View style={styles.titleStack}>
-            <Text style={[styles.titleLineOne, styles.heroText]}>A smarter way to</Text>
-            <Text style={[styles.titleLineTwo, styles.heroText]}>
+            <Text style={styles.titleLineOne}>A smarter way to</Text>
+            <Text style={styles.titleLineTwo}>
               prepare for <Text style={styles.titleAccent}>Ramadan</Text>
             </Text>
           </View>
-          <Text style={[styles.description, styles.heroText]}>
+          <Text style={styles.description}>
             And stay committed throughout.
           </Text>
         </View>
@@ -94,11 +88,10 @@ export default function WelcomeScreen() {
             <View style={styles.crescentCutout} />
           </View>
         </View>
-      </View>
 
-      <View style={styles.actions}>
-        {AUTH_ENABLED ? (
-          <>
+        <View style={styles.actions}>
+          {AUTH_ENABLED ? (
+            <>
             <Pressable
               testID="welcome-create-account"
               accessibilityRole="button"
@@ -116,18 +109,19 @@ export default function WelcomeScreen() {
             >
               <Text style={styles.signInText}>Already have an account? <Text style={styles.signInEmphasis}>Sign in</Text></Text>
             </Pressable>
-          </>
-        ) : (
-          <Pressable
-            testID="welcome-continue-as-guest"
-            accessibilityRole="button"
-            onPress={() => router.replace('/(tabs)/overview')}
-            style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
-          >
-            <Text style={styles.primaryButtonText}>Get started</Text>
-            <Feather name="arrow-up-right" size={17} color={colors.background} />
-          </Pressable>
-        )}
+            </>
+          ) : (
+            <Pressable
+              testID="welcome-continue-as-guest"
+              accessibilityRole="button"
+              onPress={() => router.replace('/(tabs)/overview')}
+              style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.primaryButtonText}>Get started</Text>
+              <Feather name="arrow-up-right" size={17} color={colors.background} />
+            </Pressable>
+          )}
+        </View>
       </View>
     </ScrollView>
   );
@@ -148,7 +142,7 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       flexGrow: 1,
       backgroundColor: pageBackground,
       paddingHorizontal: horizontalPadding,
-      justifyContent: 'space-between',
+      justifyContent: 'flex-start',
     },
     topBar: {
       flexDirection: 'row',
@@ -160,30 +154,21 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
     brandName: { color: c.foreground, fontFamily: fonts.bodyBold, fontSize: 9.5, lineHeight: 12, letterSpacing: 1.1 },
     brandNameCompact: { fontSize: 8, lineHeight: 10, letterSpacing: 0.6 },
     heroContent: {
+      flex: 1,
       width: '100%',
       alignSelf: 'center',
       maxWidth: 400,
-      marginVertical: compact ? 18 : 24,
+      justifyContent: 'space-between',
+      marginTop: compact ? 16 : 24,
+      paddingTop: compact ? 24 : 48,
     },
     heroCopy: {
       alignItems: 'flex-start',
       paddingLeft: 4,
       marginTop: 0,
-      marginBottom: compact ? 28 : 32,
       position: 'relative',
       overflow: 'visible',
     },
-    logoWatermark: {
-      position: 'absolute',
-      width: compact ? 220 : 244,
-      height: compact ? 220 : 244,
-      left: '50%',
-      marginLeft: compact ? -110 : -122,
-      top: compact ? -18 : -24,
-      opacity: 0.055,
-      zIndex: 0,
-    },
-    heroText: { zIndex: 1 },
     moonScene: {
       width: sceneSize,
       aspectRatio: 1,
