@@ -39,13 +39,10 @@ import {
   haptic,
 } from "@/components/ui";
 import {
-  CATEGORY_TIPS,
   CHAPTERS,
   MAKEUP_ITEM_IDS,
   QUICK_RESOURCES,
-  YEAR_ROUND_TIPS,
   itemsForGender,
-  type Category,
   type Gender,
 } from "@/constants/data";
 import { useApp } from "@/context/AppContext";
@@ -91,9 +88,6 @@ export default function ReadinessScreen() {
   const [openNotes, setOpenNotes] = useState<string | null>(null);
   const [celebrate, setCelebrate] = useState<string | null>(null);
 
-  // Random category tip, chosen once per visit
-  const [tipSeed] = useState<number>(() => Math.random());
-
   const items = useMemo(() => (gender ? itemsForGender(gender) : []), [gender]);
   const checkedCount = items.filter((i) => readiness[i.id]).length;
   const percent = items.length
@@ -103,7 +97,6 @@ export default function ReadinessScreen() {
   const unchecked = items
     .filter((i) => !readiness[i.id])
     .sort((a, b) => a.priority - b.priority);
-  const top3 = unchecked.slice(0, 3);
 
   const chapters = useMemo(
     () =>
@@ -170,21 +163,6 @@ export default function ReadinessScreen() {
     if (ch && ch.items.every((i) => i.id === id || readiness[i.id]))
       setCelebrate(ch.id);
   };
-
-  const randomTip = useMemo(() => {
-    if (mode === "everyday") {
-      const tip =
-        YEAR_ROUND_TIPS[Math.floor(tipSeed * YEAR_ROUND_TIPS.length)] ??
-        YEAR_ROUND_TIPS[0]!;
-      return { cat: tip.category, tip: tip.text };
-    }
-    const cats = Object.keys(CATEGORY_TIPS) as Category[];
-    const pool = cats.filter((k) => k !== "women" || gender === "female");
-    const cat = pool[Math.floor(tipSeed * pool.length)] ?? "spiritual";
-    const tips = CATEGORY_TIPS[cat];
-    const tip = tips[Math.floor(((tipSeed * 97) % 1) * tips.length)] ?? tips[0];
-    return { cat, tip };
-  }, [tipSeed, gender, mode]);
 
   const renderChecklist = () => (
     <>
@@ -680,64 +658,6 @@ export default function ReadinessScreen() {
               </View>
             </View>
 
-            {/* Tips & progress */}
-            <SectionTitle
-              title="Personalized Tips & Progress"
-              subtitle={
-                top3.length
-                  ? "Your top priorities still open. Note where you are and get a suggestion."
-                  : undefined
-              }
-            />
-            {top3.length === 0 ? (
-              <LinearGradient
-                colors={[c.heroCompleteStart, c.heroCompleteEnd]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={[styles.complete, { borderRadius: c.radius }]}
-              >
-                <CrescentIcon size={30} color={c.onHero} />
-                <Text style={[styles.completeArabic, { color: c.onHero }]}>
-                  الْحَمْدُ لِلَّه
-                </Text>
-                <Text style={[styles.completeTitle, { color: c.onHero }]}>
-                  Alhamdulillah
-                </Text>
-                <Text style={[styles.completeText, { color: c.onHeroMuted }]}>
-                  Every item is complete. You're ready to welcome Ramadan. May
-                  Allah grant you a month of mercy, forgiveness and growth.
-                </Text>
-              </LinearGradient>
-            ) : (
-              top3.map((item) => <ProgressNoteCard key={item.id} item={item} />)
-            )}
-
-            <Card
-              style={[
-                styles.tip,
-                { backgroundColor: c.warmSurface, borderColor: c.accentSoft },
-              ]}
-            >
-              <StarShape
-                size={34}
-                fill={c.accentSoft}
-                stroke={c.accent}
-                strokeWidth={1}
-              >
-                <Feather name="sun" size={14} color={c.accentForeground} />
-              </StarShape>
-              <View style={{ flex: 1, gap: 3 }}>
-                <Text style={[styles.tipLabel, { color: c.accentForeground }]}>
-                  {randomTip.cat === "women"
-                    ? "SISTERS' TIP"
-                    : `${randomTip.cat.toUpperCase()} TIP`}
-                </Text>
-                <Text style={[styles.tipText, { color: c.accentForeground }]}>
-                  {randomTip.tip}
-                </Text>
-              </View>
-            </Card>
-
             <SectionTitle title="Quick Resources" />
             <QuickResources items={QUICK_RESOURCES} />
 
@@ -942,34 +862,6 @@ const styles = StyleSheet.create({
   chapterCount: { fontFamily: fonts.bodySemi, fontSize: 13 },
   itemDesc: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
   links: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 2 },
-  complete: { padding: 22, alignItems: "center", gap: 8 },
-  completeTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 30 },
-  completeArabic: {
-    fontFamily: fonts.arabicBold,
-    fontSize: 30,
-    lineHeight: 50,
-  },
-  completeText: {
-    fontFamily: fonts.body,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: "center",
-  },
-  tip: {
-    flexDirection: "row",
-    gap: 12,
-    marginTop: 4,
-    alignItems: "flex-start",
-  },
-  tipIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  tipLabel: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 1 },
-  tipText: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20 },
   actions: { flexDirection: "row", gap: 10, marginTop: 28 },
   moonBadge: {
     width: 48,
