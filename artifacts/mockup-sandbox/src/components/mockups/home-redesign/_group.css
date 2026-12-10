@@ -1,0 +1,57 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap");
+
+:root {
+  --home-bg: #f4f3f0;
+  --home-fg: #1e1e24;
+  --home-card: #ffffff;
+  --home-primary: #7b6ae0;
+  --home-primary-foreground: #ffffff;
+  --home-secondary: #ecebf8;
+  --home-secondary-foreground: #4c3fb0;
+  --home-muted: #f2f1ee;
+  --home-muted-foreground: #6f6f7a;
+  --home-accent: #c0705a;
+  --home-accent-soft: #f6e4dd;
+  --home-accent-foreground: #7a3a28;
+  --home-success: #6fb46e;
+  --home-success-soft: #e3f2e2;
+  --home-success-foreground: #2f6a2f;
+  --home-warm-surface: #fbf1ec;
+  --home-border: #e7e5e0;
+  --home-input: #dcdad4;
+  --home-hero: #f5a9c6;
+  --home-hero-cool: #8cc68b;
+  --home-hero-clay: #e9b19c;
+  --home-on-hero: #1c1c22;
+  --home-on-hero-muted: #3a3a42;
+}
+
+.dark {
+  --home-bg: #1e1e24;
+  --home-fg: #f5f5f7;
+  --home-card: #2a2a31;
+  --home-primary: #9a8cf0;
+  --home-primary-foreground: #ffffff;
+  --home-secondary: #33333c;
+  --home-secondary-foreground: #c9c2ff;
+  --home-muted: #26262d;
+  --home-muted-foreground: #8e8e99;
+  --home-accent: #eca48e;
+  --home-accent-soft: #3f3337;
+  --home-accent-foreground: #f5c0ae;
+  --home-success: #8cc68b;
+  --home-success-soft: #2a3a2b;
+  --home-success-foreground: #a9d8a8;
+  --home-warm-surface: #322b31;
+  --home-border: #35353d;
+  --home-input: #3d3d46;
+  --home-hero: #f5a9c6;
+  --home-hero-cool: #8cc68b;
+  --home-hero-clay: #e9b19c;
+  --home-on-hero: #1c1c22;
+  --home-on-hero-muted: #3a3a42;
+}
+
+* {
+  box-sizing: border-box;
+}
