@@ -203,6 +203,13 @@ export default function ImproveScreen() {
           ? lastChangedGroupId
           : completedGroupIds[0])
       : activeGroupId;
+  const feedbackGroup = ACTIVITY_GROUPS.find((group) => group.id === feedbackGroupId);
+  const nextActivity =
+    feedbackGroup
+      ? getGroupDeeds(feedbackGroup).find((deed) => !visibleDeeds[deed.id])
+      : undefined;
+  const suggestedActivity =
+    nextActivity ?? ALL_DEEDS.find((deed) => !visibleDeeds[deed.id]);
   const completedAreas = ACTIVITY_GROUPS.filter((group) =>
     getGroupDeeds(group).some((deed) =>
       completedActivities.some((completed) => completed.id === deed.id),
@@ -212,6 +219,7 @@ export default function ImproveScreen() {
     completedActivities,
     total,
     completedAreas,
+    suggestedActivity,
   );
 
   const renderGroup = (group: ActivityGroup) => {
@@ -477,6 +485,7 @@ function buildActivityEncouragement(
   activities: Deed[],
   total: number,
   areaIds: string[],
+  nextActivity: Deed | undefined,
 ): ActivityEncouragementCopy | null {
   if (activities.length === 0) return null;
 
@@ -493,22 +502,26 @@ function buildActivityEncouragement(
   if (allComplete) {
     return {
       title: 'You showed up for every activity.',
-      message: `You completed all ${total} activities on today’s list, including ${names}. MashaAllah, may Allah accept your effort. Celebrate this moment without making it a standard you have to meet every day.`,
+      message: `You completed all ${total} activities on today’s list, including ${names}. MashaAllah, may Allah accept your effort. Celebrate this moment, then carry one practice you enjoyed into the rest of your day at a sustainable pace.`,
       allComplete: true,
     };
   }
 
+  const nextStepSuggestion = nextActivity
+    ? `A useful next step today is ${formatActivityNames([nextActivity])}.`
+    : 'Choose one small practice that feels meaningful for the rest of today.';
+
   if (activities.length === 1) {
     return {
       title: 'This good step counts.',
-      message: `You showed up for ${names}. ${affirmation} Keep going gently, one step at a time.`,
+      message: `You showed up for ${names}. ${affirmation} ${nextStepSuggestion}`,
       allComplete: false,
     };
   }
 
   return {
     title: 'Your effort is taking shape.',
-    message: `Today, you showed up for ${names}. ${affirmation} MashaAllah, may Allah place barakah in your effort.`,
+    message: `Today, you showed up for ${names}. ${affirmation} ${nextStepSuggestion} MashaAllah, may Allah place barakah in your effort.`,
     allComplete: false,
   };
 }

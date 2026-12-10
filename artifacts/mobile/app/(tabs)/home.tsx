@@ -43,7 +43,9 @@ import {
   MAKEUP_ITEM_IDS,
   QUICK_RESOURCES,
   itemsForGender,
+  type Category,
   type Gender,
+  type ReadinessItem,
 } from "@/constants/data";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
@@ -63,6 +65,41 @@ function confirm(title: string, message: string, onOk: () => void) {
     { text: "Cancel", style: "cancel" },
     { text: "Continue", style: "destructive", onPress: onOk },
   ]);
+}
+
+const PREPARATION_CATEGORY_LABELS: Record<Category, string> = {
+  spiritual: "spiritual preparation",
+  health: "your wellbeing",
+  finance: "financial planning",
+  planning: "practical planning",
+  family: "family arrangements",
+  learning: "learning",
+  home: "your home",
+  women: "personal planning",
+};
+
+function buildReadinessTip(
+  completedItems: ReadinessItem[],
+  total: number,
+  nextItem: ReadinessItem | undefined,
+): string | null {
+  if (completedItems.length === 0) return null;
+  if (!nextItem) {
+    return `All ${total} preparation steps are complete. Choose one sustainable habit to carry into Ramadan.`;
+  }
+
+  const categoryCounts = new Map<Category, number>();
+  for (const item of completedItems) {
+    categoryCounts.set(item.category, (categoryCounts.get(item.category) ?? 0) + 1);
+  }
+  const strongestCategory = [...categoryCounts.entries()].sort(
+    ([, leftCount], [, rightCount]) => rightCount - leftCount,
+  )[0]?.[0];
+  const focus = strongestCategory
+    ? `Progress in ${PREPARATION_CATEGORY_LABELS[strongestCategory]}. `
+    : "";
+  const countLabel = `${completedItems.length} preparation step${completedItems.length === 1 ? "" : "s"} complete.`;
+  return `${countLabel} ${focus}Next, focus on ${nextItem.title.toLowerCase()}.`;
 }
 
 export default function ReadinessScreen() {
@@ -97,6 +134,15 @@ export default function ReadinessScreen() {
   const unchecked = items
     .filter((i) => !readiness[i.id])
     .sort((a, b) => a.priority - b.priority);
+  const completedItems = items.filter((item) => readiness[item.id]);
+  const completedCategories = new Set(completedItems.map((item) => item.category));
+  const suggestedReadinessItem =
+    unchecked.find((item) => !completedCategories.has(item.category)) ?? unchecked[0];
+  const readinessTip = buildReadinessTip(
+    completedItems,
+    items.length,
+    suggestedReadinessItem,
+  );
 
   const chapters = useMemo(
     () =>
@@ -321,26 +367,55 @@ export default function ReadinessScreen() {
                     },
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.verdictText,
-                      {
-                        color: pass ? c.successForeground : c.accentForeground,
-                      },
-                    ]}
-                  >
-                    {percent === 100
-                    ? mode === "everyday"
-                      ? "Your preparation list is complete. Keep your daily practice going on Self-improvement."
-                      : "Fully prepared. May Allah accept it from you."
-                      : pass
-                      ? mode === "everyday"
-                        ? "A helpful start. Take these preparation steps at your own pace."
-                        : "You're well on your way. Keep going, you're nearly ready."
-                      : mode === "everyday"
-                        ? "Start whenever you like. Your daily practice is on Self-improvement."
-                        : "A good start. Every step you take now makes Ramadan easier."}
-                  </Text>
+                  {readinessTip ? (
+                    <View style={{ gap: 4 }}>
+                      <Text
+                        style={[
+                          styles.readinessTipLabel,
+                          {
+                            color: pass
+                              ? c.successForeground
+                              : c.accentForeground,
+                          },
+                        ]}
+                      >
+                        PERSONALIZED TIP
+                      </Text>
+                      <Text
+                        style={[
+                          styles.verdictText,
+                          {
+                            color: pass
+                              ? c.successForeground
+                              : c.accentForeground,
+                          },
+                        ]}
+                      >
+                        {readinessTip}
+                      </Text>
+                    </View>
+                  ) : (
+                    <Text
+                      style={[
+                        styles.verdictText,
+                        {
+                          color: pass ? c.successForeground : c.accentForeground,
+                        },
+                      ]}
+                    >
+                      {percent === 100
+                        ? mode === "everyday"
+                          ? "Your preparation list is complete. Keep your daily practice going on Self-improvement."
+                          : "Fully prepared. May Allah accept it from you."
+                        : pass
+                          ? mode === "everyday"
+                            ? "A helpful start. Take these preparation steps at your own pace."
+                            : "You're well on your way. Keep going, you're nearly ready."
+                          : mode === "everyday"
+                            ? "Start whenever you like. Your daily practice is on Self-improvement."
+                            : "A good start. Every step you take now makes Ramadan easier."}
+                    </Text>
+                  )}
                 </View>
               </View>
             </Card>
@@ -802,6 +877,11 @@ const styles = StyleSheet.create({
   scoreHead: { fontFamily: fonts.display, fontSize: 17, lineHeight: 24 },
   verdict: { padding: 10, borderRadius: 10 },
   verdictText: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 17 },
+  readinessTipLabel: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 10,
+    letterSpacing: 0.8,
+  },
   item: {
     flexDirection: "row",
     gap: 12,
