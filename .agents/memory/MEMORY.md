@@ -6,3 +6,4 @@
 - [Mobile welcome screen](mobile-welcome-screen.md) — keep the app entry screen to one clear idea and a primary action
 - [Mobile header alignment](mobile-header-alignment.md) — keep the Home brand aligned to Ramadan Readiness without double-applying the safe-area inset
 - [Mobile brand lockup](mobile-brand-lockup.md) — “Ramadan Companion logo” means the mark plus the readable two-line wordmark, not the symbol alone
+- [Encouragement-first feedback](encouragement-first-feedback.md) — activity feedback should recognise users’ effort and encourage further progress

@@ -126,13 +126,16 @@ export default function ImproveScreen() {
   const done = ALL_DEEDS.filter((d) => visibleDeeds[d.id]).length;
   const total = ALL_DEEDS.length;
   const percent = Math.round((done / total) * 100);
+  const completedActivities = ALL_DEEDS.filter((deed) => visibleDeeds[deed.id]);
   const [activeGroupId, setActiveGroupId] = useState('worship');
   const [customDraft, setCustomDraft] = useState('');
+  const [lastChangedDeedId, setLastChangedDeedId] = useState<string | null>(null);
 
   const onReset = () => {
     const run = () => {
       haptic();
       resetDeeds();
+      setLastChangedDeedId(null);
     };
     if (Platform.OS === 'web') {
       if (typeof window !== 'undefined' && window.confirm("Reset today's activities?"))
@@ -182,6 +185,35 @@ export default function ImproveScreen() {
     return DAILY.filter((deed) => ids.has(deed.id));
   };
 
+  const toggleActivity = (id: string) => {
+    setLastChangedDeedId(id);
+    toggleDeed(id);
+  };
+  const completedGroupIds = ACTIVITY_GROUPS.filter((group) =>
+    getGroupDeeds(group).some((deed) => completedActivities.some((completed) => completed.id === deed.id)),
+  ).map((group) => group.id);
+  const lastChangedGroupId = lastChangedDeedId
+    ? ACTIVITY_GROUPS.find((group) =>
+        getGroupDeeds(group).some((deed) => deed.id === lastChangedDeedId),
+      )?.id
+    : undefined;
+  const feedbackGroupId =
+    activeGroupId === 'all'
+      ? (lastChangedGroupId && completedGroupIds.includes(lastChangedGroupId)
+          ? lastChangedGroupId
+          : completedGroupIds[0])
+      : activeGroupId;
+  const completedAreas = ACTIVITY_GROUPS.filter((group) =>
+    getGroupDeeds(group).some((deed) =>
+      completedActivities.some((completed) => completed.id === deed.id),
+    ),
+  ).map((group) => group.id);
+  const encouragement = buildActivityEncouragement(
+    completedActivities,
+    total,
+    completedAreas,
+  );
+
   const renderGroup = (group: ActivityGroup) => {
     const list = getGroupDeeds(group);
     const isCustom = group.source === 'custom';
@@ -195,13 +227,22 @@ export default function ImproveScreen() {
               deeds={visibleDeeds}
               text={customDraft}
               onTextChange={setCustomDraft}
-              onToggle={toggleDeed}
+              onToggle={toggleActivity}
               onAdd={addCustomDeed}
               onRemove={removeCustomDeed}
             />
           ) : (
-            <DeedList list={list} deeds={visibleDeeds} onToggle={toggleDeed} />
+            <DeedList list={list} deeds={visibleDeeds} onToggle={toggleActivity} />
           )
+        ) : null}
+        {encouragement && feedbackGroupId === group.id ? (
+          <ActivityEncouragement
+            title={encouragement.title}
+            message={encouragement.message}
+            completed={done}
+            total={total}
+            allComplete={encouragement.allComplete}
+          />
         ) : null}
         {group.showFastingLog ? (
           <>
@@ -385,6 +426,121 @@ export default function ImproveScreen() {
         </View>
       </ScrollView>
     </Backdrop>
+  );
+}
+
+type ActivityEncouragementCopy = {
+  title: string;
+  message: string;
+  allComplete: boolean;
+};
+
+const AREA_LABELS: Record<string, string> = {
+  worship: 'worship',
+  quran: 'Qur’an learning',
+  character: 'kindness',
+  'fasting-friday': 'Friday practice',
+  custom: 'your own habits',
+};
+
+const AREA_AFFIRMATIONS: Record<string, string> = {
+  worship: 'Your care for worship and remembrance is a meaningful act of devotion.',
+  quran: 'Time with the Qur’an and learning can deepen your understanding and connection.',
+  character: 'Your kindness brings care into the way you treat people and the world around you.',
+  'fasting-friday': 'You made space for a purposeful Friday practice.',
+  custom: 'Following through on a habit you chose for yourself is worth recognising.',
+};
+
+function formatActivityNames(activities: Deed[]): string {
+  const names = activities.slice(0, 2).map((activity) => {
+    const name = activity.text.replace(/\s+/g, ' ').trim();
+    const shortened = name.length > 64 ? `${name.slice(0, 61).trimEnd()}…` : name;
+    return `“${shortened}”`;
+  });
+  const remaining = activities.length - names.length;
+  const listed = names.length === 1 ? names[0]! : `${names[0]} and ${names[1]}`;
+  return remaining > 0
+    ? `${listed}, plus ${remaining} more ${remaining === 1 ? 'activity' : 'activities'}`
+    : listed;
+}
+
+function buildActivityEncouragement(
+  activities: Deed[],
+  total: number,
+  areaIds: string[],
+): ActivityEncouragementCopy | null {
+  if (activities.length === 0) return null;
+
+  const allComplete = total > 0 && activities.length === total;
+  const names = formatActivityNames(activities);
+  const areas = areaIds.map((id) => AREA_LABELS[id]).filter(Boolean);
+  const affirmation =
+    areaIds.length === 1
+      ? AREA_AFFIRMATIONS[areaIds[0]!] ?? 'Every sincere step matters.'
+      : areas.length > 1
+        ? `You made space for ${areas.join(' and ')} today. That care across different parts of life is meaningful.`
+        : 'Every sincere step matters.';
+
+  if (allComplete) {
+    return {
+      title: 'You showed up for every activity.',
+      message: `You completed all ${total} activities on today’s list, including ${names}. MashaAllah, may Allah accept your effort. Celebrate this moment without making it a standard you have to meet every day.`,
+      allComplete: true,
+    };
+  }
+
+  if (activities.length === 1) {
+    return {
+      title: 'This good step counts.',
+      message: `You showed up for ${names}. ${affirmation} Keep going gently, one step at a time.`,
+      allComplete: false,
+    };
+  }
+
+  return {
+    title: 'Your effort is taking shape.',
+    message: `Today, you showed up for ${names}. ${affirmation} MashaAllah, may Allah place barakah in your effort.`,
+    allComplete: false,
+  };
+}
+
+function ActivityEncouragement({
+  title,
+  message,
+  completed,
+  total,
+  allComplete,
+}: ActivityEncouragementCopy & { completed: number; total: number }) {
+  const c = useColors();
+  return (
+    <View testID="activity-encouragement" style={styles.encouragementWrap}>
+      <Card
+        style={[
+          styles.encouragement,
+          { backgroundColor: c.successSoft, borderColor: c.checkedBorder },
+        ]}
+      >
+        <View style={styles.encouragementHeader}>
+          <View style={[styles.encouragementIcon, { backgroundColor: c.card }]}>
+            <Feather
+              name={allComplete ? 'award' : 'heart'}
+              size={18}
+              color={c.successForeground}
+            />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[styles.encouragementEyebrow, { color: c.successForeground }]}>
+              {allComplete ? 'A MOMENT TO CELEBRATE' : 'YOUR EFFORT TODAY'}
+            </Text>
+            <Text style={[styles.encouragementTitle, { color: c.foreground }]}>{title}</Text>
+          </View>
+          <Text style={[styles.encouragementCount, { color: c.successForeground }]}>
+            {completed}/{total}
+          </Text>
+        </View>
+        <Text style={[styles.encouragementMessage, { color: c.foreground }]}>{message}</Text>
+      </Card>
+    </View>
   );
 }
 
@@ -613,6 +769,24 @@ const styles = StyleSheet.create({
   banner: { marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 12 },
   bannerTitle: { fontFamily: fonts.display, fontSize: 18, lineHeight: 26 },
   bannerCaption: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17 },
+  encouragementWrap: { marginTop: 14 },
+  encouragement: { padding: 15, gap: 11 },
+  encouragementHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  encouragementIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  encouragementEyebrow: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 9.5,
+    letterSpacing: 1,
+  },
+  encouragementTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20 },
+  encouragementCount: { fontFamily: fonts.bodySemi, fontSize: 12 },
+  encouragementMessage: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19 },
   addRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
   addInput: {
     flex: 1,
