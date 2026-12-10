@@ -1,8 +1,7 @@
-import * as Linking from 'expo-linking';
 import React from 'react';
-import { Alert, Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { Card } from '@/components/ui';
+import { Card, openLink } from '@/components/ui';
 import { fonts } from '@/constants/fonts';
 import { useColors } from '@/hooks/useColors';
 
@@ -37,9 +36,7 @@ function VerseCard({
         accessibilityLabel={`Open ${source}`}
         accessibilityHint="Opens the cited Qur’an passage."
         onPress={() => {
-          void Linking.openURL(sourceUrl).catch(() =>
-            Alert.alert('Unable to open source', 'Check your connection and try again.'),
-          );
+          openLink(sourceUrl);
         }}
       >
         <Text style={[styles.source, { color: c.mutedForeground }]}>{source}</Text>

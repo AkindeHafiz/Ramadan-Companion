@@ -2,9 +2,8 @@ import { fonts } from '@/constants/fonts';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as WebBrowser from 'expo-web-browser';
 import React from 'react';
-import { useRouter } from 'expo-router';
+import { router, useRouter } from 'expo-router';
 import {
   Platform,
   Pressable,
@@ -33,7 +32,7 @@ export function haptic(kind: 'light' | 'success' = 'light') {
 }
 
 export function openLink(url: string) {
-  WebBrowser.openBrowserAsync(url).catch(() => {});
+  router.push({ pathname: '/external-link', params: { url } });
 }
 
 /** Full-screen soft lavender gradient background */

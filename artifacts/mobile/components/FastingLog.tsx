@@ -1,9 +1,8 @@
 import { Feather } from '@expo/vector-icons';
-import * as Linking from 'expo-linking';
 import React, { useMemo } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Card, haptic } from '@/components/ui';
+import { Card, haptic, openLink } from '@/components/ui';
 import { LAST_TEN_FROM, type FastStatus } from '@/constants/data';
 import { fonts } from '@/constants/fonts';
 import { useApp } from '@/context/AppContext';
@@ -104,9 +103,7 @@ export function FastingLog() {
                 accessibilityLabel="Jami at-Tirmidhi 745"
                 accessibilityHint="Opens the cited hadith."
                 onPress={() => {
-                  void Linking.openURL('https://sunnah.com/tirmidhi:745').catch(() =>
-                    Alert.alert('Unable to open source', 'Check your connection and try again.'),
-                  );
+                  openLink('https://sunnah.com/tirmidhi:745');
                 }}
               >
                 <Text style={[styles.source, { color: c.mutedForeground }]}>

@@ -4,7 +4,6 @@ import * as Linking from 'expo-linking';
 import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Platform,
   Pressable,
   Share,
@@ -16,7 +15,7 @@ import { useGetReferralSummary } from '@workspace/api-client-react';
 
 import { PageShell } from '@/components/PageShell';
 import { StarShape } from '@/components/Ornaments';
-import { Card, SectionTitle, haptic } from '@/components/ui';
+import { Card, SectionTitle, haptic, openLink } from '@/components/ui';
 import { AUTH_ENABLED } from '@/constants/features';
 import { fonts } from '@/constants/fonts';
 import { useColors } from '@/hooks/useColors';
@@ -87,9 +86,7 @@ export default function InviteScreen() {
           accessibilityLabel="Sahih Muslim 1893"
           accessibilityHint="Opens the cited hadith."
           onPress={() => {
-            void Linking.openURL('https://sunnah.com/muslim:1893').catch(() =>
-              Alert.alert('Unable to open source', 'Check your connection and try again.'),
-            );
+            openLink('https://sunnah.com/muslim:1893');
           }}
         >
           <Text style={[styles.source, { color: c.mutedForeground }]}>Sahih Muslim 1893</Text>
