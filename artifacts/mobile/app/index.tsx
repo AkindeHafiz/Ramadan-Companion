@@ -169,7 +169,7 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       alignItems: 'flex-start',
       paddingLeft: 4,
       marginTop: 0,
-      marginBottom: compact ? 16 : 20,
+      marginBottom: compact ? 28 : 32,
       position: 'relative',
       overflow: 'visible',
     },
