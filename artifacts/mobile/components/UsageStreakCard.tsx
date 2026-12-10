@@ -8,7 +8,7 @@ import { useApp } from '@/context/AppContext';
 import { useColors } from '@/hooks/useColors';
 import { getUsageStreak } from '@/lib/usage-streak';
 
-export function UsageStreakCard() {
+export function UsageStreakCard({ compact = false }: { compact?: boolean }) {
   const c = useColors();
   const { usageDays, todayKey } = useApp();
   const streak = useMemo(
@@ -29,67 +29,137 @@ export function UsageStreakCard() {
       <Card
         style={[
           styles.card,
+          compact && styles.compactCard,
           { backgroundColor: c.warmSurface, borderColor: c.accentSoft },
         ]}
       >
-        <View style={styles.top}>
-          <View style={[styles.icon, { backgroundColor: c.accentSoft }]}>
-            <Feather name="zap" size={18} color={c.accentForeground} />
-          </View>
-          <View style={styles.summary}>
-            <Text style={[styles.eyebrow, { color: c.accentForeground }]}>
-              USAGE STREAK
-            </Text>
-            <Text style={[styles.count, { color: c.foreground }]}>
-              {streak.currentStreak > 0
-                ? `${streak.currentStreak} day${streak.currentStreak === 1 ? '' : 's'} in a row`
-                : 'Start your streak'}
-            </Text>
-          </View>
-          <View
-            testID="usage-streak-badge"
-            style={[styles.badge, { backgroundColor: c.secondary }]}
-          >
-            <Feather
-              name={streak.earnedLevel ? 'award' : 'lock'}
-              size={14}
-              color={c.secondaryForeground}
-            />
-            <Text style={[styles.badgeText, { color: c.secondaryForeground }]}>
-              {streak.earnedLevel?.badge ?? 'No badge yet'}
-            </Text>
-          </View>
-        </View>
-
-        <Text style={[styles.level, { color: c.foreground }]}>
-          {streak.earnedLevel
-            ? streak.earnedLevel.name
-            : 'Your first badge unlocks at one active day.'}
-        </Text>
-        <Text style={[styles.message, { color: c.mutedForeground }]}>
-          {activityMessage}
-        </Text>
-
-        <View style={styles.next}>
-          <View style={styles.nextLabelRow}>
-            <Text style={[styles.nextLabel, { color: c.mutedForeground }]}>
-              {streak.nextLevel
-                ? `Next badge: ${streak.nextLevel.badge}`
-                : 'Every streak badge unlocked'}
-            </Text>
-            {streak.nextLevel ? (
-              <Text style={[styles.days, { color: c.foreground }]}>
-                {streak.currentStreak}/{streak.nextLevel.days} days
+        {compact ? (
+          <>
+            <View style={styles.top}>
+              <View style={[styles.icon, styles.compactIcon, { backgroundColor: c.accentSoft }]}>
+                <Feather name="zap" size={18} color={c.accentForeground} />
+              </View>
+              <View style={styles.summary}>
+                <Text style={[styles.eyebrow, { color: c.accentForeground }]}>
+                  USAGE STREAK
+                </Text>
+                <Text style={[styles.compactCount, { color: c.foreground }]}>
+                  {streak.currentStreak > 0
+                    ? `${streak.currentStreak} day${streak.currentStreak === 1 ? '' : 's'} in a row`
+                    : 'Start with today'}
+                </Text>
+              </View>
+              <View
+                testID="usage-streak-badge"
+                style={[styles.badge, { backgroundColor: c.secondary }]}
+              >
+                <Feather
+                  name={streak.earnedLevel ? 'award' : 'lock'}
+                  size={14}
+                  color={c.secondaryForeground}
+                />
+                <Text
+                  style={[styles.badgeText, { color: c.secondaryForeground }]}
+                  numberOfLines={1}
+                >
+                  {streak.earnedLevel?.badge ?? 'No badge yet'}
+                </Text>
+              </View>
+            </View>
+            {streak.earnedLevel ? (
+              <Text style={[styles.compactLevel, { color: c.foreground }]}>
+                {streak.earnedLevel.name}
               </Text>
             ) : null}
-          </View>
-          <ProgressBar percent={progress} color={c.accent} track={c.accentSoft} />
-          {streak.bestStreak > streak.currentStreak ? (
-            <Text style={[styles.best, { color: c.mutedForeground }]}>
-              Best streak: {streak.bestStreak} days
+            <Text
+              style={[styles.message, styles.compactMessage, { color: c.mutedForeground }]}
+              numberOfLines={2}
+            >
+              {activityMessage}
             </Text>
-          ) : null}
-        </View>
+            <View style={[styles.next, styles.compactNext]}>
+              <View style={styles.nextLabelRow}>
+                <Text style={[styles.nextLabel, { color: c.mutedForeground }]}>
+                  {streak.nextLevel
+                    ? `Next badge: ${streak.nextLevel.badge}`
+                    : 'Every streak badge unlocked'}
+                </Text>
+                {streak.nextLevel ? (
+                  <Text style={[styles.days, { color: c.foreground }]}>
+                    {streak.currentStreak}/{streak.nextLevel.days} days
+                  </Text>
+                ) : null}
+              </View>
+              <ProgressBar percent={progress} color={c.accent} track={c.accentSoft} />
+              {streak.bestStreak > streak.currentStreak ? (
+                <Text style={[styles.best, { color: c.mutedForeground }]}>
+                  Best streak: {streak.bestStreak} days
+                </Text>
+              ) : null}
+            </View>
+          </>
+        ) : (
+          <>
+            <View style={styles.top}>
+              <View style={[styles.icon, { backgroundColor: c.accentSoft }]}>
+                <Feather name="zap" size={18} color={c.accentForeground} />
+              </View>
+              <View style={styles.summary}>
+                <Text style={[styles.eyebrow, { color: c.accentForeground }]}>
+                  USAGE STREAK
+                </Text>
+                <Text style={[styles.count, { color: c.foreground }]}>
+                  {streak.currentStreak > 0
+                    ? `${streak.currentStreak} day${streak.currentStreak === 1 ? '' : 's'} in a row`
+                    : 'Start your streak'}
+                </Text>
+              </View>
+              <View
+                testID="usage-streak-badge"
+                style={[styles.badge, { backgroundColor: c.secondary }]}
+              >
+                <Feather
+                  name={streak.earnedLevel ? 'award' : 'lock'}
+                  size={14}
+                  color={c.secondaryForeground}
+                />
+                <Text style={[styles.badgeText, { color: c.secondaryForeground }]}>
+                  {streak.earnedLevel?.badge ?? 'No badge yet'}
+                </Text>
+              </View>
+            </View>
+
+            <Text style={[styles.level, { color: c.foreground }]}>
+              {streak.earnedLevel
+                ? streak.earnedLevel.name
+                : 'Your first badge unlocks at one active day.'}
+            </Text>
+            <Text style={[styles.message, { color: c.mutedForeground }]}>
+              {activityMessage}
+            </Text>
+
+            <View style={styles.next}>
+              <View style={styles.nextLabelRow}>
+                <Text style={[styles.nextLabel, { color: c.mutedForeground }]}>
+                  {streak.nextLevel
+                    ? `Next badge: ${streak.nextLevel.badge}`
+                    : 'Every streak badge unlocked'}
+                </Text>
+                {streak.nextLevel ? (
+                  <Text style={[styles.days, { color: c.foreground }]}>
+                    {streak.currentStreak}/{streak.nextLevel.days} days
+                  </Text>
+                ) : null}
+              </View>
+              <ProgressBar percent={progress} color={c.accent} track={c.accentSoft} />
+              {streak.bestStreak > streak.currentStreak ? (
+                <Text style={[styles.best, { color: c.mutedForeground }]}>
+                  Best streak: {streak.bestStreak} days
+                </Text>
+              ) : null}
+            </View>
+          </>
+        )}
       </Card>
     </View>
   );
@@ -97,6 +167,7 @@ export function UsageStreakCard() {
 
 const styles = StyleSheet.create({
   card: { gap: 10, marginTop: 14 },
+  compactCard: { gap: 6, marginTop: 11, padding: 12 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   icon: {
     width: 38,
@@ -108,6 +179,10 @@ const styles = StyleSheet.create({
   summary: { flex: 1, gap: 2 },
   eyebrow: { fontFamily: fonts.bodyBold, fontSize: 9.5, letterSpacing: 1.2 },
   count: { fontFamily: fonts.display, fontSize: 18, lineHeight: 24 },
+  compactIcon: { width: 34, height: 34, borderRadius: 12 },
+  compactCount: { fontFamily: fonts.display, fontSize: 14, lineHeight: 18 },
+  compactLevel: { fontFamily: fonts.bodySemi, fontSize: 11, marginTop: -4 },
+  compactMessage: { fontSize: 11, lineHeight: 15 },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -121,6 +196,7 @@ const styles = StyleSheet.create({
   level: { fontFamily: fonts.bodySemi, fontSize: 13 },
   message: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17 },
   next: { gap: 7, marginTop: 2 },
+  compactNext: { gap: 5, marginTop: 0 },
   nextLabelRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
   nextLabel: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 11.5 },
   days: { fontFamily: fonts.bodySemi, fontSize: 11.5 },
