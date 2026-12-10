@@ -5,6 +5,7 @@ import { Redirect, useRouter } from 'expo-router';
 import { useAuth } from '@clerk/expo';
 import React from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PaletteSwitch, ThemeToggle } from '@/components/ui';
 import { BrandLockup } from '@/components/BrandMark';
@@ -41,13 +42,39 @@ export default function WelcomeScreen() {
         <View style={styles.moonScene}>
           <View style={styles.sceneHalo} />
           <View style={styles.sceneArch} />
-          <View style={[styles.star, styles.starOne]} />
-          <View style={[styles.star, styles.starTwo]} />
-          <View style={[styles.star, styles.starThree]} />
+          <View pointerEvents="none" style={styles.starOne}>
+            <Svg width={9} height={9} viewBox="0 0 24 24">
+              <Path d="M12 0 14.8 9.2 24 12 14.8 14.8 12 24 9.2 14.8 0 12 9.2 9.2Z" fill={colors.foreground} />
+            </Svg>
+          </View>
+          <View pointerEvents="none" style={styles.starTwo}>
+            <Svg width={7} height={7} viewBox="0 0 24 24">
+              <Path d="M12 0 14.8 9.2 24 12 14.8 14.8 12 24 9.2 14.8 0 12 9.2 9.2Z" fill={colors.foreground} />
+            </Svg>
+          </View>
+          <View pointerEvents="none" style={styles.starThree}>
+            <Svg width={8} height={8} viewBox="0 0 24 24">
+              <Path d="M12 0 14.8 9.2 24 12 14.8 14.8 12 24 9.2 14.8 0 12 9.2 9.2Z" fill={colors.foreground} />
+            </Svg>
+          </View>
+          <View pointerEvents="none" style={styles.starFour}>
+            <Svg width={6} height={6} viewBox="0 0 24 24">
+              <Path d="M12 0 14.8 9.2 24 12 14.8 14.8 12 24 9.2 14.8 0 12 9.2 9.2Z" fill={colors.foreground} />
+            </Svg>
+          </View>
+          <View pointerEvents="none" style={styles.birdOne}>
+            <Svg width={28} height={14} viewBox="0 0 32 16">
+              <Path d="M1 11C5 5 10 4 16 10c6-6 11-5 15 1-6-3-10-2-15 3-5-5-9-6-15-3Z" fill={colors.foreground} />
+            </Svg>
+          </View>
+          <View pointerEvents="none" style={styles.birdTwo}>
+            <Svg width={20} height={10} viewBox="0 0 32 16">
+              <Path d="M1 11C5 5 10 4 16 10c6-6 11-5 15 1-6-3-10-2-15 3-5-5-9-6-15-3Z" fill={colors.foreground} />
+            </Svg>
+          </View>
           <View style={styles.crescent}>
             <View style={styles.crescentCutout} />
           </View>
-          <Text style={styles.arabic} accessibilityLabel="Ramadan Kareem">رمضان كريم</Text>
         </View>
 
         <View style={styles.heroCopy}>
@@ -57,10 +84,15 @@ export default function WelcomeScreen() {
             accessible={false}
             style={styles.logoWatermark}
           />
-          <Text style={[styles.title, compact && styles.titleCompact, styles.heroText]}>
-            A gentler way{'\n'}to get ready for{'\n'}<Text style={styles.titleAccent}>Ramadan</Text>
+          <View style={styles.titleStack}>
+            <Text style={[styles.titleLineOne, styles.heroText]}>A smarter way to</Text>
+            <Text style={[styles.titleLineTwo, styles.heroText]}>
+              prepare for <Text style={styles.titleAccent}>Ramadan</Text>
+            </Text>
+          </View>
+          <Text style={[styles.description, styles.heroText]}>
+            And stay committed throughout.
           </Text>
-          <Text style={[styles.description, styles.heroText]}>and stay committed throughout Ramadan.</Text>
         </View>
       </View>
 
@@ -139,12 +171,12 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
     },
     logoWatermark: {
       position: 'absolute',
-      width: compact ? 248 : 276,
-      height: compact ? 248 : 276,
+      width: compact ? 220 : 244,
+      height: compact ? 220 : 244,
       left: '50%',
-      marginLeft: compact ? -124 : -138,
-      top: compact ? -26 : -34,
-      opacity: 0.065,
+      marginLeft: compact ? -110 : -122,
+      top: compact ? -18 : -24,
+      opacity: 0.055,
       zIndex: 0,
     },
     heroText: { zIndex: 1 },
@@ -152,9 +184,10 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       width: sceneSize,
       aspectRatio: 1,
       alignSelf: 'center',
-      backgroundColor: c.primary,
+      backgroundColor: pageBackground,
       borderRadius: 26,
-      borderWidth: 0,
+      borderWidth: 1,
+      borderColor: c.border,
       overflow: 'hidden',
       position: 'relative',
     },
@@ -166,8 +199,8 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       right: '17%',
       borderRadius: 999,
       borderWidth: 1,
-      borderColor: c.primaryForeground,
-      opacity: 0.2,
+      borderColor: c.primary,
+      opacity: 0.24,
     },
     sceneArch: {
       position: 'absolute',
@@ -176,8 +209,8 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       right: '8%',
       bottom: 0,
       borderWidth: 1,
-      borderColor: c.primaryForeground,
-      opacity: 0.18,
+      borderColor: c.primary,
+      opacity: 0.28,
       borderBottomWidth: 0,
       borderTopLeftRadius: 100,
       borderTopRightRadius: 100,
@@ -197,39 +230,37 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       width: compact ? 68 : 76,
       height: compact ? 68 : 76,
       borderRadius: compact ? 34 : 38,
-      backgroundColor: c.primary,
+      backgroundColor: pageBackground,
       top: compact ? -12 : -14,
       left: compact ? 24 : 27,
     },
-    star: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: c.primaryForeground, opacity: 0.75 },
-    starOne: { top: '30%', left: '39%' },
-    starTwo: { top: '52%', right: '10%', width: 3, height: 3 },
-    starThree: { top: '14%', right: '37%', width: 3, height: 3 },
-    arabic: {
-      position: 'absolute',
-      left: '5%',
-      bottom: '8%',
-      fontFamily: fonts.arabic,
-      fontSize: compact ? 24 : 26,
-      color: c.primaryForeground,
-      writingDirection: 'rtl',
-    },
-    title: {
+    starOne: { position: 'absolute', top: '8%', right: '40%' },
+    starTwo: { position: 'absolute', top: '23%', left: '31%' },
+    starThree: { position: 'absolute', top: '35%', right: '13%' },
+    starFour: { position: 'absolute', top: '48%', left: '55%' },
+    birdOne: { position: 'absolute', top: '43%', left: '29%' },
+    birdTwo: { position: 'absolute', top: '55%', left: '58%' },
+    titleStack: { alignItems: 'flex-start' },
+    titleLineOne: {
       color: c.foreground,
       fontFamily: fonts.display,
-      fontSize: 39,
-      lineHeight: 46,
-      textAlign: 'left',
+      fontSize: compact ? 30 : 34,
+      lineHeight: compact ? 36 : 41,
     },
-    titleCompact: { fontSize: 34, lineHeight: 40 },
+    titleLineTwo: {
+      color: c.foreground,
+      fontFamily: fonts.display,
+      fontSize: compact ? 23 : 26,
+      lineHeight: compact ? 29 : 33,
+    },
     titleAccent: { color: c.primary },
     description: {
       color: c.accent,
       fontFamily: fonts.bodySemi,
-      fontSize: 18,
-      lineHeight: 25,
-      marginTop: 11,
-      maxWidth: 320,
+      fontSize: compact ? 15 : 17.5,
+      lineHeight: compact ? 20 : 23,
+      marginTop: compact ? 8 : 10,
+      maxWidth: 340,
     },
     actions: { gap: 8, marginBottom: 8 },
     primaryButton: {
