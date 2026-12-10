@@ -87,6 +87,7 @@ export default function ReadinessScreen() {
 
   const [chapterIdx, setChapterIdx] = useState(0);
   const [showAll, setShowAll] = useState(false);
+  const [isChecklistOpen, setIsChecklistOpen] = useState(true);
   const [openNotes, setOpenNotes] = useState<string | null>(null);
   const [celebrate, setCelebrate] = useState<string | null>(null);
 
@@ -128,6 +129,7 @@ export default function ReadinessScreen() {
   const listItems = showAll
     ? [...items].sort((a, b) => a.priority - b.priority)
     : (chapter?.items ?? []);
+  const allStepsExpanded = showAll && isChecklistOpen;
   const nextChapterIdx = chapters.findIndex((ch) => ch.done < ch.items.length);
   const celebrated = chapters.find((ch) => ch.id === celebrate);
 
@@ -504,6 +506,7 @@ export default function ReadinessScreen() {
                         haptic();
                         setShowAll(false);
                         setChapterIdx(nextChapterIdx);
+                        setIsChecklistOpen(true);
                       }}
                       style={({ pressed }) => [
                         styles.nextBtn,
@@ -544,16 +547,23 @@ export default function ReadinessScreen() {
             />
             <View style={{ gap: 10 }}>
               {chapters.map((ch, i) => {
-                const active = !showAll && ch.id === chapter?.id;
+                const active =
+                  isChecklistOpen && !showAll && ch.id === chapter?.id;
                 const complete = ch.done === ch.items.length;
                 return (
                   <View key={ch.id} style={{ gap: 10 }}>
                     <Pressable
                       testID={`chapter-${ch.id}`}
+                      accessibilityState={{ selected: active, expanded: active }}
                       onPress={() => {
                         haptic();
-                        setShowAll(false);
-                        setChapterIdx(i);
+                        if (!showAll && chapter?.id === ch.id) {
+                          setIsChecklistOpen((open) => !open);
+                        } else {
+                          setShowAll(false);
+                          setChapterIdx(i);
+                          setIsChecklistOpen(true);
+                        }
                       }}
                       style={({ pressed }) => [
                         styles.chapter,
@@ -611,15 +621,24 @@ export default function ReadinessScreen() {
               <View style={{ gap: 10 }}>
                 <Pressable
                   testID="chapter-all"
+                  accessibilityState={{
+                    selected: allStepsExpanded,
+                    expanded: allStepsExpanded,
+                  }}
                   onPress={() => {
                     haptic();
-                    setShowAll(true);
+                    if (showAll) {
+                      setIsChecklistOpen((open) => !open);
+                    } else {
+                      setShowAll(true);
+                      setIsChecklistOpen(true);
+                    }
                   }}
                   style={({ pressed }) => [
                     styles.chapter,
                     {
-                      backgroundColor: showAll ? c.secondary : c.card,
-                      borderColor: showAll ? c.primary : c.border,
+                      backgroundColor: allStepsExpanded ? c.secondary : c.card,
+                      borderColor: allStepsExpanded ? c.primary : c.border,
                       borderRadius: c.radius,
                       transform: [{ scale: pressed ? 0.985 : 1 }],
                     },
@@ -652,12 +671,12 @@ export default function ReadinessScreen() {
                     {checkedCount}/{items.length}
                   </Text>
                   <Feather
-                    name={showAll ? "chevron-down" : "chevron-right"}
+                    name={allStepsExpanded ? "chevron-down" : "chevron-right"}
                     size={16}
                     color={c.mutedForeground}
                   />
                 </Pressable>
-                {showAll ? renderChecklist() : null}
+                {allStepsExpanded ? renderChecklist() : null}
               </View>
             </View>
 

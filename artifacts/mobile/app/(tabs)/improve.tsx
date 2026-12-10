@@ -127,7 +127,7 @@ export default function ImproveScreen() {
   const total = ALL_DEEDS.length;
   const percent = Math.round((done / total) * 100);
   const completedActivities = ALL_DEEDS.filter((deed) => visibleDeeds[deed.id]);
-  const [activeGroupId, setActiveGroupId] = useState('worship');
+  const [activeGroupId, setActiveGroupId] = useState<string | null>('worship');
   const [customDraft, setCustomDraft] = useState('');
   const [lastChangedDeedId, setLastChangedDeedId] = useState<string | null>(null);
 
@@ -324,10 +324,12 @@ export default function ImproveScreen() {
                 <Pressable
                   testID={`activity-group-${group.id}`}
                   accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
+                  accessibilityState={{ selected: active, expanded: active }}
                   onPress={() => {
                     haptic();
-                    setActiveGroupId(group.id);
+                    setActiveGroupId((current) =>
+                      current === group.id ? null : group.id,
+                    );
                   }}
                   style={({ pressed }) => [
                     styles.group,
@@ -374,10 +376,15 @@ export default function ImproveScreen() {
             <Pressable
               testID="activity-group-all"
               accessibilityRole="button"
-              accessibilityState={{ selected: activeGroupId === 'all' }}
+              accessibilityState={{
+                selected: activeGroupId === 'all',
+                expanded: activeGroupId === 'all',
+              }}
               onPress={() => {
                 haptic();
-                setActiveGroupId('all');
+                setActiveGroupId((current) =>
+                  current === 'all' ? null : 'all',
+                );
               }}
               style={({ pressed }) => [
                 styles.group,
