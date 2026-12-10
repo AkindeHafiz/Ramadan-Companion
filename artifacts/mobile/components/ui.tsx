@@ -376,13 +376,11 @@ const styles = StyleSheet.create({
   resCaption: { fontFamily: fonts.body, fontSize: 12.5 },
 });
 
-/** Screen header: full brand lockup, Arabic identity, title, lead, rosette motif */
+/** Screen header: full brand lockup, title, lead, and rosette motif */
 export function ScreenHeader({
-  arabic,
   title,
   lead,
 }: {
-  arabic: string;
   title: string;
   lead: string;
 }) {
@@ -398,7 +396,6 @@ export function ScreenHeader({
           <MenuButton />
         </View>
       </View>
-      <Text style={[headerStyles.arabic, { color: c.accent }]}>{arabic}</Text>
       <Text style={[headerStyles.title, { color: c.foreground }]}>{title}</Text>
       <Text style={[headerStyles.lead, { color: c.mutedForeground }]}>{lead}</Text>
     </View>
@@ -418,8 +415,7 @@ const headerStyles = StyleSheet.create({
   },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rosette: { position: 'absolute', top: -70, right: -80 },
-  arabic: { fontFamily: fonts.arabic, fontSize: 20, lineHeight: 30, textAlign: 'left', marginTop: 14 },
-  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 42, marginTop: 6 },
+  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 42, marginTop: 26 },
   lead: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 22, marginTop: 4, maxWidth: 340 },
 });
 

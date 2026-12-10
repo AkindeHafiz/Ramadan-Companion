@@ -156,7 +156,6 @@ export default function OverviewScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
-          arabic="رَفِيقُ رَمَضَان"
           title="Home"
           lead="Your starting point for daily worship, Ramadan preparation and progress."
         />

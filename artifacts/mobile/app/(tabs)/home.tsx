@@ -206,7 +206,6 @@ export default function ReadinessScreen() {
         bottomOffset={tabBarHeight + 16}
       >
         <ScreenHeader
-          arabic="رَفِيقُ رَمَضَان"
           title="Ramadan Readiness"
           lead={
             mode === "ramadan"

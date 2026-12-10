@@ -240,7 +240,6 @@ export default function ImproveScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
-          arabic="رَفِيقُ رَمَضَان"
           title="Self-improvement"
           lead="Grow in faith, character, health and relationships, one small step at a time, all year round."
         />
