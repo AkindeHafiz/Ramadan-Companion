@@ -39,6 +39,24 @@ export default function WelcomeScreen() {
       </View>
 
       <View style={styles.heroContent}>
+        <View style={styles.heroCopy}>
+          <Image
+            source={require('../assets/images/companion-logo.png')}
+            resizeMode="contain"
+            accessible={false}
+            style={styles.logoWatermark}
+          />
+          <View style={styles.titleStack}>
+            <Text style={[styles.titleLineOne, styles.heroText]}>A smarter way to</Text>
+            <Text style={[styles.titleLineTwo, styles.heroText]}>
+              prepare for <Text style={styles.titleAccent}>Ramadan</Text>
+            </Text>
+          </View>
+          <Text style={[styles.description, styles.heroText]}>
+            And stay committed throughout.
+          </Text>
+        </View>
+
         <View style={styles.moonScene}>
           <View style={styles.sceneHalo} />
           <View style={styles.sceneArch} />
@@ -75,24 +93,6 @@ export default function WelcomeScreen() {
           <View style={styles.crescent}>
             <View style={styles.crescentCutout} />
           </View>
-        </View>
-
-        <View style={styles.heroCopy}>
-          <Image
-            source={require('../assets/images/companion-logo.png')}
-            resizeMode="contain"
-            accessible={false}
-            style={styles.logoWatermark}
-          />
-          <View style={styles.titleStack}>
-            <Text style={[styles.titleLineOne, styles.heroText]}>A smarter way to</Text>
-            <Text style={[styles.titleLineTwo, styles.heroText]}>
-              prepare for <Text style={styles.titleAccent}>Ramadan</Text>
-            </Text>
-          </View>
-          <Text style={[styles.description, styles.heroText]}>
-            And stay committed throughout.
-          </Text>
         </View>
       </View>
 
@@ -168,7 +168,8 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
     heroCopy: {
       alignItems: 'flex-start',
       paddingLeft: 4,
-      marginTop: compact ? 20 : 24,
+      marginTop: 0,
+      marginBottom: compact ? 16 : 20,
       position: 'relative',
       overflow: 'visible',
     },
