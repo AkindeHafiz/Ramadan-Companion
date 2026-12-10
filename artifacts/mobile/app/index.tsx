@@ -74,7 +74,7 @@ export default function WelcomeScreen() {
               style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
             >
               <Text style={styles.primaryButtonText}>Create your account</Text>
-              <Feather name="arrow-up-right" size={17} color={colors.primaryForeground} />
+              <Feather name="arrow-up-right" size={17} color={colors.background} />
             </Pressable>
             <Pressable
               testID="welcome-sign-in"
@@ -93,7 +93,7 @@ export default function WelcomeScreen() {
             style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
           >
             <Text style={styles.primaryButtonText}>Get started</Text>
-            <Feather name="arrow-up-right" size={17} color={colors.primaryForeground} />
+            <Feather name="arrow-up-right" size={17} color={colors.background} />
           </Pressable>
         )}
       </View>
@@ -144,7 +144,7 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       left: '50%',
       marginLeft: compact ? -124 : -138,
       top: compact ? -26 : -34,
-      opacity: 0.075,
+      opacity: 0.065,
       zIndex: 0,
     },
     heroText: { zIndex: 1 },
@@ -152,10 +152,9 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       width: sceneSize,
       aspectRatio: 1,
       alignSelf: 'center',
-      backgroundColor: c.secondary,
+      backgroundColor: c.primary,
       borderRadius: 26,
-      borderWidth: 1,
-      borderColor: c.border,
+      borderWidth: 0,
       overflow: 'hidden',
       position: 'relative',
     },
@@ -167,7 +166,8 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       right: '17%',
       borderRadius: 999,
       borderWidth: 1,
-      borderColor: c.border,
+      borderColor: c.primaryForeground,
+      opacity: 0.2,
     },
     sceneArch: {
       position: 'absolute',
@@ -176,7 +176,8 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       right: '8%',
       bottom: 0,
       borderWidth: 1,
-      borderColor: c.input,
+      borderColor: c.primaryForeground,
+      opacity: 0.18,
       borderBottomWidth: 0,
       borderTopLeftRadius: 100,
       borderTopRightRadius: 100,
@@ -196,11 +197,11 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       width: compact ? 68 : 76,
       height: compact ? 68 : 76,
       borderRadius: compact ? 34 : 38,
-      backgroundColor: c.secondary,
+      backgroundColor: c.primary,
       top: compact ? -12 : -14,
       left: compact ? 24 : 27,
     },
-    star: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: c.mutedForeground, opacity: 0.65 },
+    star: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: c.primaryForeground, opacity: 0.75 },
     starOne: { top: '30%', left: '39%' },
     starTwo: { top: '52%', right: '10%', width: 3, height: 3 },
     starThree: { top: '14%', right: '37%', width: 3, height: 3 },
@@ -210,37 +211,37 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       bottom: '8%',
       fontFamily: fonts.arabic,
       fontSize: compact ? 24 : 26,
-      color: c.accentForeground,
+      color: c.primaryForeground,
       writingDirection: 'rtl',
     },
     title: {
       color: c.foreground,
       fontFamily: fonts.display,
-      fontSize: 36,
-      lineHeight: 43,
+      fontSize: 39,
+      lineHeight: 46,
       textAlign: 'left',
     },
-    titleCompact: { fontSize: 32, lineHeight: 38 },
+    titleCompact: { fontSize: 34, lineHeight: 40 },
     titleAccent: { color: c.primary },
     description: {
       color: c.accent,
       fontFamily: fonts.bodySemi,
-      fontSize: 17,
-      lineHeight: 24,
-      marginTop: 10,
+      fontSize: 18,
+      lineHeight: 25,
+      marginTop: 11,
       maxWidth: 320,
     },
     actions: { gap: 8, marginBottom: 8 },
     primaryButton: {
-      minHeight: 62,
+      minHeight: 66,
       borderRadius: c.radius,
-      backgroundColor: c.primary,
+      backgroundColor: c.foreground,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
       gap: 9,
     },
-    primaryButtonText: { color: c.primaryForeground, fontFamily: fonts.bodyBold, fontSize: 14 },
+    primaryButtonText: { color: c.background, fontFamily: fonts.bodyBold, fontSize: 15 },
     signInLink: { alignSelf: 'center', paddingVertical: 10 },
     signInText: { color: c.mutedForeground, fontFamily: fonts.body, fontSize: 12 },
     signInEmphasis: { color: c.primary, fontFamily: fonts.bodyBold },
