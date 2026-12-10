@@ -243,15 +243,6 @@ export default function ImproveScreen() {
             <DeedList list={list} deeds={visibleDeeds} onToggle={toggleActivity} />
           )
         ) : null}
-        {encouragement && feedbackGroupId === group.id ? (
-          <ActivityEncouragement
-            title={encouragement.title}
-            message={encouragement.message}
-            completed={done}
-            total={total}
-            allComplete={encouragement.allComplete}
-          />
-        ) : null}
         {group.showFastingLog ? (
           <>
             <SectionTitle
@@ -316,6 +307,16 @@ export default function ImproveScreen() {
         <View style={{ marginTop: 14 }}>
           <ProgressBar percent={percent} color={c.primary} track={c.secondary} />
         </View>
+
+        {encouragement ? (
+          <ActivityEncouragement
+            title={encouragement.title}
+            message={encouragement.message}
+            completed={done}
+            total={total}
+            allComplete={encouragement.allComplete}
+          />
+        ) : null}
 
         <SectionTitle
           title="Your daily practice"
