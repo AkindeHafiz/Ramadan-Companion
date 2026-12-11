@@ -29,7 +29,9 @@ export default function DashboardScreen() {
         subtitle={
           mode === 'ramadan'
             ? 'Your fasting, deeds, consistency and Qur’an progress so far.'
-            : 'A recap of your most recent Ramadan, with fasting, deeds and Qur’an progress.'
+            : mode === 'preparing'
+              ? 'Track your preparation progress toward the upcoming Ramadan.'
+              : 'A recap of your most recent Ramadan, with fasting, deeds and Qur’an progress.'
         }
       />
       <RamadanSummary />
