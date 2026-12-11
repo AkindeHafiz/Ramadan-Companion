@@ -928,9 +928,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
+    paddingHorizontal: 16,
     paddingVertical: 13,
   },
-  nextBtnText: { fontFamily: fonts.bodySemi, fontSize: 14.5 },
+  nextBtnText: {
+    flex: 1,
+    flexShrink: 1,
+    textAlign: "center",
+    fontFamily: fonts.bodySemi,
+    fontSize: 14.5,
+    lineHeight: 20,
+  },
   chapter: {
     flexDirection: "row",
     alignItems: "center",
