@@ -39,18 +39,6 @@ export default function WelcomeScreen() {
       </View>
 
       <View style={styles.heroContent}>
-        <View style={styles.heroCopy}>
-          <View style={styles.titleStack}>
-            <Text style={styles.titleLineOne}>A smarter way to</Text>
-            <Text style={styles.titleLineTwo}>
-              prepare for <Text style={styles.titleAccent}>Ramadan</Text>
-            </Text>
-          </View>
-          <Text style={styles.description}>
-            And stay committed throughout.
-          </Text>
-        </View>
-
         <View style={styles.moonScene}>
           <View style={styles.sceneHalo} />
           <View style={styles.sceneArch} />
@@ -89,26 +77,36 @@ export default function WelcomeScreen() {
           </View>
         </View>
 
+        <View style={styles.heroCopy}>
+          <View style={styles.titleStack}>
+            <Text style={styles.titleLineOne}>A smarter way to</Text>
+            <Text style={styles.titleLineTwo}>
+              prepare for <Text style={styles.titleAccent}>Ramadan</Text>
+            </Text>
+          </View>
+          <Text style={styles.description}>And stay committed throughout.</Text>
+        </View>
+
         <View style={styles.actions}>
           {AUTH_ENABLED ? (
             <>
-            <Pressable
-              testID="welcome-create-account"
-              accessibilityRole="button"
-              onPress={() => router.push('/sign-up')}
-              style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.primaryButtonText}>Create your account</Text>
-              <Feather name="arrow-up-right" size={17} color={colors.background} />
-            </Pressable>
-            <Pressable
-              testID="welcome-sign-in"
-              accessibilityRole="button"
-              onPress={() => router.push('/sign-in')}
-              style={({ pressed }) => [styles.signInLink, pressed && styles.pressed]}
-            >
-              <Text style={styles.signInText}>Already have an account? <Text style={styles.signInEmphasis}>Sign in</Text></Text>
-            </Pressable>
+              <Pressable
+                testID="welcome-create-account"
+                accessibilityRole="button"
+                onPress={() => router.push('/sign-up')}
+                style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
+              >
+                <Text style={styles.primaryButtonText}>Create your account</Text>
+                <Feather name="arrow-up-right" size={17} color={colors.background} />
+              </Pressable>
+              <Pressable
+                testID="welcome-sign-in"
+                accessibilityRole="button"
+                onPress={() => router.push('/sign-in')}
+                style={({ pressed }) => [styles.signInLink, pressed && styles.pressed]}
+              >
+                <Text style={styles.signInText}>Already have an account? <Text style={styles.signInEmphasis}>Sign in</Text></Text>
+              </Pressable>
             </>
           ) : (
             <Pressable
@@ -136,30 +134,22 @@ function createStyles(
   bottomInset: number,
 ) {
   const pageBackground = c.isDark ? c.background : c.muted;
-  const horizontalPadding = compact ? 20 : 24;
+  const horizontalPadding = 18;
   const contentWidth = Math.min(screenWidth - horizontalPadding * 2, 400);
   const copyWidth = contentWidth - 4;
   const compactCopy = copyWidth < 370;
   const narrowCopy = copyWidth < 300;
   const topBarHeight = 44;
-  const heroMarginTop = compact ? 16 : 24;
-  const estimatedCopyHeight = narrowCopy ? 154 : compactCopy ? 112 : 122;
-  const actionsHeight = AUTH_ENABLED ? 122 : 74;
-  const heroAreaHeight =
-    screenHeight - topInset - bottomInset - 24 - topBarHeight - heroMarginTop;
-  const copyTop = screenHeight / 2 - estimatedCopyHeight / 2;
+  const heroMarginTop = compact ? 18 : 28;
+  const sceneHeight = Math.min(220, Math.max(150, screenHeight * 0.205));
+  const sceneWidth = Math.min(contentWidth, contentWidth * 0.59);
+  const targetSceneTop = screenHeight * 0.22;
   const heroStart = topInset + topBarHeight + heroMarginTop;
-  const copyPaddingTop = Math.max(
-    compact ? 12 : 20,
-    copyTop - heroStart,
+  const heroPaddingTop = Math.max(
+    compact ? 12 : 16,
+    targetSceneTop - heroStart,
   );
-  const sceneSize = Math.min(
-    contentWidth,
-    Math.max(
-      140,
-      heroAreaHeight - copyPaddingTop - estimatedCopyHeight - actionsHeight,
-    ),
-  );
+  const actionsMarginTop = screenHeight * 0.09;
 
   return StyleSheet.create({
     scroll: { flex: 1, backgroundColor: pageBackground },
@@ -168,6 +158,7 @@ function createStyles(
       backgroundColor: pageBackground,
       paddingHorizontal: horizontalPadding,
       justifyContent: 'flex-start',
+      minHeight: screenHeight,
     },
     topBar: {
       flexDirection: 'row',
@@ -183,105 +174,99 @@ function createStyles(
       width: '100%',
       alignSelf: 'center',
       maxWidth: 400,
-      justifyContent: 'space-between',
+      justifyContent: 'flex-start',
       marginTop: heroMarginTop,
-      paddingTop: copyPaddingTop,
+      paddingTop: heroPaddingTop,
     },
     heroCopy: {
-      alignItems: 'flex-start',
-      paddingLeft: 4,
-      marginTop: 0,
-      position: 'relative',
-      overflow: 'visible',
+      alignItems: 'center',
+      alignSelf: 'center',
+      width: '100%',
+      marginTop: compact ? 12 : 16,
     },
     moonScene: {
-      width: sceneSize,
-      aspectRatio: 1,
+      width: sceneWidth,
+      height: sceneHeight,
       alignSelf: 'center',
-      backgroundColor: pageBackground,
-      borderRadius: 26,
-      borderWidth: 1.25,
-      borderColor: c.input,
-      overflow: 'hidden',
       position: 'relative',
     },
     sceneHalo: {
       position: 'absolute',
-      width: '36%',
+      width: '48%',
       aspectRatio: 1,
-      top: '3%',
-      right: '17%',
+      top: '1%',
+      right: '14%',
       borderRadius: 999,
-      borderWidth: 1.25,
+      borderWidth: 1,
       borderColor: c.primary,
-      opacity: 0.52,
+      opacity: 0.48,
     },
     sceneArch: {
       position: 'absolute',
-      width: '52%',
-      height: '92%',
-      right: '8%',
+      width: '63%',
+      height: '91%',
+      right: '10%',
       bottom: 0,
-      borderWidth: 1.25,
+      borderWidth: 1,
       borderColor: c.primary,
-      opacity: 0.48,
+      opacity: 0.56,
       borderBottomWidth: 0,
-      borderTopLeftRadius: 100,
-      borderTopRightRadius: 100,
+      borderTopLeftRadius: 120,
+      borderTopRightRadius: 120,
     },
     crescent: {
-      position: 'absolute',
-      width: compact ? 72 : 80,
-      height: compact ? 72 : 80,
-      borderRadius: compact ? 36 : 40,
-      backgroundColor: c.heroCompleteStart,
-      overflow: 'hidden',
-      top: '10%',
-      right: '24%',
-    },
-    crescentCutout: {
       position: 'absolute',
       width: compact ? 68 : 76,
       height: compact ? 68 : 76,
       borderRadius: compact ? 34 : 38,
-      backgroundColor: pageBackground,
-      top: compact ? -12 : -14,
-      left: compact ? 24 : 27,
+      backgroundColor: c.heroCompleteStart,
+      overflow: 'hidden',
+      top: '8%',
+      right: '30%',
     },
-    starOne: { position: 'absolute', top: '8%', right: '40%' },
-    starTwo: { position: 'absolute', top: '23%', left: '31%' },
-    starThree: { position: 'absolute', top: '35%', right: '13%' },
-    starFour: { position: 'absolute', top: '48%', left: '55%' },
-    birdOne: { position: 'absolute', top: '43%', left: '29%' },
-    birdTwo: { position: 'absolute', top: '55%', left: '58%' },
-    titleStack: { alignItems: 'flex-start' },
+    crescentCutout: {
+      position: 'absolute',
+      width: compact ? 64 : 72,
+      height: compact ? 64 : 72,
+      borderRadius: compact ? 32 : 36,
+      backgroundColor: pageBackground,
+      top: compact ? -12 : -13,
+      left: compact ? 22 : 25,
+    },
+    starOne: { position: 'absolute', top: '5%', right: '47%' },
+    starTwo: { position: 'absolute', top: '21%', left: '13%' },
+    starThree: { position: 'absolute', top: '34%', right: '7%' },
+    starFour: { position: 'absolute', top: '47%', left: '39%' },
+    birdOne: { position: 'absolute', top: '43%', left: '10%' },
+    birdTwo: { position: 'absolute', top: '54%', left: '48%' },
+    titleStack: { alignItems: 'center' },
     titleLineOne: {
       color: c.foreground,
       fontFamily: fonts.display,
-      fontSize: narrowCopy ? 29 : compactCopy ? 33 : 37,
-      lineHeight: narrowCopy ? 35 : compactCopy ? 40 : 45,
-      textAlign: 'left',
+      fontSize: narrowCopy ? 27 : compactCopy ? 30 : 35,
+      lineHeight: narrowCopy ? 33 : compactCopy ? 37 : 42,
+      textAlign: 'center',
     },
     titleLineTwo: {
       color: c.foreground,
       fontFamily: fonts.display,
-      fontSize: narrowCopy ? 25 : compactCopy ? 28 : 32,
-      lineHeight: narrowCopy ? 30 : compactCopy ? 34 : 39,
-      textAlign: 'left',
+      fontSize: narrowCopy ? 24 : compactCopy ? 27 : 32,
+      lineHeight: narrowCopy ? 30 : compactCopy ? 33 : 38,
+      textAlign: 'center',
     },
     titleAccent: { color: c.primary },
     description: {
       color: c.accent,
       fontFamily: fonts.bodySemi,
-      fontSize: narrowCopy ? 15.5 : compactCopy ? 17.5 : 20,
-      lineHeight: narrowCopy ? 21 : compactCopy ? 23 : 27,
-      marginTop: narrowCopy ? 8 : compactCopy ? 9 : 11,
+      fontSize: narrowCopy ? 14 : compactCopy ? 16 : 18,
+      lineHeight: narrowCopy ? 20 : compactCopy ? 22 : 25,
+      marginTop: narrowCopy ? 7 : compactCopy ? 8 : 10,
       maxWidth: 340,
-      textAlign: 'left',
+      textAlign: 'center',
     },
-    actions: { gap: 8, marginBottom: 8 },
+    actions: { gap: 8, marginTop: actionsMarginTop, marginBottom: 4 },
     primaryButton: {
-      minHeight: 66,
+      minHeight: 68,
       borderRadius: c.radius,
       backgroundColor: c.foreground,
       flexDirection: 'row',
