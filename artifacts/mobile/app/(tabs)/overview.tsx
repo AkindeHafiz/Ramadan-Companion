@@ -124,22 +124,6 @@ export default function OverviewScreen() {
       accent: 'warm',
       testID: 'home-nav-invite',
     },
-    {
-      href: '/profile',
-      icon: 'user',
-      title: 'Profile',
-      caption: 'Your account details, milestones and checklist preference',
-      accent: 'primary',
-      testID: 'home-nav-profile',
-    },
-    {
-      href: '/settings',
-      icon: 'bell',
-      title: 'Reminders & backup',
-      caption: 'Practice notifications and saved data',
-      accent: 'success',
-      testID: 'home-nav-settings',
-    },
   ];
 
   const open = (href: Href) => {
