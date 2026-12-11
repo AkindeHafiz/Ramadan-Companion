@@ -178,12 +178,44 @@ export const BASELINE_ITEMS: ReadinessItem[] = [
       "Decide where to perform your I'tikaf and book your annual leave in good time",
     category: 'planning',
   },
+  {
+    id: 'ramadan-budget',
+    priority: 17,
+    title: 'Set a Ramadan Budget',
+    description:
+      'Estimate food, giving and family costs, then choose a comfortable spending limit.',
+    category: 'finance',
+  },
+  {
+    id: 'simplify-commitments',
+    priority: 18,
+    title: 'Simplify Your Commitments',
+    description:
+      'Identify optional commitments you can pause or reduce to make more room in the month.',
+    category: 'planning',
+  },
+  {
+    id: 'share-household-responsibilities',
+    priority: 19,
+    title: 'Share Household Responsibilities',
+    description:
+      'Agree who can help with meals, chores or caring responsibilities before routines change.',
+    category: 'family',
+  },
+  {
+    id: 'digital-boundary',
+    priority: 20,
+    title: 'Set a Digital Boundary',
+    description:
+      'Choose one screen-time habit to reduce and protect time for worship, rest or family.',
+    category: 'spiritual',
+  },
 ];
 
 export const FEMALE_ITEMS: ReadinessItem[] = [
   {
     id: 'cycle',
-    priority: 17,
+    priority: 21,
     title: 'Track Menstrual Cycle',
     description:
       'If useful, track your cycle and seek trusted guidance about any fasting plans',
@@ -192,7 +224,7 @@ export const FEMALE_ITEMS: ReadinessItem[] = [
   },
   {
     id: 'repay-fasts',
-    priority: 18,
+    priority: 22,
     title: 'Make-up Fast Planning',
     description:
       'If make-up fasts apply to you, plan them with guidance you trust',

@@ -770,11 +770,15 @@ function GenderSelect({
 }) {
   const c = useColors();
   const options: { value: Gender; label: string; caption: string }[] = [
-    { value: "male", label: "Male", caption: "16 preparation steps" },
+    {
+      value: "male",
+      label: "Male",
+      caption: `${itemsForGender("male").length} preparation steps`,
+    },
     {
       value: "female",
       label: "Female",
-      caption: "18 steps, including cycle planning",
+      caption: `${itemsForGender("female").length} steps, including cycle planning`,
     },
   ];
   return (
