@@ -460,7 +460,6 @@ export const QUICK_RESOURCES: (LinkRef & {
   caption: string;
 })[] = [
   { ...LINKS.quran, icon: 'book-open', caption: "Read & listen to the Qur'an" },
-  { ...LINKS.tarteel, icon: 'book-open', caption: 'Qur’an recitation & memorisation practice' },
   { ...LINKS.prayer, icon: 'clock', caption: 'Local prayer timetable' },
   { ...LINKS.charity, icon: 'heart', caption: 'Give zakat & sadaqah' },
   { ...LINKS.hadith, icon: 'bookmark', caption: 'Hadith collections' },
