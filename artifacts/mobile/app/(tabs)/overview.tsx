@@ -17,6 +17,7 @@ import { dailyDeedsFor, FRIDAY_DEEDS, itemsForGender } from '@/constants/data';
 import { fonts } from '@/constants/fonts';
 import { useApp } from '@/context/AppContext';
 import { useColors } from '@/hooks/useColors';
+import { formatCalendarDatePair } from '@/lib/calendar-date';
 import { ramadanInfo, seasonMode, shortDate } from '@/lib/ramadan';
 import { UsageStreakCard } from '@/components/UsageStreakCard';
 
@@ -50,6 +51,7 @@ export default function OverviewScreen() {
   } = useApp();
 
   const ramadan = useMemo(() => ramadanInfo(todayKey), [todayKey]);
+  const datePair = useMemo(() => formatCalendarDatePair(todayKey), [todayKey]);
   const mode = seasonMode(ramadan);
   const daily = useMemo(() => dailyDeedsFor(mode === 'ramadan'), [mode]);
   const isFriday = new Date().getDay() === 5;
@@ -250,6 +252,12 @@ export default function OverviewScreen() {
             </Text>
             <View style={[styles.snapshotRule, { backgroundColor: c.border }]} />
           </View>
+          <View style={styles.datePairRow}>
+            <Feather name="calendar" size={12} color={c.mutedForeground} />
+            <Text style={[styles.datePairText, { color: c.mutedForeground }]}>
+              Hijri (Umm al-Qura): {datePair.hijri} · Gregorian: {datePair.gregorian}
+            </Text>
+          </View>
         <View style={styles.snapshotRow}>
           <Card style={[styles.snapshotCard, { borderColor: c.border }]}>
             <Feather name="check-circle" size={15} color={c.primary} />
@@ -407,6 +415,8 @@ const styles = StyleSheet.create({
   snapshotHeading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   snapshotHeadingText: { fontFamily: fonts.bodySemi, fontSize: 10.5 },
   snapshotRule: { height: 1, flex: 1 },
+  datePairRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 6 },
+  datePairText: { flex: 1, fontFamily: fonts.body, fontSize: 11, lineHeight: 15 },
   snapshotRow: { flexDirection: 'row', gap: 9, marginTop: 8 },
   snapshotCard: {
     minWidth: 0,
