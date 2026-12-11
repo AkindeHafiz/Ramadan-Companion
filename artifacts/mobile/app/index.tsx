@@ -18,9 +18,9 @@ export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
   const bottomInset = Platform.OS === 'web' ? 34 : insets.bottom;
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const compact = width < 380;
-  const styles = createStyles(colors, compact, width);
+  const styles = createStyles(colors, compact, width, height, topInset, bottomInset);
 
   if (isSignedIn) return <Redirect href="/(tabs)/overview" />;
 
@@ -127,14 +127,39 @@ export default function WelcomeScreen() {
   );
 }
 
-function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenWidth: number) {
+function createStyles(
+  c: ReturnType<typeof useColors>,
+  compact: boolean,
+  screenWidth: number,
+  screenHeight: number,
+  topInset: number,
+  bottomInset: number,
+) {
   const pageBackground = c.isDark ? c.background : c.muted;
   const horizontalPadding = compact ? 20 : 24;
   const contentWidth = Math.min(screenWidth - horizontalPadding * 2, 400);
-  const sceneSize = compact ? Math.min(contentWidth, 300) : contentWidth;
   const copyWidth = contentWidth - 4;
   const compactCopy = copyWidth < 370;
   const narrowCopy = copyWidth < 300;
+  const topBarHeight = 44;
+  const heroMarginTop = compact ? 16 : 24;
+  const estimatedCopyHeight = narrowCopy ? 154 : compactCopy ? 112 : 122;
+  const actionsHeight = AUTH_ENABLED ? 122 : 74;
+  const heroAreaHeight =
+    screenHeight - topInset - bottomInset - 24 - topBarHeight - heroMarginTop;
+  const copyTop = screenHeight / 2 - estimatedCopyHeight / 2;
+  const heroStart = topInset + topBarHeight + heroMarginTop;
+  const copyPaddingTop = Math.max(
+    compact ? 12 : 20,
+    copyTop - heroStart,
+  );
+  const sceneSize = Math.min(
+    contentWidth,
+    Math.max(
+      140,
+      heroAreaHeight - copyPaddingTop - estimatedCopyHeight - actionsHeight,
+    ),
+  );
 
   return StyleSheet.create({
     scroll: { flex: 1, backgroundColor: pageBackground },
@@ -159,8 +184,8 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       alignSelf: 'center',
       maxWidth: 400,
       justifyContent: 'space-between',
-      marginTop: compact ? 16 : 24,
-      paddingTop: compact ? 24 : 48,
+      marginTop: heroMarginTop,
+      paddingTop: copyPaddingTop,
     },
     heroCopy: {
       alignItems: 'flex-start',
@@ -235,12 +260,14 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       fontFamily: fonts.display,
       fontSize: narrowCopy ? 29 : compactCopy ? 33 : 37,
       lineHeight: narrowCopy ? 35 : compactCopy ? 40 : 45,
+      textAlign: 'left',
     },
     titleLineTwo: {
       color: c.foreground,
       fontFamily: fonts.display,
       fontSize: narrowCopy ? 25 : compactCopy ? 28 : 32,
       lineHeight: narrowCopy ? 30 : compactCopy ? 34 : 39,
+      textAlign: 'left',
     },
     titleAccent: { color: c.primary },
     description: {
@@ -250,6 +277,7 @@ function createStyles(c: ReturnType<typeof useColors>, compact: boolean, screenW
       lineHeight: narrowCopy ? 21 : compactCopy ? 23 : 27,
       marginTop: narrowCopy ? 8 : compactCopy ? 9 : 11,
       maxWidth: 340,
+      textAlign: 'left',
     },
     actions: { gap: 8, marginBottom: 8 },
     primaryButton: {
