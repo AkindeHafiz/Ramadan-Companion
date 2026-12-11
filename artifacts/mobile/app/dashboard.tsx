@@ -25,7 +25,11 @@ export default function DashboardScreen() {
       />
       <DeedDashboard />
       <SectionTitle
-        title="My Ramadan Scorecard"
+        title={
+          mode === 'preparing'
+            ? 'My Ramadan Readiness Level'
+            : 'My Ramadan Scorecard'
+        }
         subtitle={
           mode === 'ramadan'
             ? 'Your fasting, deeds, consistency and Qur’an progress so far.'
