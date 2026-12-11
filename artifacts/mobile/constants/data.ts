@@ -22,7 +22,6 @@ export interface LinkRef {
 export const LINKS = {
   charity: { label: 'LaunchGood', url: 'https://www.launchgood.com' },
   quran: { label: 'Quran.com', url: 'https://quran.com' },
-  tarteel: { label: 'Tarteel', url: 'https://tarteel.ai/' },
   prayer: {
     label: 'Prayer Times',
     url: 'https://www.islamicfinder.org/prayer-times/',
@@ -88,7 +87,7 @@ export const BASELINE_ITEMS: ReadinessItem[] = [
     description:
       "Plan daily prayers, taraweeh routine, and realistic Qur'an reading goals",
     category: 'spiritual',
-    links: [LINKS.quran, LINKS.tarteel, LINKS.prayer],
+    links: [LINKS.quran, LINKS.prayer],
   },
   {
     id: 'prayer-times',
@@ -367,7 +366,7 @@ export const DAILY_DEEDS: Deed[] = [
   {
     id: 'memorize',
     text: "Memorized a new Qur'anic verse",
-    link: LINKS.tarteel,
+    link: LINKS.quran,
   },
   {
     id: 'tafsir',
