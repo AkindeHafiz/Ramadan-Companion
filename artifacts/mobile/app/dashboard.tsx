@@ -17,14 +17,21 @@ export default function DashboardScreen() {
     <PageShell
       eyebrow="YOUR PROGRESS"
       title="Dashboard"
-      lead="Compare today with yesterday and every other day."
+      lead="Review today's habits and your Ramadan progress in one place."
     >
       <SectionTitle
-        title="Daily Dashboard"
+        title="My Daily Scorecard"
         subtitle={`Hijri (Umm al-Qura): ${datePair.hijri} · Gregorian: ${datePair.gregorian}`}
       />
       <DeedDashboard />
-      <SectionTitle title={mode === 'ramadan' ? 'Ramadan Summary' : 'Last Ramadan'} />
+      <SectionTitle
+        title="My Ramadan Scorecard"
+        subtitle={
+          mode === 'ramadan'
+            ? 'Your fasting, deeds, consistency and Qur’an progress so far.'
+            : 'A recap of your most recent Ramadan, with fasting, deeds and Qur’an progress.'
+        }
+      />
       <RamadanSummary />
     </PageShell>
   );
