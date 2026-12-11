@@ -149,7 +149,7 @@ function createStyles(
     compact ? 12 : 16,
     targetSceneTop - heroStart,
   );
-  const actionsMarginTop = screenHeight * 0.09;
+  const actionsMarginTop = screenHeight * 0.09 + (compactCopy ? 8 : 11);
 
   return StyleSheet.create({
     scroll: { flex: 1, backgroundColor: pageBackground },
@@ -243,23 +243,23 @@ function createStyles(
     titleLineOne: {
       color: c.foreground,
       fontFamily: fonts.display,
-      fontSize: narrowCopy ? 27 : compactCopy ? 30 : 35,
-      lineHeight: narrowCopy ? 33 : compactCopy ? 37 : 42,
+      fontSize: narrowCopy ? 25 : compactCopy ? 27 : 31,
+      lineHeight: narrowCopy ? 31 : compactCopy ? 34 : 38,
       textAlign: 'center',
     },
     titleLineTwo: {
       color: c.foreground,
       fontFamily: fonts.display,
-      fontSize: narrowCopy ? 24 : compactCopy ? 27 : 32,
-      lineHeight: narrowCopy ? 30 : compactCopy ? 33 : 38,
+      fontSize: narrowCopy ? 22 : compactCopy ? 24 : 29,
+      lineHeight: narrowCopy ? 27 : compactCopy ? 30 : 35,
       textAlign: 'center',
     },
     titleAccent: { color: c.primary },
     description: {
       color: c.accent,
       fontFamily: fonts.bodySemi,
-      fontSize: narrowCopy ? 14 : compactCopy ? 16 : 18,
-      lineHeight: narrowCopy ? 20 : compactCopy ? 22 : 25,
+      fontSize: narrowCopy ? 13 : compactCopy ? 14 : 16,
+      lineHeight: narrowCopy ? 19 : compactCopy ? 20 : 22,
       marginTop: narrowCopy ? 7 : compactCopy ? 8 : 10,
       maxWidth: 340,
       textAlign: 'center',
@@ -274,7 +274,7 @@ function createStyles(
       justifyContent: 'center',
       gap: 9,
     },
-    primaryButtonText: { color: c.background, fontFamily: fonts.bodyBold, fontSize: 15 },
+    primaryButtonText: { color: c.background, fontFamily: fonts.bodyBold, fontSize: 14 },
     signInLink: { alignSelf: 'center', paddingVertical: 10 },
     signInText: { color: c.mutedForeground, fontFamily: fonts.body, fontSize: 12 },
     signInEmphasis: { color: c.primary, fontFamily: fonts.bodyBold },
