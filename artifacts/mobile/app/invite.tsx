@@ -23,6 +23,7 @@ import { useColors } from '@/hooks/useColors';
 const INVITE_MESSAGE =
   'I have been using Ramadan Companion to keep up my prayers, Qur’an reading and fasting all year round. ' +
   'Join me in spreading goodness. The Prophet ﷺ said: “Whoever guides someone to goodness will have a reward like the one who does it.” (Sahih Muslim 1893)';
+const PUBLISHED_WEB_ORIGIN = 'https://ramadancompanion.replit.app';
 
 export default function InviteScreen() {
   const c = useColors();
@@ -36,21 +37,32 @@ export default function InviteScreen() {
       retry: false,
     },
   });
+  const referralCode = referrals.data?.referralCode;
   const referralUrl = useMemo(
-    () =>
-      referrals.data
-        ? Linking.createURL('sign-up', {
-            queryParams: { ref: referrals.data.referralCode },
-          })
-        : null,
-    [referrals.data],
+    () => {
+      if (!referralCode) return null;
+      const origin =
+        Platform.OS === 'web' && typeof window !== 'undefined'
+          ? window.location.origin
+          : PUBLISHED_WEB_ORIGIN;
+      return `${origin}/ramadan-landing/invite?ref=${encodeURIComponent(referralCode)}`;
+    },
+    [referralCode],
   );
 
   const share = async () => {
     haptic();
     setStatus(null);
     if (!referralUrl) return;
-    const message = `${INVITE_MESSAGE}\n\n${referralUrl}`;
+    const appUrl =
+      Platform.OS === 'web' || !referralCode
+        ? null
+        : Linking.createURL('invite-accept', {
+            queryParams: { ref: referralCode },
+          });
+    const message = appUrl
+      ? `${INVITE_MESSAGE}\n\nOpen in Ramadan Companion: ${appUrl}\n\nIf that does not open, use this browser link: ${referralUrl}`
+      : `${INVITE_MESSAGE}\n\n${referralUrl}`;
     try {
       if (Platform.OS === 'web') {
         if (typeof navigator !== 'undefined' && navigator.share) {
