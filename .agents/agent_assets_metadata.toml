@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "CBP89dasBN5fK1LRkbnnS"
+uri = "file://generated-artifacts/ramadan-companion-promo.jpg"
+type = "image"
+title = "Ramadan Companion promotional collage"
+description = "A single shareable image featuring nine phone screenshots: welcome, Home, Ramadan readiness, Self-improvement, scorecards, Profile, Reminders & backup, Share the app, and Menu."
+logical_id = "3c85a1d2-0423-4e66-93d0-301d3d01b8f9"
+content_hash = "sha256:6933b66983a9847a33781853df2b9a4ae85193178c05729740131d79d43c8bd3"
+size = 763437
+mtime_ms = 1797083915228
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:37181b70-d13f-4511-b121-557a38d0054b/3c85a1d2-0423-4e66-93d0-301d3d01b8f9/f5351138-c30b-4d33-bd9e-0199ecc98e35"
+storage_version_token = "1797083933736745"
+content_type = "image/jpeg"
