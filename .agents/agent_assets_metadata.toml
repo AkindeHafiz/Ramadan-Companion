@@ -14,3 +14,17 @@ mtime_ms = 1797084736044
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:37181b70-d13f-4511-b121-557a38d0054b/3c85a1d2-0423-4e66-93d0-301d3d01b8f9/c57367d1-c53a-4a90-bdc8-e1625f0f4610"
 storage_version_token = "1797084766045823"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "ihHUvFwb-DXTguuXPzgZW"
+uri = "file://generated-artifacts/ramadan-companion-flyer.jpg"
+type = "image"
+title = "Ramadan Companion — five-screen landscape flyer"
+description = "3500 × 1800 landscape flyer using the five screenshots you supplied, arranged side by side with labels, app messaging and a call to action."
+logical_id = "27f0d9de-17bd-4173-bc1c-5ae20a4e6cd0"
+content_hash = "sha256:af7136093cc1b652352a83e8330358092784dca88b6595325c1c793af151e2da"
+size = 723485
+mtime_ms = 1797087127666
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:37181b70-d13f-4511-b121-557a38d0054b/27f0d9de-17bd-4173-bc1c-5ae20a4e6cd0/bd047bf8-5af7-4e0e-b888-525b229cc425"
+storage_version_token = "1797087149523409"
+content_type = "image/jpeg"
