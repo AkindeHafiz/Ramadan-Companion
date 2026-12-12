@@ -443,7 +443,7 @@ export const FRIDAY_DEEDS: Deed[] = [
   { id: 'fri-salawaat', text: 'Performed Salawaat upon the Prophet' },
   {
     id: 'fri-sunan',
-    text: 'Reviewed a Friday practice with a trusted source',
+    text: "Performed 4 Rak'ah Sunnah prayer after Jum'ah",
   },
 ];
 

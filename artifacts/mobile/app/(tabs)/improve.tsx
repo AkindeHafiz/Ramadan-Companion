@@ -88,7 +88,7 @@ const ACTIVITY_GROUPS: ActivityGroup[] = [
   },
   {
     id: 'fasting-friday',
-    title: 'Fasting & Friday practice',
+    title: 'Friday Sunnah Practices',
     caption: 'Fasting log and Jumu’ah activities',
     icon: 'calendar',
     source: 'friday',
